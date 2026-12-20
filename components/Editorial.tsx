@@ -1,0 +1,178 @@
+import { createElement, type ReactNode } from 'react'
+import Link from 'next/link'
+import { ArrowUpRight, Play } from 'lucide-react'
+import JournalSearch from './JournalSearch'
+import { Photo, mediaURL, posterURL } from './Media'
+import Contents from './Contents'
+import content from '@/content/pages.json'
+import './editorial.css'
+
+type Block = string | { tag: string; attrs?: Record<string, string>; children?: Block[] }
+type Page = {
+  title: string
+  toc: { id: string; text: string }[]
+  sections: { kind: string; body: Block[] }[]
+}
+export const pages = content as unknown as Record<string, Page>
+
+function blocks(list: Block[], eager = false): ReactNode {
+  return list.map((node, key) => {
+    if (typeof node === 'string') {
+      const parts = node.split(/(\(\d{3}\) \d{3}-\d{4})/)
+      return parts.length === 1
+        ? node
+        : parts.map((text, i) =>
+            i % 2 ? (
+              <a key={i} href={'tel:+1' + text.replace(/\D/g, '')}>
+                {text}
+              </a>
+            ) : (
+              text
+            ),
+          )
+    }
+    const { tag, attrs = {}, children = [] } = node
+    if (tag === 'img') {
+      const photo = (
+        <Photo
+          key={key}
+          {...attrs}
+          src={attrs.src}
+          alt={attrs.alt}
+          sizes={
+            eager
+              ? '(max-width:760px) 88vw, (min-width:1680px) 620px, 38vw'
+              : '(max-width:760px) 88vw, (max-width:1040px) 55vw, 43vw'
+          }
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'auto'}
+        />
+      )
+      if (eager) return photo
+      const time = attrs['data-vlen']
+      return (
+        <div key={key} className="image-crop">
+          {photo}
+          {time && (
+            <span className="duration">
+              <Play size={11} fill="currentColor" />
+              {time}
+            </span>
+          )}
+        </div>
+      )
+    }
+    if (tag === 'br') return <br key={key} />
+    if (tag === 'video')
+      return (
+        <video
+          key={key}
+          {...attrs}
+          src={mediaURL(attrs.src)}
+          poster={attrs.poster ? posterURL(attrs.poster) : undefined}
+          controls
+          playsInline
+          preload="none"
+        />
+      )
+    if (tag === 'a') {
+      if (attrs.href.startsWith('https:'))
+        return (
+          <a key={key} {...attrs} target="_blank" rel="noopener noreferrer">
+            {blocks(children)}
+          </a>
+        )
+      return (
+        <Link key={key} {...attrs} href={attrs.href} prefetch={false}>
+          {blocks(children)}
+          {attrs.className === 'pill' && <ArrowUpRight />}
+        </Link>
+      )
+    }
+    if (attrs.className === 'slot') {
+      const title = String(children[0])
+      return (
+        <div key={key} role="img" aria-label={title} className="slot">
+          {title.split(': ')[1][0]}
+        </div>
+      )
+    }
+    if (tag === 'figure' && JSON.stringify(children).includes('chosen from the review bank')) {
+      return (
+        <details key={key} className="draft">
+          <summary>Review pending</summary>
+          {blocks(children)}
+        </details>
+      )
+    }
+    return createElement(tag, { key, ...attrs }, blocks(children, eager))
+  })
+}
+
+const press = [
+  ['health-uncensored-with-dr-drew.png', 'drdrew'],
+  ['newsnation.svg', 'newsnation'],
+  ['the-doctors.png', 'thedoctors'],
+  ['daily-mail-tv.svg', 'dailymail'],
+  ['la-times-studios.svg', 'livingwell'],
+]
+function Featured({ body }: { body: Block[] }) {
+  return (
+    <section className="featured" id="featured">
+      <div className="label">{blocks(body.slice(0, 1))}</div>
+      {press.map(([img, slug], i) => (
+        <Link prefetch={false} key={slug} href={'/video-' + slug}>
+          <img
+            loading="lazy"
+            src={mediaURL('/assets/logos/' + img)}
+            alt={(body[i + 1] as Exclude<Block, string>).children?.join('')}
+          />
+        </Link>
+      ))}
+    </section>
+  )
+}
+
+export default function Editorial({ slug }: { slug: string }) {
+  const { sections, toc } = pages[slug]
+  return (
+    <div className={'editorial page-' + slug}>
+      {sections.map(({ kind, body }) => {
+        if (kind === 'featured') return <Featured key={kind} body={body} />
+        if (kind === 'search') return <JournalSearch key={kind} />
+        if (kind === 'heading') {
+          const title = body.filter((b) => typeof b === 'string' || b.tag !== 'img')
+          const image = body.filter((b) => typeof b !== 'string' && b.tag === 'img')
+          return (
+            <section className="page-heading" key={kind}>
+              <div>{blocks(title)}</div>
+              {blocks(image, true)}
+            </section>
+          )
+        }
+        if (kind === 'prose')
+          return (
+            <div className="reading" key={kind}>
+              <Contents items={toc} />
+              <article className="prose">{blocks(body)}</article>
+            </div>
+          )
+        return (
+          <section key={kind} className={'section section-' + kind} id={kind}>
+            {blocks(body, kind === 'chapter')}
+            {kind === 'how' && (
+              <Link prefetch={false} className="text-link" href="/how-it-works">
+                How it works <ArrowUpRight />
+              </Link>
+            )}
+            {kind === 'videos' && (
+              <Link prefetch={false} className="text-link" href="/videos">
+                Videos and talks <ArrowUpRight />
+              </Link>
+            )}
+          </section>
+        )
+      })}
+    </div>
+  )
+}

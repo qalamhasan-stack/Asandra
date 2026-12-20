@@ -1,15 +1,41 @@
 {
-  "name": "asandramd-website",
+  "name": "asandramd",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "audit:content": "node scripts/audit-content.mjs",
+    "test:browser": "node scripts/check-browser.mjs",
+    "media": "node scripts/prepare-media.mjs",
+    "predev": "npm run media",
+    "prebuild": "npm run media",
+    "pretypecheck": "npm run media",
+    "build:pages": "NEXT_PUBLIC_STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Asandra npm run build && touch out/.nojekyll",
+    "build:static": "NEXT_PUBLIC_STATIC_EXPORT=1 npm run build",
+    "test:pages": "node scripts/check-export.mjs out"
   },
   "dependencies": {
-    "next": "^16.5.2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "cheerio": "1.2.0",
+    "playwright-core": "1.66.1",
+    "prettier": "3.9.10",
+    "typescript": "7.1.2"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }

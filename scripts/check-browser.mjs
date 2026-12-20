@@ -1,0 +1,114 @@
+/** Run against a local build with Google Chrome installed. No form data is sent. */
+import { chromium } from 'playwright-core'
+import { readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const baseURL = process.argv[2] ?? 'http://127.0.0.1:3050'
+const pages = JSON.parse(await readFile('content/pages.json', 'utf8'))
+const browser = await chromium.launch({ channel: 'chrome' })
+const context = await browser.newContext({ baseURL })
+const failures = new Set()
+function listen(page) {
+  page.on('pageerror', (err) => failures.add(page.url() + ' ' + err.message))
+  page.on('response', (res) => {
+    if (res.status() >= 400) failures.add(res.status() + ' ' + res.url())
+  })
+}
+const queue = Object.keys(pages).concat(['request'])
+async function inspect() {
+  const page = await context.newPage()
+  listen(page)
+  while (queue.length) {
+    const slug = queue.shift()
+    await page.goto(slug === 'index' ? '/' : '/' + slug)
+    await page.evaluate(() => document.fonts.ready)
+    for (const [width, height] of [
+      [1440, 900],
+      [820, 955],
+      [390, 844],
+      [320, 675],
+    ]) {
+      await page.setViewportSize({ width, height })
+      const report = await page.evaluate(() => {
+        const els = [...document.querySelectorAll('header, main *, footer *')].filter((el) => {
+          const rect = el.getBoundingClientRect()
+          return (
+            rect.width &&
+            rect.height &&
+            (rect.left < -2 || rect.right > innerWidth + 2) &&
+            !el.closest('table,.stage,.mobile-menu,dialog')
+          )
+        })
+        return {
+          total: document.body.scrollWidth,
+          heading: document.querySelectorAll('h1').length,
+          examples: els
+            .slice(0, 3)
+            .map((el) => el.tagName + ' ' + el.className + ' ' + el.textContent.slice(0, 25)),
+        }
+      })
+      if (report.total > width + 1 || report.heading !== 1)
+        failures.add(slug + ' ' + width + ' ' + JSON.stringify(report))
+    }
+  }
+  await page.close()
+}
+try {
+  await Promise.all([inspect(), inspect(), inspect()])
+  console.log('Checked 52 pages at four viewport sizes', [...failures])
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  listen(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Watch film' }).click()
+  await page.waitForFunction(() => document.querySelector('.film-modal video')?.currentTime > 0)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => document.querySelector('.film-modal video')?.paused)
+  async function checkPath(path) {
+    await page.waitForFunction(
+      (name) => document.querySelector('.path-copy button[aria-pressed=true]')?.textContent === name,
+      path,
+    )
+    await page.waitForTimeout(650)
+  }
+  await page.mouse.wheel(0, 640)
+  await checkPath('For women')
+  await page.waitForFunction(() => document.querySelector('.model canvas')?.width > 0)
+  await page.mouse.wheel(0, -640)
+  await page.waitForSelector('.intro:not([inert])')
+  await page.waitForTimeout(450)
+  await page.getByLabel('Next scene').click()
+  await checkPath('For women')
+  await page.getByRole('button', { name: 'Longevity', exact: true }).click()
+  await checkPath('Longevity')
+  await page.getByLabel('Previous scene').click()
+  await checkPath('For men')
+  await page.locator('.panels article:not([inert]) a').first().click()
+  await page.waitForURL('**/men-andropause')
+  await page.locator('.nav-group').filter({ hasText: 'Women' }).first().hover()
+  await page.locator('.nav-flyout a[href="/women-bhrt"]').click()
+  await page.waitForURL('**/women-bhrt')
+  await page.locator('.prose summary').first().click()
+  assert.equal(await page.locator('.prose details[open]').count(), 1)
+  await page.goto('/journal')
+  await page.locator('#jq').fill('normal labs')
+  await page.locator('a[href="/longevity-diagnostics#faq-2"]').first().click()
+  await page.waitForSelector('#faq-2[open]')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByLabel('Open menu').click()
+  await page.locator('.mobile-menu summary').filter({ hasText: 'Visit' }).click()
+  await page.locator('.mobile-menu a[href="/locations"]').click()
+  await page.waitForURL('**/locations')
+  await page.goto('/request?topic=Low%20testosterone')
+  await page.waitForSelector('input[name="topic"]:checked', { state: 'attached' })
+  assert.equal(await page.locator('input[name="topic"]:checked').inputValue(), 'Low testosterone')
+  await page.locator('form button[type="submit"]').click()
+  await page.waitForSelector('input[aria-invalid="true"]', { state: 'attached' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.waitForSelector('.panels article:not([inert])')
+  assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
+  console.log('Film, scene navigation, treatments, menus, FAQ, Journal and reduced motion passed.')
+  assert.deepEqual([...failures], [])
+} finally {
+  await browser.close()
+}

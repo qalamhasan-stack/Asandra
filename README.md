@@ -1,100 +1,39 @@
-# AsandraMD website, final version (Next.js)
+# AsandraMD
 
-The approved prototype as a Next.js project: 52 pages, all images, logos, fonts and 12 videos.
-Built and tested with Next.js 16.5, React 19 and Node 22 (Node 20.9 or newer is required).
+A Next.js website with 52 routes, a searchable Journal, video library, and a reversible 3D hormone sequence. The [GitHub Pages preview](https://qalamhasan-stack.github.io/Asandra/) runs under the repository subpath.
 
-## Run it
+## Development
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-```
+Use Node.js 24 and npm. From a fresh checkout run `npm ci` and then `npm run dev`. The startup step creates the responsive media catalog. Only the first run needs to encode every image.
 
-## Build and deploy
+| Command | Result |
+| --- | --- |
+| `npm run build` | Production Next.js build with a server-side consultation route |
+| `npm run start` | Serve the production build |
+| `npm run build:pages` | Static export in `out/` with the `/Asandra` prefix and a `.nojekyll` marker |
+| `npm run build:static` | Static export for a root domain |
+| `npm run media` | Regenerate missing or changed image sizes and the media catalog |
 
-```bash
-npm run build      # writes the finished site to ./out
-npm run start      # previews ./out locally
-```
+The `main` branch holds source files. The `gh-pages` branch holds the complete contents of `out/` from the Pages build. A Pages release replaces that branch's file tree with the verified export. Git history remains available. Static builds offer phone contact and do not send or store form data. For online requests, deploy the Next.js server with the [consultation delivery settings](app/request/README.md). Static export is selected automatically in a Cloudflare Pages build.
 
-`next.config.mjs` uses `output: 'export'`, so the build is plain static files in `out/`.
+## Media and caching
 
-| Host | How |
-|---|---|
-| Vercel | Import the repository or run `vercel`. No settings needed; it detects Next.js. |
-| Cloudflare Pages | Build command `npm run build`, output directory `out`. Or upload the `out` folder directly. |
-| Netlify | Build command `npm run build`, publish directory `out`. |
-| Any static host | Upload the contents of `out/`. The host must serve `/women` from `women.html` (most do). |
+- `media/art` holds the new portrait and illustration masters. The doctor portraits are AI interpretations of the supplied reference photos. `media/photos` and `media/video` hold the other photography and 12 films.
+- `media/brand` holds Inter with its license, the supplied gradient, and wordmarks traced from the brand guide. The single variable Inter file is self-hosted through Next.js.
+- `scripts/prepare-media.mjs` generates AVIF and WebP sizes with Sharp. Only generated assets are served. The originals, generated catalog and published derivatives are kept separate. To replace a picture, replace its master, run `npm run media` and rebuild. The content and encoding settings determine the new URL.
+- The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Videos have fast-start metadata and use on-demand playback. No consultation data is cached.
+- The homepage prioritizes the portrait. Other photos load lazily, links do not download all their targets in advance, and the 3D renderer loads when the visitor starts exploring. For reduced motion and short screens, the care paths are laid out vertically.
+- The model uses [PubChem estradiol coordinates](https://pubchem.ncbi.nlm.nih.gov/compound/5757) with stylized glass atoms and bonds. It is an illustration without bond-order distinctions.
 
-To run it as a Node server instead (`next start`), delete the `output: 'export'` line in `next.config.mjs`.
+## Content
 
-## Deploy on GitHub Pages (automatic)
+Shared navigation is in `components/navigation.ts`. The homepage sequence lives in `components/Experience.tsx`. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
 
-This project deploys itself. The workflow in `.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`.
+The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy, Joe and Ali have initials where the original media was unavailable. Footer policy labels remain text pending destinations.
 
-1. Create a new repository on GitHub (any name).
-2. Push this folder to it:
-   ```bash
-   git init
-   git add .
-   git commit -m "AsandraMD website"
-   git branch -M main
-   git remote add origin https://github.com/USER/REPO.git
-   git push -u origin main
-   ```
-   Use git for this. The GitHub web uploader will not take the video files.
-3. In the repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
-4. Open the **Actions** tab. When "Deploy to GitHub Pages" turns green, the site is live at `https://USER.github.io/REPO/`.
+## Verification
 
-Nothing needs configuring for the sub-folder address: the workflow passes it to the build, and all links, images and videos inside the pages are relative.
-
-## Deploy on Cloudflare Pages
-
-**Option A: connect the repository (recommended)**
-1. Push this folder to a GitHub or GitLab repository.
-2. In the Cloudflare dashboard: Workers & Pages > Create > Pages > Connect to Git, and pick the repository.
-3. Framework preset: **Next.js (Static HTML Export)**. Build command: `npm run build`. Build output directory: `out`.
-4. Add the environment variable `NODE_VERSION` = `22`.
-5. Save and deploy. Every push redeploys.
-
-**Option B: from your computer with Wrangler**
-```bash
-npm install
-npm run build
-npx wrangler pages deploy out --project-name asandramd-website
-```
-Wrangler opens a browser window to sign in the first time. `wrangler.toml` already points at `out`.
-
-**Option C: drag and drop**
-Workers & Pages > Create > Pages > Upload assets, then upload the ready-built `AsandraMD-cloudflare-nextjs-out.zip` (or the `out` folder after `npm run build`).
-
-Notes: every file is under Cloudflare's 25 MB per-file limit. `public/_headers` is copied into `out` and keeps the site out of search engines until launch.
-
-## Where things are
-
-| Path | What |
-|---|---|
-| `app/layout.jsx` | Page shell: fonts, stylesheet, site script, noindex setting |
-| `app/[[...slug]]/page.jsx` | One route that renders every page (`/`, `/women`, `/journal`, `/video-summit` …) |
-| `content/pages/*.html` | The markup of each page. Edit copy here. |
-| `content/pages.json` | Page list and browser titles. Add a page here and add its `.html` file. |
-| `public/assets/site.css` | All styles |
-| `public/assets/site.js` | Menu, animations, video players, journal search, request form |
-| `public/assets/video/` | 12 MP4 files, served as static files |
-| `public/assets/img/`, `logos/`, `fonts/` | Photos, media logos, font files |
-
-URLs are clean (`/women-menopause`, not `women-menopause.html`). Links between pages are ordinary relative `<a href>` links (`women-menopause`, `./` for home), so the site works on a root domain and in a sub-folder.
-
-## Videos
-
-All videos are H.264/AAC MP4 with fast-start, served from `public/assets/video/` with no external player or service.
-Every file is under 25 MB, the per-file limit on Cloudflare Pages. The four long podcasts were re-encoded to fit.
-The hero film plays on hover; browsers only allow sound after the visitor's first click.
-
-## Before launch
-
-- **Search engines are blocked.** Remove `robots` in `app/layout.jsx`, and the `X-Robots-Tag` lines in `vercel.json` and `public/_headers`.
-- **Fonts are trial files** (Klim "Test" Financier Display and Söhne). Replace the five files in `public/assets/fonts/` with licensed web fonts, keeping the file names or updating the top of `site.css`.
-- **The request form does not send anywhere yet.** It shows its confirmation in the browser only. Connect it to a form service or an API route.
-- Set `NEXT_PUBLIC_SITE_URL` to the live address.
-- Open content items are listed in "AsandraMD website - unfinished items.docx".
+- `npm run typecheck` checks TypeScript.
+- `npm run audit:content` after a standard build compares rendered content, citations, incoming links and anchors against [the original site](https://asandramd-website.pages.dev/) or saved HTML in `scratch/original`. Use `node scripts/audit-content.mjs out` for a static build.
+- `npm run test:browser -- http://127.0.0.1:3000` checks the running production server in installed Google Chrome at four viewport sizes. It covers forward and reverse scrolling, video playback, menus, search, form validation and reduced motion.
+- `npm run test:pages` after a Pages build serves the local export under its subpath and checks each page, image candidates, links, rendering, and the absence of automatic video downloads.
