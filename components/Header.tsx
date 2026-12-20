@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Menu, Phone, X } from 'lucide-react'
 import { chapters } from './navigation'
 
-export default function Header({ logo }: { logo: string }) {
+export default function Header({ logo, darkLogo }: { logo: string; darkLogo: string }) {
   const path = usePathname().replace(/\/$/, '') || '/'
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
@@ -30,7 +30,7 @@ export default function Header({ logo }: { logo: string }) {
     <>
       <header className={`topbar ${solid || path !== '/' ? 'solid' : ''}`}>
         <Link prefetch={false} className="wordmark" href="/" aria-label="Asandra MD home">
-          <img width="172" height="23" src={logo} alt="AsandraMD" />
+          <img width="172" height="23" src={darkLogo} alt="AsandraMD" />
         </Link>
         <nav
           aria-label="Main navigation"
@@ -107,7 +107,11 @@ export default function Header({ logo }: { logo: string }) {
           ))}
         </nav>
         <Link prefetch={false} className="pill nav-consult" href="/request">
-          Request a consultation <ArrowUpRight />
+          <span>Request a consultation</span>
+          <span className="nav-short" aria-hidden="true">
+            Consultation
+          </span>{' '}
+          <ArrowUpRight />
         </Link>
         <button className="menu-toggle" aria-label="Open menu" onClick={() => mobile.current?.showModal()}>
           <Menu size={26} strokeWidth={1.5} />

@@ -223,21 +223,24 @@ html:has(dialog:modal) {
   justify-content: space-between;
   gap: 16px;
   position: fixed;
-  inset: 0 0 auto;
+  inset: clamp(12px, 1.5vw, 26px) clamp(14px, 1.75vw, 34px) auto;
   z-index: 50;
-  height: var(--nav-h);
-  padding: 0 4.25vw;
-  color: white;
+  height: clamp(72px, 5.65vw, 92px);
+  padding: 0 1.25vw 0 2.35vw;
+  color: var(--navy);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 22px rgb(7 28 51/0.04);
   transition:
     background 0.45s,
     box-shadow 0.45s,
     height 0.45s;
 }
 .topbar.solid {
-  height: min(84px, var(--nav-h));
-  background: rgb(7 28 51/0.95);
+  height: clamp(68px, 5.2vw, 82px);
+  background: rgb(255 255 255/0.94);
   backdrop-filter: blur(22px);
-  box-shadow: 0 1px 0 rgb(255 255 255/0.12);
+  box-shadow: 0 3px 32px rgb(7 28 51/0.09);
 }
 .wordmark {
   display: block;
@@ -252,7 +255,7 @@ html:has(dialog:modal) {
   align-items: center;
   gap: clamp(18px, 1.8vw, 38px);
   font-size: clamp(13px, 0.99vw, 17px);
-  font-weight: 410;
+  font-weight: 465;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -282,7 +285,7 @@ html:has(dialog:modal) {
 .topbar nav > a:hover,
 .nav-group:hover > a,
 .topbar [aria-current] {
-  color: var(--sage);
+  color: #346852;
 }
 .nav-flyout {
   position: absolute;
@@ -314,8 +317,7 @@ html:has(dialog:modal) {
 }
 .nav-consult {
   color: white;
-  background: rgb(10 37 64/0.08);
-  border-color: rgb(255 255 255/0.62);
+  background: var(--navy);
   min-height: 46px;
   padding: 10px 19px;
   gap: 18px;
@@ -323,8 +325,11 @@ html:has(dialog:modal) {
   font-weight: 440;
   backdrop-filter: blur(8px);
 }
+.nav-short {
+  display: none;
+}
 .nav-consult:hover {
-  background: var(--paper);
+  background: var(--sage);
 }
 .menu-toggle,
 .mobile-menu {
@@ -502,7 +507,7 @@ footer nav a:hover {
     display: none;
   }
   .topbar {
-    padding-inline: var(--gutter);
+    padding-inline: 3.4vw;
   }
   .nav-consult {
     margin-left: auto;
@@ -530,8 +535,13 @@ footer nav a:hover {
   h2 {
     font-size: clamp(32px, 9vw, 54px);
   }
-  .topbar {
-    gap: 12px;
+  .topbar,
+  .topbar.solid {
+    inset: 10px 10px auto;
+    height: 60px;
+    border-radius: 12px;
+    gap: 10px;
+    padding-inline: 16px;
   }
   .topbar .nav-consult {
     min-height: 37px;
@@ -572,7 +582,37 @@ footer nav a:hover {
 }
 @media (max-width: 540px) {
   .topbar .nav-consult {
+    padding: 8px 14px;
+    min-height: 34px;
+  }
+  .nav-consult span:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .nav-short {
+    display: inline;
+  }
+  .topbar .nav-consult svg {
     display: none;
+  }
+  .wordmark img {
+    width: clamp(106px, 32vw, 142px);
+  }
+  .menu-toggle {
+    width: 34px;
+  }
+}
+@media (max-width: 351px) {
+  .topbar,
+  .topbar.solid {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .topbar .nav-consult {
+    padding-inline: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -583,5 +623,92 @@ footer nav a:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+/* A final, high-angle portrait opposite the first viewpoint. */
+.closing {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(70px, 9vw, 200px) 5vw clamp(70px, 9vw, 200px) 56vw;
+  min-height: 48vw;
+  text-align: left;
+  align-items: start;
+  justify-content: center;
+  background: #05192c;
+}
+.closing-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 38% 38%;
+  transform: scale(1.055) translateY(calc((var(--travel, 0.5) - 0.5) * 5%));
+}
+.closing:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 37%, #03192a26 50%, #03152899 74%);
+}
+.closing > *:not(.closing-photo, picture) {
+  translate: 0 calc((1 - var(--rise, 1)) * 55px);
+}
+.closing h2 {
+  font-size: clamp(44px, 5.2vw, 94px);
+  letter-spacing: -0.065em;
+  font-weight: 410;
+}
+.closing h2 em {
+  font-weight: 310;
+  display: block;
+}
+.closing .label:after {
+  display: none;
+}
+.closing p {
+  max-width: 23em;
+}
+.closing > div {
+  line-height: 1.8;
+}
+footer nav {
+  translate: 0 calc((1 - var(--rise, 1)) * 23px);
+}
+@media (max-width: 1050px) {
+  .closing {
+    padding-left: 52vw;
+  }
+  .closing-photo {
+    object-position: 43% 35%;
+  }
+}
+@media (max-width: 760px) {
+  .closing {
+    padding: calc(min(91vw, 460px) + 12px) var(--gutter) 62px;
+    align-items: center;
+    text-align: center;
+  }
+  .closing-photo {
+    height: min(110vw, 560px);
+    object-position: 5% 36%;
+  }
+  .closing:before {
+    background: linear-gradient(transparent min(53vw, 270px), #05192c min(106vw, 540px));
+  }
+  .closing h2 {
+    font-size: clamp(39px, 11vw, 60px);
+  }
+  .closing p {
+    margin-block: 18px 24px;
+  }
+  .closing > div {
+    font-size: 13px;
+  }
+  .closing .label:after {
+    display: block;
   }
 }

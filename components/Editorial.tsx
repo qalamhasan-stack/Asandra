@@ -4,6 +4,7 @@ import { ArrowUpRight, Play } from 'lucide-react'
 import JournalSearch from './JournalSearch'
 import { Photo, mediaURL, posterURL } from './Media'
 import Contents from './Contents'
+import { CareDial, ReviewReel } from './HomeMotion'
 import content from '@/content/pages.json'
 import './editorial.css'
 
@@ -14,6 +15,10 @@ type Page = {
   sections: { kind: string; body: Block[] }[]
 }
 export const pages = content as unknown as Record<string, Page>
+
+function childrenOf(block: Block): Block[] {
+  return typeof block === 'string' ? [] : block.children || []
+}
 
 function blocks(list: Block[], eager = false): ReactNode {
   return list.map((node, key) => {
@@ -138,6 +143,47 @@ export default function Editorial({ slug }: { slug: string }) {
   return (
     <div className={'editorial page-' + slug}>
       {sections.map(({ kind, body }) => {
+        if (slug === 'index' && kind === 'words')
+          return (
+            <ReviewReel key={kind} label={blocks(body.slice(0, 1))} note={blocks(body.slice(-1))}>
+              {blocks(childrenOf(body[1]))}
+            </ReviewReel>
+          )
+        if (slug === 'index' && kind === 'how')
+          return (
+            <section className="section section-how" id={kind} key={kind}>
+              <div className="steps-intro">
+                {blocks(body.slice(0, 1))}
+                <CareDial />
+                <Link href="/how-it-works" className="text-link" prefetch={false}>
+                  How it works <ArrowUpRight />
+                </Link>
+              </div>
+              {blocks(body.slice(1))}
+            </section>
+          )
+        if (slug === 'index' && kind === 'locations') {
+          const places = childrenOf(body[1]).map(childrenOf)
+          return (
+            <section className="section section-locations" id={kind} key={kind}>
+              <div className="places-intro">{blocks(body.slice(0, 1))}</div>
+              <div className="places-stage">
+                <div className="places-art" aria-hidden="true">
+                  {blocks(places.map((place) => place[0]))}
+                </div>
+                <div className="places-list">
+                  {places.map((place, i) => (
+                    <div className="place" key={i}>
+                      {blocks(place.slice(1))}
+                      <ArrowUpRight aria-hidden="true" />
+                    </div>
+                  ))}
+                  {blocks(body.slice(2))}
+                </div>
+              </div>
+            </section>
+          )
+        }
         if (kind === 'featured') return <Featured key={kind} body={body} />
         if (kind === 'search') return <JournalSearch key={kind} />
         if (kind === 'heading') {

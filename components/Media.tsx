@@ -41,8 +41,8 @@ export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProp
   )
 }
 
-const portrait = '/images/portrait.webp'
-const portraitSize = '(max-width: 760px) min(118svh,210vw), max(100vw,167svh)'
+const portrait = '/images/atrium.webp'
+const portraitSize = '(max-width: 760px) max(100vw,90svh), max(100vw,163svh)'
 export function PortraitPreload() {
   return (
     <link
@@ -56,17 +56,6 @@ export function PortraitPreload() {
   )
 }
 
-export function Glass() {
-  return (
-    <Photo
-      src="/images/glass.webp"
-      alt=""
-      sizes="(max-width:760px) 65vw, 39vw"
-      fetchPriority="low"
-      loading="eager"
-    />
-  )
-}
 export function Portrait() {
   return (
     <div className="intro-art" role="img" aria-label="Dr. Christopher Asandra in a white coat">
@@ -78,11 +67,6 @@ export function Portrait() {
         loading="eager"
         fetchPriority="high"
       />
-      {['far', 'near', 'edge'].map((depth) => (
-        <div key={depth} className={'glass glass-' + depth}>
-          <Glass />
-        </div>
-      ))}
     </div>
   )
 }

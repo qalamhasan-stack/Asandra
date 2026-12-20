@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
 import localFont from 'next/font/local'
-import { mediaURL } from '@/components/Media'
+import { mediaURL, Photo } from '@/components/Media'
 import Link from 'next/link'
 import { ArrowUpRight, ArrowUp, Phone } from 'lucide-react'
 import Header from '@/components/Header'
@@ -31,9 +31,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <Header logo={logo} />
+        <Header logo={logo} darkLogo={mediaURL('/brand/logo-navy.svg')} />
         {children}
         <section className="closing">
+          <Photo
+            src="/images/conversation.webp"
+            alt=""
+            sizes="(max-width:760px) 150vw, 112vw"
+            className="closing-photo"
+            fetchPriority="low"
+          />
           <span className="label">The next step</span>
           <h2>
             Start with a <em>conversation.</em>

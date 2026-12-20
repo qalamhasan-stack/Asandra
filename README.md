@@ -1,6 +1,6 @@
 # AsandraMD
 
-A Next.js website with 52 routes, a searchable Journal, video library, and a reversible 3D hormone sequence. The [GitHub Pages preview](https://qalamhasan-stack.github.io/Asandra/) runs under the repository subpath.
+A Next.js website with 52 routes, a searchable Journal, video library, and a reversible 3D particle sequence. The [GitHub Pages preview](https://qalamhasan-stack.github.io/Asandra/) runs under the repository subpath.
 
 ## Development
 
@@ -22,12 +22,12 @@ The `main` branch holds source files. The `gh-pages` branch holds the complete c
 - `media/brand` holds Inter with its license, the supplied gradient, and wordmarks traced from the brand guide. The single variable Inter file is self-hosted through Next.js.
 - `scripts/prepare-media.mjs` generates AVIF and WebP sizes with Sharp. Only generated assets are served. The originals, generated catalog and published derivatives are kept separate. To replace a picture, replace its master, run `npm run media` and rebuild. The content and encoding settings determine the new URL.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Videos have fast-start metadata and use on-demand playback. No consultation data is cached.
-- The homepage prioritizes the portrait. Other photos load lazily, links do not download all their targets in advance, and the 3D renderer loads when the visitor starts exploring. For reduced motion and short screens, the care paths are laid out vertically.
-- The model uses [PubChem estradiol coordinates](https://pubchem.ncbi.nlm.nih.gov/compound/5757) with stylized glass atoms and bonds. It is an illustration without bond-order distinctions.
+- The homepage prioritizes the portrait. Other photos load lazily, links do not download all their targets in advance, and the small WebGL renderer runs only while its scene is visible. For reduced motion and short screens, the care paths are laid out vertically.
+- The renderer in `components/ParticleField.ts` assembles a ribbon, two hormone models and a double helix from the same points. The [estradiol](https://pubchem.ncbi.nlm.nih.gov/compound/5757) and [testosterone](https://pubchem.ncbi.nlm.nih.gov/compound/6013) illustrations use PubChem coordinates, omit hydrogen atoms and do not distinguish bond orders. The helix is symbolic. Browsers without WebGL use a Canvas 2D projection.
 
 ## Content
 
-Shared navigation is in `components/navigation.ts`. The homepage sequence lives in `components/Experience.tsx`. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
+Shared navigation is in `components/navigation.ts`. The homepage sequence lives in `components/Experience.tsx` and `components/HomeMotion.tsx`. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
 
 The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy, Joe and Ali have initials where the original media was unavailable. Footer policy labels remain text pending destinations.
 

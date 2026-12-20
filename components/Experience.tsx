@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, ArrowUpRight, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import Molecule from './Molecule'
+import Particles from './Particles'
 import { chapters } from './navigation'
 
 const paths = [
@@ -85,44 +85,46 @@ function Film({ url }: { url: string }) {
   )
 }
 
-export default function Experience({
-  children,
-  filmURL,
-  placeholder,
-}: {
-  children: React.ReactNode
-  filmURL: string
-  placeholder: React.ReactNode
-}) {
+const captions = [
+  ['Estradiol', 'C₁₈H₂₄O₂'],
+  ['Testosterone', 'C₁₉H₂₈O₂'],
+  ['DNA', 'Double helix'],
+]
+const stackedQuery =
+  '(prefers-reduced-motion: reduce), (max-height: 599px), (max-width: 350px) and (max-height: 700px)'
+export default function Experience({ children, filmURL }: { children: React.ReactNode; filmURL: string }) {
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const progress = useRef(0)
   const [index, setIndex] = useState(0)
   const [stacked, setStacked] = useState(false)
-  const [visible, setVisible] = useState(false)
 
-  // One continuous distance drives the portrait, camera, chapter copy and controls.
   useEffect(() => {
     const track = reel.current!
     const stage = frame.current!
-    const media = matchMedia(
-      '(prefers-reduced-motion: reduce), (max-height: 630px), (max-width: 350px) and (max-height: 730px)',
-    )
+    const media = matchMedia(stackedQuery)
     let scheduled = 0
+    let last = -1
     const draw = () => {
       scheduled = 0
       const top = -track.getBoundingClientRect().top
       const duration = track.offsetHeight - stage.offsetHeight
-      const pos = media.matches || !duration ? 0 : clamp(top / duration) * 3
-      const next = Math.round(pos)
-      const t = ease((pos - 0.09) / 0.57)
-      progress.current = clamp((pos - 0.2) / 2.8)
+      const p = media.matches || !duration ? 0 : clamp(top / duration) * 3
       setStacked(media.matches)
-      if (pos > 0.04 || media.matches) setVisible(true)
-      setIndex(next)
-      stage.style.setProperty('--t', String(t))
-      stage.style.setProperty('--arrive', String(ease((pos - 0.3) / 0.44)))
-      stage.style.setProperty('--played', String((pos + 1) / 4))
+      if (last === p) return
+      last = p
+      progress.current = p
+      setIndex(p < 0.29 ? 0 : Math.max(1, Math.round(p)))
+      const set = (key: string, value: number) => stage.style.setProperty('--' + key, value.toFixed(4))
+      set('intro-out', ease((p - 0.035) / 0.45))
+      set('depart', ease(p / 0.68))
+      set('enter', ease((p - 0.21) / 0.33))
+      set('sweep', p / 3)
+      for (let i = 1; i <= 3; i++) {
+        const d = p - i
+        set('fade' + i, 1 - ease((Math.abs(d) - 0.13) / 0.2))
+        set('move' + i, Math.sign(d) * ease((Math.abs(d) - 0.23) / 0.5))
+      }
     }
     const request = () => {
       if (!scheduled) scheduled = requestAnimationFrame(draw)
@@ -141,31 +143,24 @@ export default function Experience({
   }, [])
 
   function go(i: number) {
-    const track = reel.current!
     if (stacked) {
-      document.getElementById('paths')?.scrollIntoView()
+      document.getElementById('care-' + (i || 1))?.scrollIntoView()
       return
     }
+    const track = reel.current!
     const distance = track.offsetHeight - frame.current!.offsetHeight
-    window.scrollTo({ top: track.offsetTop + (distance * i) / 3, behavior: 'smooth' })
+    window.scrollTo({
+      top: track.getBoundingClientRect().top + window.scrollY + (distance * i) / 3,
+      behavior: 'smooth',
+    })
   }
 
   return (
     <section className="experience" ref={reel} aria-label="AsandraMD and care paths">
-      <div className="stage" ref={frame}>
+      <div className="stage" ref={frame} data-scene={index}>
         {children}
-        <div className="dust" aria-hidden="true">
-          {Array.from({ length: 52 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 37.63) % 100) + '%',
-                top: ((i * i * 4.38) % 98) + '%',
-                width: i % 7 === 0 ? 4 : i % 4 === 0 ? 2 : 1,
-                animationDelay: (i % 16) - 16 + 's',
-              }}
-            />
-          ))}
+        <div className="model">
+          <Particles progress={progress} />
         </div>
         <div className="intro" inert={index > 0}>
           <h1>
@@ -175,87 +170,100 @@ export default function Experience({
           </h1>
           <p>
             Physician-led hormone and longevity medicine,
-            <br className="wide-break" /> led by Dr. Christopher Asandra.
+            <br className="wide-break" /> led by{' '}
+            <Link prefetch={false} href="/dr-asandra">
+              Dr. Christopher Asandra.
+            </Link>
           </p>
           <div className="intro-actions">
-            <Link prefetch={false} className="pill" href="/request">
-              Request a consultation <ArrowUpRight />
+            <Link prefetch={false} href="/dr-asandra" className="pill">
+              Meet Dr. Asandra <ArrowUpRight />
             </Link>
             <Film url={filmURL} />
           </div>
         </div>
         <div id="paths" className="paths" inert={!stacked && index === 0}>
-          <div className="model" role="img" aria-label="Three-dimensional model of estradiol">
-            {visible && (
-              <>
-                <div className="model-wait">{placeholder}</div>
-                <Molecule progress={progress} />
-              </>
-            )}
-          </div>
-          <div className="path-copy">
-            <span className="label">Three paths</span>
-            <h2>
-              One focus: <em>you.</em>
-            </h2>
+          <div className="path-heading">
+            <span>Three paths</span>
+            <h2>One focus: you.</h2>
             <p>Choose where you are. Each path starts with a conversation and bloodwork.</p>
-            <nav aria-label="Care paths">
-              {paths.map(({ name }, i) => (
-                <button key={name} onClick={() => go(i + 1)} aria-pressed={index === i + 1}>
-                  {i < 2 ? 'For ' + name.toLowerCase() : name}
-                </button>
-              ))}
-            </nav>
-            <div className="panels">
-              {paths.map(({ name, links, intro }, i) => (
-                <article key={name} inert={!stacked && index !== i + 1}>
-                  <h3>{name}</h3>
-                  <p>{intro}</p>
-                  <ul>
-                    {links.map(([title, href]) => (
-                      <li key={title}>
-                        <Link prefetch={false} href={href}>
-                          {title} <ArrowUpRight size={16} />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link prefetch={false} href={'/' + name.toLowerCase()} className="text-link">
-                    Enter this chapter <ArrowRight />
-                  </Link>
-                </article>
-              ))}
-            </div>
+          </div>
+          <div className="panels">
+            {paths.map(({ name, intro, links }, i) => (
+              <article key={name} id={'care-' + (i + 1)} inert={!stacked && index !== i + 1}>
+                <h3>
+                  {i < 2 ? (
+                    <>
+                      {'Hormone therapy'}
+                      <br />
+                      <em>for {name.toLowerCase()}.</em>
+                    </>
+                  ) : (
+                    <>
+                      Longevity
+                      <br />
+                      <em>medicine.</em>
+                    </>
+                  )}
+                </h3>
+                <p>{intro}</p>
+                <ul>
+                  {links.map(([title, href]) => (
+                    <li key={title}>
+                      <Link prefetch={false} href={href}>
+                        {title} <ArrowUpRight size={15} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link prefetch={false} className="text-link" href={'/' + name.toLowerCase()}>
+                  Enter this chapter <ArrowRight />
+                </Link>
+              </article>
+            ))}
+          </div>
+          <div
+            className="specimen"
+            role="img"
+            aria-label={'Particle model of ' + captions[Math.max(0, index - 1)][0]}
+          >
+            {captions.map(([name, formula], i) => (
+              <span key={name} aria-hidden="true">
+                {name}
+                <i />
+                {formula}
+              </span>
+            ))}
           </div>
         </div>
         <div className="scene-controls">
-          <button
-            className="scroll-cue"
-            onClick={() =>
-              index === 3 ? document.querySelector('#featured')?.scrollIntoView() : go(index + 1)
-            }
-          >
-            <span>
-              <ArrowDown size={18} />
-            </span>
-            Scroll to explore
-          </button>
-          <div className="scene-pager">
-            <span aria-live="polite">
-              0{index + 1}
-              <span className="sr"> {index ? paths[index - 1].name : 'Dr. Asandra'}</span>
-            </span>
-            <div className="scene-track">
-              <i />
-            </div>
-            <span>04</span>
-            <button className="circle" aria-label="Previous scene" onClick={() => go((index + 3) % 4)}>
-              <ArrowLeft size={19} />
-            </button>
-            <button className="circle" aria-label="Next scene" onClick={() => go((index + 1) % 4)}>
-              <ArrowRight size={19} />
+          <div className="scene-steppers">
+            {index > 0 && (
+              <button className="circle" aria-label="Previous scene" onClick={() => go(index - 1)}>
+                <ArrowUp size={18} />
+              </button>
+            )}
+            <button
+              className="scroll-cue"
+              aria-label="Next scene"
+              onClick={() =>
+                index === 3 ? document.querySelector('#featured')?.scrollIntoView() : go(index + 1)
+              }
+            >
+              <span className="circle">
+                <ArrowDown size={18} />
+              </span>
+              <span>{index === 3 ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
             </button>
           </div>
+          <nav className="path-copy" aria-label="Care paths">
+            {paths.map(({ name }, i) => (
+              <button key={name} onClick={() => go(i + 1)} aria-pressed={index === i + 1}>
+                {i === 2 ? name : 'For ' + name.toLowerCase()}
+                <ArrowUpRight size={15} />
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
     </section>

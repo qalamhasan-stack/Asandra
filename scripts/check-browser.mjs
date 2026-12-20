@@ -103,11 +103,50 @@ try {
   assert.equal(await page.locator('input[name="topic"]:checked').inputValue(), 'Low testosterone')
   await page.locator('form button[type="submit"]').click()
   await page.waitForSelector('input[aria-invalid="true"]', { state: 'attached' })
+  // The lower story is a second scroll-driven sequence, with direct navigation.
+  await page.goto('/')
+  await page
+    .locator('#words')
+    .evaluate((el) => window.scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: 'instant' }))
+  await page.waitForFunction(() =>
+    document.querySelector('.review-controls span').textContent.startsWith('01'),
+  )
+  await page.getByLabel('Next review').click()
+  await page.waitForFunction(() =>
+    document.querySelector('.review-controls span').textContent.startsWith('02'),
+  )
+  await page.waitForTimeout(700)
+  await page.getByLabel('Previous review').click()
+  await page.waitForFunction(() =>
+    document.querySelector('.review-controls span').textContent.startsWith('01'),
+  )
+  await page.waitForTimeout(700)
+  await page
+    .locator('#how > div:nth-child(2) > div:last-child')
+    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForFunction(() => document.querySelector('.dial-step').textContent === '06')
+  await page
+    .locator('.places-list .place')
+    .last()
+    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForSelector('.place:nth-child(3)[data-current]')
+  await page
+    .locator('.places-list .place')
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForSelector('.place:first-child[data-current]')
+  assert.ok(
+    await page
+      .locator('.menu-toggle')
+      .evaluate((el) => el.getBoundingClientRect().right <= document.documentElement.clientWidth),
+  )
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.waitForSelector('.panels article:not([inert])')
   assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
-  console.log('Film, scene navigation, treatments, menus, FAQ, Journal and reduced motion passed.')
+  console.log(
+    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, care dial, locations and reduced motion passed.',
+  )
   assert.deepEqual([...failures], [])
 } finally {
   await browser.close()

@@ -124,12 +124,12 @@ async function interact(context) {
   await page.waitForFunction(() => {
     const canvas = document.querySelector('.model canvas')
     if (!canvas || canvas.width <= 300) return false
-    const gl = canvas.getContext('webgl2')
+    const gl = canvas.getContext('webgl')
     return gl ? !!gl.getParameter(gl.CURRENT_PROGRAM) : !!canvas.getContext('2d')
   })
   const renderer = await page
     .locator('.model canvas')
-    .evaluate((canvas) => (canvas.getContext('webgl2') ? 'WebGL2' : 'Canvas fallback'))
+    .evaluate((canvas) => (canvas.getContext('webgl') ? 'WebGL particles' : 'Canvas fallback'))
   await page.mouse.wheel(0, -wheel)
   await page.waitForSelector('.intro:not([inert])')
   await page
