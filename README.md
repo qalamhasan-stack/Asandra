@@ -1,4 +1,4 @@
-# AsandraMD website (Next.js)
+# AsandraMD website, final version (Next.js)
 
 The approved prototype as a Next.js project: 52 pages, all images, logos, fonts and 12 videos.
 Built and tested with Next.js 16.5, React 19 and Node 22 (Node 20.9 or newer is required).
