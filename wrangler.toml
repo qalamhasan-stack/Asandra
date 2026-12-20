@@ -1,0 +1,5 @@
+# Cloudflare Pages settings for the AsandraMD Next.js site.
+# The site is exported to static files in ./out by `npm run build`.
+name = "asandramd-website"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "out"

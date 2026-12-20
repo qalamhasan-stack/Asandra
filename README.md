@@ -28,6 +28,48 @@ npm run start      # previews ./out locally
 
 To run it as a Node server instead (`next start`), delete the `output: 'export'` line in `next.config.mjs`.
 
+## Deploy on GitHub Pages (automatic)
+
+This project deploys itself. The workflow in `.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`.
+
+1. Create a new repository on GitHub (any name).
+2. Push this folder to it:
+   ```bash
+   git init
+   git add .
+   git commit -m "AsandraMD website"
+   git branch -M main
+   git remote add origin https://github.com/USER/REPO.git
+   git push -u origin main
+   ```
+   Use git for this. The GitHub web uploader will not take the video files.
+3. In the repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+4. Open the **Actions** tab. When "Deploy to GitHub Pages" turns green, the site is live at `https://USER.github.io/REPO/`.
+
+Nothing needs configuring for the sub-folder address: the workflow passes it to the build, and all links, images and videos inside the pages are relative.
+
+## Deploy on Cloudflare Pages
+
+**Option A: connect the repository (recommended)**
+1. Push this folder to a GitHub or GitLab repository.
+2. In the Cloudflare dashboard: Workers & Pages > Create > Pages > Connect to Git, and pick the repository.
+3. Framework preset: **Next.js (Static HTML Export)**. Build command: `npm run build`. Build output directory: `out`.
+4. Add the environment variable `NODE_VERSION` = `22`.
+5. Save and deploy. Every push redeploys.
+
+**Option B: from your computer with Wrangler**
+```bash
+npm install
+npm run build
+npx wrangler pages deploy out --project-name asandramd-website
+```
+Wrangler opens a browser window to sign in the first time. `wrangler.toml` already points at `out`.
+
+**Option C: drag and drop**
+Workers & Pages > Create > Pages > Upload assets, then upload the ready-built `AsandraMD-cloudflare-nextjs-out.zip` (or the `out` folder after `npm run build`).
+
+Notes: every file is under Cloudflare's 25 MB per-file limit. `public/_headers` is copied into `out` and keeps the site out of search engines until launch.
+
 ## Where things are
 
 | Path | What |
@@ -41,7 +83,7 @@ To run it as a Node server instead (`next start`), delete the `output: 'export'`
 | `public/assets/video/` | 12 MP4 files, served as static files |
 | `public/assets/img/`, `logos/`, `fonts/` | Photos, media logos, font files |
 
-URLs are clean (`/women-menopause`, not `women-menopause.html`). Links between pages are ordinary `<a href>` links.
+URLs are clean (`/women-menopause`, not `women-menopause.html`). Links between pages are ordinary relative `<a href>` links (`women-menopause`, `./` for home), so the site works on a root domain and in a sub-folder.
 
 ## Videos
 

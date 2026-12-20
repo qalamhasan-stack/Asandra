@@ -3,5 +3,20 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-/assets/*
+/assets/img/*
   Cache-Control: public, max-age=86400
+
+/assets/logos/*
+  Cache-Control: public, max-age=86400
+
+/assets/fonts/*
+  Cache-Control: public, max-age=86400
+
+/assets/video/*
+  Cache-Control: public, max-age=86400
+
+/assets/site.css
+  Cache-Control: no-cache
+
+/assets/site.js
+  Cache-Control: no-cache

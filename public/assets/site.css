@@ -24,7 +24,7 @@ button[data-pick][aria-pressed="true"]{border-color:#0A2540!important}
 .mbar{display:none}
 @media (max-width:720px){
  header nav{order:3;width:100%;justify-content:space-between;gap:4px 14px!important}
- header a[href="request.html"]{display:none}
+ header>div>div{display:none!important}
  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid rgba(10,37,64,.14)}
  .mbar a{flex:1;text-align:center;padding:17px 10px;font:500 11px/1.2 'Soehne','Hanken Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase}
  .mbar a.primary{background:#0A2540;color:#fff;flex:2}
@@ -160,7 +160,7 @@ details summary{transition:color .3s,padding .4s}details summary:hover{color:#45
 .totop{position:fixed;right:22px;bottom:22px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(10,37,64,.25);background:#fff;color:#0A2540;font-size:18px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.45s cubic-bezier(.2,.7,.2,1);z-index:25}
 .totop.on{opacity:1;transform:none;pointer-events:auto}.totop:hover{background:#0A2540;color:#fff;transform:translateY(-4px)}
 footer a{transition:color .3s,padding .4s}footer a:hover{padding-left:6px!important;color:#0A2540}
-@media (max-width:980px){header nav,header div>a[href="how-it-works.html"],header div>a[href="locations.html"],header div>a[href="index.html"]:not([aria-label]){display:none!important}.burger{display:block}.mega{display:none}}
+@media (max-width:980px){header nav,header div>a[href*="how-it-works"],header div>a[href*="locations"]{display:none!important}header>div{flex-wrap:nowrap!important}.burger{margin-left:auto;margin-right:-12px;flex:none}.burger{display:block}.mega{display:none}}
 @media (max-width:720px){.totop{bottom:76px}.mmenu summary{font-size:34px}}
 @media (hover:none){.card .iw::after{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.iw img{opacity:1!important;transform:none!important;clip-path:none!important}}
@@ -259,3 +259,74 @@ video.vpage{outline:0}
 
 /* stacked show logo needs more height than the wordmarks to stay legible */
 .mq img[src*="health-uncensored"],.flogo img[src*="health-uncensored"]{height:46px}
+
+/* mobile hero v2: full-screen portrait, the only calls to action are the fixed Call / Request bar */
+@media (max-width:720px){
+ header{padding-top:10px!important;padding-bottom:10px!important}
+ .hf-p{min-height:calc(100svh - 69px - 50px);align-items:flex-end}
+ .hf-p .hf-bg{background-size:cover;background-position:71% 0;background-color:#0A2540}
+ .hf-p .hf-sh{background:linear-gradient(180deg,rgba(10,37,64,0) 0%,rgba(10,37,64,0) 46%,rgba(10,37,64,.72) 74%,rgba(10,37,64,.95) 100%)}
+ .hf-p .hf-in{padding-top:0;padding-bottom:34px}
+ .hf-p .hf-t{gap:16px}
+ .hf-p .hx-act,.hf-p .hx-go{display:none!important}
+ .hf-vid{height:100%}
+ body{padding-bottom:50px}
+}
+
+/* hero path links, larger */
+.hf .hx-go{gap:16px 40px;padding-top:28px}
+.hf-p .hx-go{max-width:none;width:fit-content;flex-wrap:nowrap;align-self:flex-start}
+.hf .hx-go a{font-size:17.5px!important;letter-spacing:.02em!important;padding-bottom:8px!important}
+
+/* paths v2: three image doors; the active one opens to show its pages */
+.pth{padding:clamp(56px,9vw,128px) clamp(20px,5vw,80px);background:#fff}
+.pth-w{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,4vw,52px)}
+.pth-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 60px}
+.pth-g{display:flex;gap:10px;height:clamp(540px,66vh,700px)}
+.pth-c{position:relative;flex:1 1 0;min-width:0;overflow:hidden;color:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(22px,2.4vw,36px);transition:flex-grow .85s cubic-bezier(.2,.7,.2,1);background:#0A2540}
+.pth-c.on{flex-grow:2.9;cursor:default}
+.pth-bg{position:absolute;inset:0;background:#0A2540 center/cover no-repeat;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),filter .8s}
+.pth-c:not(.on) .pth-bg{filter:saturate(.55) brightness(.9)}
+.pth-c:not(.on):hover .pth-bg{transform:scale(1.04)}
+.pth-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,37,64,.18) 0%,rgba(10,37,64,.5) 55%,rgba(10,37,64,.93) 100%);transition:opacity .8s}
+.pth-c.on .pth-sh{background:linear-gradient(90deg,rgba(10,37,64,.94) 0%,rgba(10,37,64,.8) 44%,rgba(10,37,64,.2) 100%)}
+.pth-top{position:relative;display:flex;align-items:baseline;gap:16px}
+.pth-n{font:400 12px/1 'Soehne','Hanken Grotesk',sans-serif;letter-spacing:.18em;color:#8FBFA3}
+.pth-c h3{font-family:'Financier Display','Newsreader',Georgia,serif;font-weight:300;font-size:clamp(30px,3.1vw,48px);line-height:1.05;margin:0;color:inherit;white-space:nowrap}
+.pth-x{margin-left:auto;align-self:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.55);border-radius:50%;position:relative;flex:none;transition:opacity .4s,background .3s}
+.pth-x::before,.pth-x::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1px;background:#fff;transform:translate(-50%,-50%)}
+.pth-x::after{transform:translate(-50%,-50%) rotate(90deg)}
+.pth-c.on .pth-x{opacity:0}
+.pth-c:not(.on) h3{font-size:clamp(26px,2.5vw,38px)}
+.pth-c h3{transition:font-size .6s}
+.pth-c:not(.on):hover .pth-x{background:rgba(255,255,255,.18)}
+.pth-b{position:relative;max-width:460px;max-height:0;opacity:0;overflow:hidden;transition:max-height .85s cubic-bezier(.2,.7,.2,1),opacity .45s}
+.pth-c.on .pth-b{max-height:560px;opacity:1;transition-delay:0s,.25s}
+.pth-b p{font:300 15px/1.6 'Soehne','Hanken Grotesk',sans-serif;margin:16px 0 10px;color:rgba(255,255,255,.86);max-width:40ch}
+.pth-b ul{list-style:none;margin:0;padding:0}
+.pth-b li a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-family:'Financier Display','Newsreader',Georgia,serif;font-weight:300;font-size:clamp(21px,1.9vw,28px);line-height:1.2;color:#fff;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.26);transition:padding .45s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.pth-b li a span{font:400 15px/1 'Soehne','Hanken Grotesk',sans-serif;opacity:0;transform:translateX(-8px);transition:opacity .35s,transform .45s}
+.pth-b li a:hover{padding-left:10px;border-bottom-color:#8FBFA3}
+.pth-b li a:hover span{opacity:1;transform:none}
+.pth-cta{display:inline-block;margin-top:24px;font:400 14px/1 'Soehne','Hanken Grotesk',sans-serif;letter-spacing:.04em;color:#fff;border-bottom:1px solid #8FBFA3;padding-bottom:7px}
+@media (max-width:1240px){.pth-c:not(.on) .pth-n{display:none}}
+@media (max-width:860px){
+ .pth-g{flex-direction:column;height:auto;gap:16px}
+ .pth-c,.pth-c.on{flex:none;padding:0;color:#0A2540;cursor:default;background:#F7F5EF;display:block}
+ .pth-bg{position:relative;inset:auto;height:210px;filter:none!important;transform:none!important}
+ .pth-sh,.pth-x{display:none}
+ .pth-top{padding:24px 22px 0}
+ .pth-n{color:#456F58}
+ .pth-b,.pth-c.on .pth-b{max-height:none;opacity:1;max-width:none;padding:0 22px 26px}
+ .pth-b p{color:#33475B;margin-top:12px}
+ .pth-b li a{color:#0A2540;border-bottom-color:rgba(10,37,64,.14);font-size:23px}
+ .pth-b li a span{opacity:.5;transform:none}
+ .pth-cta{color:#0A2540}
+}
+
+/* menu: every symptom listed under Symptoms */
+.mega li.sym{padding:14px 0 2px}
+.mega li.sym div{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.mega li.sym a{display:block;border-bottom:0;padding:7px 0;font:300 14.5px/1.35 'Soehne','Hanken Grotesk',sans-serif;color:#33475B;transition:color .3s,transform .4s cubic-bezier(.2,.7,.2,1)}
+.mega li.sym a:hover{padding-left:0;color:#456F58;transform:translateX(6px)}
+.mmenu details a.sub{padding:8px 0 8px 18px;font-size:15.5px;color:#5B6B7A}
