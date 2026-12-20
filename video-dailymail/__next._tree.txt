@@ -1,0 +1,7 @@
+:HL["/Asandra/_next/static/chunks/0dn7sl1sxyn_1.css","style"]
+:HL["/Asandra/_next/static/media/inter-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Asandra/_next/static/chunks/2rumx35t9x12r.css","style"]
+:HL["/Asandra/media/brand/logo-white.942428f95932e79c.svg","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":{"n":"slug","t":"d","k":"video-dailymail","s":["api","request"]},"h":131136,"c":"$Q2"}]]
+0:{"b":"96zn3WRcVLzzHPjQ_fCdO","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
