@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
 import Particles from './Particles'
+import { createStepParticles } from './stepParticles'
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t))
 function ease(t: number) {
@@ -23,6 +24,13 @@ export default function HomeMotion() {
     const offices = [...places.querySelectorAll<HTMLElement>('.place')]
     const art = places.querySelector<HTMLElement>('.places-art')!
     const marker = steps.querySelector<HTMLElement>('.dial-step')!
+    const canvas = steps.querySelector<HTMLCanvasElement>('.care-dial canvas')!
+    const hand = steps.querySelector<SVGGElement>('.dial-hand')!
+    const ticks = steps.querySelector<SVGCircleElement>('.dial-progress')!
+    const family = getComputedStyle(marker).fontFamily
+    let particles: ReturnType<typeof createStepParticles> | undefined
+    let dialWidth = 0
+    let lastStep = -1
     const nodes = [
       ...document.querySelectorAll<HTMLElement>(
         [
@@ -54,16 +62,31 @@ export default function HomeMotion() {
         node.style.setProperty('--travel', reduce ? '.5' : travel.toFixed(4))
       }
       const anchor = vh * 0.53
-      const start = positions[0].top + positions[0].height / 2
-      const end = positions.at(-1)!.top + positions.at(-1)!.height / 2
-      const position = clamp((anchor - start) / Math.max(1, end - start))
-      const step = Math.round(position * (rows.length - 1))
-      steps.style.setProperty('--elapsed', position.toFixed(4))
-      if (marker.textContent !== '0' + (step + 1)) marker.textContent = '0' + (step + 1)
-      rows.forEach((row, i) => {
-        row.toggleAttribute('data-current', i === step)
-        row.toggleAttribute('data-past', i < step)
-      })
+      // Adjacent centers keep the dial in sync even when a step wraps.
+      const centers = positions.map((box) => box.top + box.height / 2)
+      let position = 0
+      for (let i = 1; i < centers.length; i++) {
+        position += clamp((anchor - centers[i - 1]) / Math.max(1, centers[i] - centers[i - 1]))
+      }
+      const step = Math.round(position)
+      if (step !== lastStep) {
+        lastStep = step
+        marker.textContent = String(step + 1)
+        rows.forEach((row, i) => {
+          row.toggleAttribute('data-current', i === step)
+          row.toggleAttribute('data-past', i < step)
+        })
+      }
+      if (!reduce && dialWidth && positions[0].top < vh * 1.5 && positions.at(-1)!.bottom > 0) {
+        const progress = position / (rows.length - 1)
+        hand.style.transform = `rotate(${progress * 360}deg)`
+        ticks.style.strokeDashoffset = String(1 - progress)
+        if (particles === undefined) {
+          particles = createStepParticles(canvas, rows.length, family)
+          marker.hidden = !!particles
+        }
+        particles?.(position, Math.round(dialWidth * Math.min(3, devicePixelRatio)))
+      }
       let current = 0
       for (let i = 1; i < offices.length; i++) {
         const entry = ease(
@@ -100,8 +123,14 @@ export default function HomeMotion() {
     }
     press.addEventListener('focusin', revealLogo)
     pressObserver.observe(press)
-    const resize = new ResizeObserver(request)
+    const resize = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === canvas) dialWidth = entry.contentRect.width
+      }
+      request()
+    })
     resize.observe(root)
+    resize.observe(canvas)
     draw()
     window.addEventListener('scroll', request, { passive: true })
     window.addEventListener('resize', request)
@@ -167,9 +196,8 @@ export function CareDial() {
           <path d="M120 3 V38" stroke="currentColor" />
         </g>
       </svg>
-      <div>
-        <span className="dial-step">01</span> / 06
-      </div>
+      <canvas width="240" height="240" />
+      <span className="dial-step">1</span>
     </div>
   )
 }

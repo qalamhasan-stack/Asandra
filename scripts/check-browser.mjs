@@ -121,6 +121,39 @@ async function inspect() {
   await page.close()
 }
 
+async function checkStepParticles(page) {
+  const report = await page.locator('#how').evaluate(async (section) => {
+    const rows = [...section.querySelectorAll(':scope > div:nth-child(2) > div')]
+    const dial = section.querySelector('.care-dial')
+    const canvas = dial.querySelector('canvas')
+    const centers = rows.map((row) => {
+      const box = row.getBoundingClientRect()
+      return scrollY + box.top + box.height / 2
+    })
+    const frames = new Map()
+    const labels = []
+    // Check every numeral and the midpoint of every transition in both directions.
+    for (let i = -10; i <= 10; i++) {
+      const step = 5 - Math.abs(i) / 2
+      const y = (centers[Math.floor(step)] + centers[Math.ceil(step)]) / 2
+      scrollTo({ top: y - innerHeight * 0.53, behavior: 'instant' })
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const frame = canvas.toDataURL()
+      if (i > 0 && frame !== frames.get(step)) throw new Error('Particle path changed at step ' + step)
+      frames.set(step, frame)
+      if (Number.isInteger(step)) {
+        if (!rows[step].hasAttribute('data-current')) throw new Error('Step out of sync')
+        if (!dial.querySelector('.dial-step').hidden) throw new Error('Plain text fallback visible')
+        const box = canvas.getBoundingClientRect()
+        if (!box.width || box.top < 0 || box.bottom > innerHeight) throw new Error('Dial out of view')
+        labels.push(dial.textContent.trim())
+      }
+    }
+    return { labels: labels.join(''), distinct: new Set(frames.values()).size }
+  })
+  assert.deepEqual(report, { labels: '12345654321', distinct: 11 })
+}
+
 async function checkButtonMotion(page) {
   await page.waitForSelector('.page-index[data-motion]', { state: 'attached' })
   const consult = await page.waitForSelector('.topbar .nav-consult')
@@ -333,10 +366,7 @@ try {
     document.querySelector('.review-controls span').textContent.startsWith('01'),
   )
   await page.waitForTimeout(700)
-  await page
-    .locator('#how > div:nth-child(2) > div:last-child')
-    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForFunction(() => document.querySelector('.dial-step').textContent === '06')
+  await checkStepParticles(page)
   await page
     .locator('.places-list .place')
     .last()
@@ -355,6 +385,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.waitForSelector('.panels article:not([inert])')
+  await page.waitForSelector('.care-dial', { state: 'hidden' })
   assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
   console.log(
     'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, care dial, locations and reduced motion passed.',
