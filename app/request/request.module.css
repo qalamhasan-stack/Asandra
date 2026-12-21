@@ -150,7 +150,6 @@
   cursor: inherit;
 }
 .choices span {
-  border: 1px solid var(--line);
   gap: 8px;
   justify-content: start;
   text-align: left;
@@ -164,7 +163,6 @@
   border: 1px solid #83909a;
 }
 .choices input:checked + span {
-  border-color: var(--navy);
   background: var(--navy);
   color: white;
 }
@@ -271,11 +269,6 @@
   font-size: calc(14px * var(--type-scale));
 }
 
-@media (hover: hover) {
-  .choices label:hover span {
-    border-color: var(--navy);
-  }
-}
 @media (max-width: 930px) {
   .page {
     padding-top: calc(var(--nav-h) + 52px);

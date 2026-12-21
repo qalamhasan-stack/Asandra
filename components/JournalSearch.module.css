@@ -80,15 +80,10 @@
 .status button {
   background: transparent;
   color: inherit;
-  border: 1px solid var(--hair);
-}
-.topics button:hover {
-  border-color: var(--sage);
 }
 .topics button[aria-pressed='true'] {
   color: var(--ink);
   background: var(--paper);
-  border-color: var(--paper);
 }
 
 .often {

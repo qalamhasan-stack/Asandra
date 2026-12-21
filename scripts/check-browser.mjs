@@ -65,8 +65,10 @@ async function inspect() {
                 '.circle, .play-mark, .menu-toggle, .nav-group button, [data-icon-button]',
               )
               const width = icon ? 40 : innerWidth >= 1280 ? 225 : null
+              const style = getComputedStyle(el)
               return (
-                getComputedStyle(el).borderRadius !== '0px' ||
+                style.borderRadius !== '0px' ||
+                (style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderWidth !== '0px') ||
                 el.offsetHeight !== 40 ||
                 el.offsetWidth > 225 ||
                 (width !== null && el.offsetWidth !== width) ||

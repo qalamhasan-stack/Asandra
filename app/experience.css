@@ -186,7 +186,6 @@
 .scroll-cue,
 .path-copy button {
   background: transparent;
-  border: 1px solid var(--hair);
 }
 .film-button {
   justify-content: start;
@@ -264,13 +263,11 @@
 }
 .scroll-cue .scene-progress {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  stroke: #afe3c9;
-  stroke-width: 3px;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  inset: auto 10% 0;
+  height: 2px;
+  background: #afe3c9;
+  transform-origin: left;
+  transform: scaleX(0);
   pointer-events: none;
 }
 .scroll-cue .lucide-arrow-down {
@@ -552,7 +549,7 @@
     width: var(--button-height);
     padding: 0;
   }
-  .scroll-cue span {
+  .scroll-cue span:last-child {
     display: none;
   }
   .path-copy {
