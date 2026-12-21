@@ -410,7 +410,7 @@
   aspect-ratio: var(--cinema);
   width: 100%;
   position: sticky;
-  top: 76px;
+  top: var(--nav-h);
   background: #d7e4e8;
   overflow: hidden;
   isolation: isolate;
@@ -611,7 +611,7 @@
 @media (max-width: 760px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
   .steps-intro {
     position: sticky;
-    top: 72px;
+    top: var(--nav-h);
     z-index: 2;
     padding-block: 14px 18px;
     background: white;

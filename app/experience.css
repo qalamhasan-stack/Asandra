@@ -900,7 +900,7 @@
     translate: -50% -50%;
   }
   .intro h1 {
-    top: calc(23% + 36px - 25vw / var(--cinema));
+    top: calc(23% + var(--nav-h) / 2 - 25vw / var(--cinema));
   }
   .intro p {
     top: 67%;

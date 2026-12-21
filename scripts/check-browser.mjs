@@ -43,6 +43,15 @@ async function inspect() {
       await page.setViewportSize({ width, height })
       const report = await page.evaluate(
         ({ titles, expected }) => {
+          const header = document.querySelector('header.topbar')
+          const bar = header.getBoundingClientRect()
+          const height = innerWidth <= 760 ? 42 : 0.7 * Math.min(92, Math.max(72, innerWidth * 0.0565))
+          const flush =
+            getComputedStyle(header).position === 'fixed' &&
+            bar.top === 0 &&
+            bar.left === 0 &&
+            bar.right === document.documentElement.clientWidth &&
+            Math.abs(bar.height - height) < 0.03
           const incorrectSizes = [...document.querySelectorAll(titles)]
             .filter((el) => Math.abs(parseFloat(getComputedStyle(el).fontSize) - expected) > 0.02)
             .map((el) => [el.textContent.slice(0, 40), getComputedStyle(el).fontSize])
@@ -56,6 +65,7 @@ async function inspect() {
             )
           })
           return {
+            flush,
             total: document.body.scrollWidth,
             heading: document.querySelectorAll('h1').length,
             incorrectSizes,
@@ -66,7 +76,7 @@ async function inspect() {
         },
         { titles, expected },
       )
-      if (report.total > width + 1 || report.heading !== 1 || report.incorrectSizes.length)
+      if (!report.flush || report.total > width + 1 || report.heading !== 1 || report.incorrectSizes.length)
         failures.add(slug + ' ' + width + ' ' + JSON.stringify(report))
     }
   }
@@ -137,6 +147,7 @@ try {
   }
   await page.mouse.wheel(0, 640)
   await checkPath('For women')
+  assert.equal((await page.locator('header.topbar').boundingBox()).y, 0)
   await page.waitForFunction(() => document.querySelector('.model canvas')?.width > 0)
   await page.mouse.wheel(0, -640)
   await page.waitForSelector('.intro:not([inert])')

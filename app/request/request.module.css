@@ -4,7 +4,7 @@
   --accent: #3b6954;
   background: var(--paper);
   color: var(--navy);
-  padding: calc(84px + clamp(52px, 6vw, 104px)) var(--gutter) clamp(72px, 8vw, 132px);
+  padding: calc(var(--nav-h) + clamp(52px, 6vw, 104px)) var(--gutter) clamp(72px, 8vw, 132px);
 }
 
 .columns {
@@ -324,7 +324,7 @@
 }
 @media (max-width: 930px) {
   .page {
-    padding-top: 124px;
+    padding-top: calc(var(--nav-h) + 52px);
   }
   .columns {
     max-width: 660px;

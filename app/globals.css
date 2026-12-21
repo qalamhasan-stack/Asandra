@@ -14,7 +14,7 @@
   --gap: clamp(64px, 8vw, 140px);
   --line: rgb(10 37 64/0.18);
   --hair: rgb(247 245 239/0.26);
-  --nav-h: clamp(84px, 6.8vw, 108px);
+  --nav-h: calc(clamp(72px, 5.65vw, 92px) * 0.7);
   --ease: cubic-bezier(0.22, 0.65, 0.25, 1);
 }
 /* All titles follow the care paths, including their compact and stacked layouts. */
@@ -259,24 +259,24 @@ html:has(dialog:modal) {
   justify-content: space-between;
   gap: 16px;
   position: fixed;
-  inset: clamp(12px, 1.5vw, 26px) clamp(14px, 1.75vw, 34px) auto;
+  inset: 0 0 auto;
   z-index: 50;
-  height: clamp(72px, 5.65vw, 92px);
-  padding: 0 1.25vw 0 2.35vw;
+  height: var(--nav-h);
+  padding-inline: clamp(24px, 4vw, 84px);
   color: var(--navy);
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 22px rgb(7 28 51/0.04);
-  transition:
-    background 0.45s,
-    box-shadow 0.45s,
-    height 0.45s;
+  background: rgb(250 252 254 / 0.97);
+  box-shadow:
+    inset 0 -1px rgb(10 37 64 / 0.09),
+    0 3px 18px rgb(7 28 51 / 0.05);
 }
-.topbar.solid {
-  height: clamp(68px, 5.2vw, 82px);
-  background: rgb(255 255 255/0.94);
-  backdrop-filter: blur(22px);
-  box-shadow: 0 3px 32px rgb(7 28 51/0.09);
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .topbar {
+      background: linear-gradient(180deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.8));
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
+    }
+  }
 }
 .wordmark {
   display: block;
@@ -289,6 +289,7 @@ html:has(dialog:modal) {
 .topbar nav {
   display: flex;
   align-items: center;
+  height: 100%;
   gap: clamp(18px, 1.8vw, 38px);
   font-size: calc(clamp(13px, 0.99vw, 17px) * var(--type-scale));
   font-weight: 465;
@@ -300,9 +301,9 @@ html:has(dialog:modal) {
   display: flex;
   align-items: center;
   position: relative;
+  height: 100%;
 }
 .nav-group button {
-  height: 40px;
   padding: 0 2px 0 5px;
   opacity: 0.8;
   margin-right: -2px;
@@ -321,16 +322,25 @@ html:has(dialog:modal) {
 .topbar nav > a:hover,
 .nav-group:hover > a,
 .topbar [aria-current] {
-  color: #346852;
+  color: #285942;
+}
+.topbar :focus-visible {
+  outline: 2px solid #126396;
+  outline-offset: 2px;
+}
+.topbar button:focus-visible {
+  outline-offset: -3px;
 }
 .nav-flyout {
   position: absolute;
-  top: 94%;
+  top: 100%;
   left: -24px;
   min-width: 235px;
-  overflow: hidden;
-  border-radius: 13px;
-  background: var(--paper);
+  max-height: calc(100dvh - var(--nav-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 13px 13px;
+  background: rgb(250 252 254 / 0.97);
   color: var(--navy);
   padding: 10px 20px;
   box-shadow: 0 12px 44px #061d3440;
@@ -349,13 +359,19 @@ html:has(dialog:modal) {
   color: #2f7059;
 }
 .nav-consult {
+  position: relative;
   color: white;
   background: var(--navy);
-  min-height: 46px;
-  padding: 10px 19px;
+  min-height: clamp(36px, 2.55vw, 42px);
+  padding: 7px 19px;
   font-size: calc(clamp(13px, 0.97vw, 16px) * var(--type-scale));
   font-weight: 440;
-  backdrop-filter: blur(8px);
+}
+/* Keep the compact pill easy to tap without adding height to the bar. */
+.nav-consult::before {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
 }
 .nav-short {
   display: none;
@@ -386,7 +402,7 @@ html:has(dialog:modal) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: var(--nav-h);
+  min-height: 64px;
 }
 .mobile-menu nav {
   padding: 20px 0 32px;
@@ -547,7 +563,7 @@ footer nav a:hover {
     display: grid;
     place-items: center;
     height: 44px;
-    width: 40px;
+    width: 44px;
     margin-right: -7px;
   }
   footer nav {
@@ -557,24 +573,23 @@ footer nav a:hover {
 }
 @media (max-width: 760px) {
   :root {
-    --nav-h: 72px;
+    --nav-h: 42px;
     --gutter: 6vw;
   }
   .wordmark img {
     width: 142px;
   }
-  .topbar,
-  .topbar.solid {
-    inset: 10px 10px auto;
-    height: 60px;
-    border-radius: 12px;
+  .topbar {
     gap: 10px;
-    padding-inline: 16px;
+    padding-inline: var(--gutter);
   }
   .topbar .nav-consult {
-    min-height: 37px;
+    min-height: 32px;
     font-size: calc(12px * var(--type-scale));
-    padding: 8px 12px;
+    padding: 6px 14px;
+  }
+  .menu-toggle {
+    height: 100%;
   }
   .circle {
     width: 42px;
@@ -604,10 +619,6 @@ footer nav a:hover {
   }
 }
 @media (max-width: 540px) {
-  .topbar .nav-consult {
-    padding: 8px 14px;
-    min-height: 34px;
-  }
   .nav-consult span:first-child {
     position: absolute;
     clip-path: inset(50%);
@@ -621,13 +632,9 @@ footer nav a:hover {
   .wordmark img {
     width: clamp(106px, 32vw, 142px);
   }
-  .menu-toggle {
-    width: 34px;
-  }
 }
 @media (max-width: 351px) {
-  .topbar,
-  .topbar.solid {
+  .topbar {
     padding-inline: 12px;
     gap: 6px;
   }

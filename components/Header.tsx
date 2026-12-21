@@ -8,7 +8,6 @@ import { chapters } from './navigation'
 
 export default function Header({ logo, darkLogo }: { logo: string; darkLogo: string }) {
   const path = usePathname().replace(/\/$/, '') || '/'
-  const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
   const mobile = useRef<HTMLDialogElement>(null)
   const nav = useRef<HTMLElement>(null)
@@ -17,18 +16,18 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
   useEffect(() => {
     setOpen(null)
     mobile.current?.close()
-    function scroll() {
-      setSolid(window.scrollY > 36)
-      setOpen(null)
-    }
-    scroll()
-    window.addEventListener('scroll', scroll, { passive: true })
-    return () => window.removeEventListener('scroll', scroll)
   }, [path])
+
+  useEffect(() => {
+    if (open === null) return
+    const close = () => setOpen(null)
+    window.addEventListener('scroll', close, { passive: true, once: true })
+    return () => window.removeEventListener('scroll', close)
+  }, [open])
 
   return (
     <>
-      <header className={`topbar ${solid || path !== '/' ? 'solid' : ''}`}>
+      <header className="topbar">
         <Link prefetch={false} className="wordmark" href="/" aria-label="Asandra MD home">
           <img width="172" height="23" src={darkLogo} alt="AsandraMD" />
         </Link>

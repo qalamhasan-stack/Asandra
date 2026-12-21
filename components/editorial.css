@@ -691,8 +691,8 @@ a:is(:hover, :focus-visible) .duration {
 }
 .contents {
   position: sticky;
-  top: 115px;
-  max-height: calc(100svh - 160px);
+  top: calc(var(--nav-h) + 26px);
+  max-height: calc(100svh - var(--nav-h) - 60px);
   overflow: auto;
   scrollbar-width: thin;
   padding-right: 1em;
