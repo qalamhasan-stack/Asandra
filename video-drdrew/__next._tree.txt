@@ -1,7 +1,7 @@
 :HL["/Asandra/_next/static/chunks/09im8_wy7bvwv.css","style"]
 :HL["/Asandra/_next/static/media/inter-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/Asandra/_next/static/chunks/0cghs_kj1if4l.css","style"]
+:HL["/Asandra/_next/static/chunks/3gkzbc3kgsikd.css","style"]
 :HL["/Asandra/media/brand/logo-white.942428f95932e79c.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"video-drdrew","s":["api","request"]},"h":131136,"c":"$Q2"}]]
-0:{"b":"4bcwcjC7IHREXooJxsEuw","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"EaCAZi73fRWloMq24lbea","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
