@@ -22,25 +22,32 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
     const press = root.querySelector<HTMLElement>('#featured')!
     const steps = root.querySelector<HTMLElement>('#how')!
     const places = root.querySelector<HTMLElement>('#locations')!
-    const rows = [...steps.querySelectorAll<HTMLElement>('#how > div:nth-child(2) > div')]
+    const stage = steps.querySelector<HTMLElement>('.steps-stage')!
+    const list = steps.querySelector<HTMLElement>('.steps-list')!
+    const rows = [...list.children]
     const offices = [...places.querySelectorAll<HTMLElement>('.place')]
     const art = places.querySelector<HTMLElement>('.places-art')!
     const marker = steps.querySelector<HTMLElement>('.step-fallback')!
     let target = 0
     let previousFrame = 0
     let lastStep = -1
+    let filled = 0
     camera.advance = (now, motion) => {
       const position = motion ? followProgress(camera.progress, target, now - previousFrame) : target
       previousFrame = now
-      camera.progress = position
+      if (position !== camera.progress) {
+        list.style.setProperty('--progress', String(position / (rows.length - 1)))
+        camera.progress = position
+      }
       const step = Math.round(position)
       if (step !== lastStep) {
         lastStep = step
         marker.textContent = String(step + 1)
-        rows.forEach((row, i) => {
-          row.toggleAttribute('data-current', i === step)
-          row.toggleAttribute('data-past', i < step)
-        })
+        rows.forEach((row, i) => row.toggleAttribute('data-current', i === step))
+      }
+      if (Math.ceil(position) !== filled) {
+        filled = Math.ceil(position)
+        rows.forEach((row, i) => row.toggleAttribute('data-past', i < filled))
       }
       return position !== target
     }
@@ -64,7 +71,8 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
       raf = 0
       const vh = window.innerHeight
       const bounds = [...active].map((node) => ({ node, box: node.getBoundingClientRect() }))
-      const positions = rows.map((row) => row.getBoundingClientRect())
+      const track = steps.getBoundingClientRect()
+      const panel = stage.getBoundingClientRect()
       const officesPos = offices.map((row) => row.getBoundingClientRect())
       const reduce = media.matches
       root.toggleAttribute('data-motion', !reduce)
@@ -75,16 +83,14 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
         node.style.setProperty('--travel', reduce ? '.5' : travel.toFixed(4))
       }
       const anchor = vh * 0.53
-      // Adjacent centers keep the number in sync even when a step wraps.
-      const centers = positions.map((box) => box.top + box.height / 2)
-      let position = 0
-      for (let i = 1; i < centers.length; i++) {
-        position += clamp((anchor - centers[i - 1]) / Math.max(1, centers[i] - centers[i - 1]))
-      }
+      // The sticky panel travels inside its section. Its offset is reversible
+      // and the particle camera updates the line and active row in one frame.
+      const travel = track.height - panel.height
+      const progress = travel > 0 ? clamp((panel.top - track.top) / travel) : 0
+      const position = progress * (rows.length - 1)
       if (position !== target) {
         target = position
-        if (reduce) camera.advance?.(performance.now(), false)
-        else camera.refresh?.()
+        camera.refresh?.()
       }
       let current = 0
       for (let i = 1; i < offices.length; i++) {
@@ -124,6 +130,7 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
     pressObserver.observe(press)
     const resize = new ResizeObserver(request)
     resize.observe(root)
+    resize.observe(stage)
     draw()
     window.addEventListener('scroll', request, { passive: true })
     window.addEventListener('resize', request)

@@ -59,7 +59,7 @@ async function inspect() {
               if (el.matches('.places-intro h2')) size = expected * 0.5
               if (
                 el.matches(
-                  '.page-index #how > div:nth-child(2) span:nth-child(2), .page-index #journal > div:first-child a > span:first-child',
+                  '.steps-list span:nth-child(2), .page-index #journal > div:first-child a > span:first-child',
                 )
               )
                 size = Math.max(16, expected * 0.5)
@@ -124,16 +124,20 @@ async function inspect() {
 
 async function checkStepParticles(page) {
   const visual = page.locator('#how .step-number')
-  const rows = page.locator('#how > div:nth-child(2) > div')
-  const centers = await rows.evaluateAll((items) =>
-    items.map((row) => {
-      const box = row.getBoundingClientRect()
-      return scrollY + box.top + box.height / 2
-    }),
-  )
+  const list = page.locator('#how .steps-list')
+  const rows = list.locator(':scope > div')
+  assert.equal(await rows.count(), 6)
+  const { pin, travel } = await page.locator('#how').evaluate((section) => {
+    const stage = section.querySelector('.steps-stage')
+    const box = section.getBoundingClientRect()
+    return {
+      pin: scrollY + box.top - parseFloat(getComputedStyle(stage).top),
+      travel: box.height - stage.getBoundingClientRect().height,
+    }
+  })
+  assert.ok(travel > 0)
   async function at(step) {
-    const y = (centers[Math.floor(step)] + centers[Math.ceil(step)]) / 2
-    await page.evaluate((y) => scrollTo({ top: y - innerHeight * 0.53, behavior: 'instant' }), y)
+    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), pin + (travel * step) / 5)
     await page.evaluate(
       () =>
         new Promise((resolve) =>
@@ -155,6 +159,23 @@ async function checkStepParticles(page) {
   for (let i = -10; i <= 10; i++) {
     const step = 5 - Math.abs(i) / 2
     await at(step)
+    const { visible, fill, marker } = await list.evaluate((el) => {
+      const top = document.querySelector('header.topbar').getBoundingClientRect().bottom
+      const visible = [...el.children].every((row) => {
+        const box = row.getBoundingClientRect()
+        return box.height > 0 && box.top >= top - 1 && box.bottom <= innerHeight + 1
+      })
+      const first = el.firstElementChild
+      const distance = el.lastElementChild.offsetTop - first.offsetTop
+      return {
+        visible,
+        fill: new DOMMatrix(getComputedStyle(el, '::after').transform).m22,
+        marker: new DOMMatrix(getComputedStyle(first, '::after').transform).m42 / distance,
+      }
+    })
+    assert.ok(visible, 'All six steps must remain visible at ' + step)
+    assert.ok(Math.abs(fill - step / 5) <= 1 / travel + 0.0001, 'Timeline out of sync at ' + step)
+    assert.ok(Math.abs(marker - fill) < 0.003, 'Marker detached from the line at ' + step)
     const frame = await capture()
     if (i > 0) assert.ok(frame.equals(frames.get(step)), 'Reverse path changed at ' + step)
     frames.set(step, frame)
@@ -260,6 +281,7 @@ async function checkMedia(width) {
     )
     assert.equal(await row.evaluate((node) => node.scrollWidth > node.clientWidth), width === 390)
   }
+  await checkStepParticles(page)
   const strip = page.locator('#featured')
   await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForSelector('#featured[data-visible]')
@@ -406,7 +428,6 @@ try {
     document.querySelector('.review-controls span').textContent.startsWith('01'),
   )
   await page.waitForTimeout(700)
-  await checkStepParticles(page)
   await page
     .locator('.places-list .place')
     .last()

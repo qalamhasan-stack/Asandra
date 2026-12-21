@@ -209,14 +209,16 @@ export default function Editorial({ slug }: { slug: string }) {
         if (slug === 'index' && kind === 'how')
           return (
             <section className="section section-how" id={kind} key={kind}>
-              <div className="steps-intro">
-                {blocks(body.slice(0, 1))}
-                <StepNumber />
-                <Link href="/how-it-works" className="text-link" prefetch={false}>
-                  How it works
-                </Link>
+              <div className="steps-stage">
+                <div className="steps-intro">
+                  {blocks(body.slice(0, 1))}
+                  <StepNumber />
+                  <Link href="/how-it-works" className="text-link" prefetch={false}>
+                    How it works
+                  </Link>
+                </div>
+                <div className="steps-list">{blocks(childrenOf(body[1]))}</div>
               </div>
-              {blocks(body.slice(1))}
             </section>
           )
         if (slug === 'index' && kind === 'locations') {
