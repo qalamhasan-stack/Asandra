@@ -186,9 +186,6 @@ html:has(dialog:modal) {
   background: var(--paper);
   color: var(--navy);
 }
-.pill:hover svg {
-  transform: translate(2px, -2px);
-}
 .pill:active,
 .circle:active {
   transform: scale(0.97);
@@ -301,10 +298,7 @@ html:has(dialog:modal) {
   animation: enter 0.32s var(--ease);
 }
 .nav-flyout a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 26px;
+  display: block;
   padding: 13px 2px;
   color: var(--navy);
   transition: color 0.3s;
@@ -320,7 +314,6 @@ html:has(dialog:modal) {
   background: var(--navy);
   min-height: 46px;
   padding: 10px 19px;
-  gap: 18px;
   font-size: clamp(13px, 0.97vw, 16px);
   font-weight: 440;
   backdrop-filter: blur(8px);
@@ -498,7 +491,6 @@ footer nav a:hover {
     gap: 15px;
   }
   .nav-consult {
-    gap: 10px;
     padding-inline: 14px;
   }
 }
@@ -547,11 +539,6 @@ footer nav a:hover {
     min-height: 37px;
     font-size: 12px;
     padding: 8px 12px;
-    gap: 8px;
-  }
-  .nav-consult svg {
-    width: 15px;
-    height: 15px;
   }
   .circle {
     width: 42px;
@@ -594,9 +581,6 @@ footer nav a:hover {
   }
   .nav-short {
     display: inline;
-  }
-  .topbar .nav-consult svg {
-    display: none;
   }
   .wordmark img {
     width: clamp(106px, 32vw, 142px);

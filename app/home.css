@@ -456,15 +456,6 @@
   font-weight: 380;
   transition: color 0.35s;
 }
-.page-index #locations .place > svg {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: 28px;
-  height: 28px;
-  pointer-events: none;
-  transition: transform 0.4s var(--ease);
-}
 .place h3 a::before {
   content: '';
   position: absolute;
@@ -472,7 +463,6 @@
 }
 .place p {
   pointer-events: none;
-  padding-right: 26px;
 }
 .place p a {
   position: relative;
@@ -481,10 +471,6 @@
 .place[data-current] h3,
 .place:hover h3 {
   color: #205e53;
-}
-.place[data-current] > svg,
-.place:hover > svg {
-  transform: translate(4px, -4px);
 }
 .places-list > p {
   border-top: 1px solid var(--line);
@@ -515,9 +501,6 @@
   .page-index #locations .places-stage {
     grid-template-columns: 1fr 1fr;
     gap: 4vw;
-  }
-  .page-index #locations .place > svg {
-    width: 22px;
   }
 }
 @media (max-width: 760px) {
@@ -605,7 +588,6 @@
   .page-index #locations .place {
     padding-block: 30px;
     min-height: 31svh;
-    padding-right: 24px;
   }
   .page-index #locations .place p {
     font-size: 15px;
@@ -650,8 +632,5 @@
 @media (prefers-reduced-motion: reduce) {
   .page-index #how > div:nth-child(2) > div[data-current] span {
     translate: none;
-  }
-  .place[data-current] > svg {
-    transform: none;
   }
 }

@@ -153,7 +153,6 @@
   min-height: 56px;
   padding: 13px 25px;
   font-size: 15px;
-  gap: 30px;
 }
 .intro-actions .pill:hover {
   background: #235269;
@@ -230,7 +229,6 @@
 }
 .path-copy button {
   position: relative;
-  gap: 10px;
   min-height: 42px;
   font-size: clamp(14px, 1.1vw, 18px);
   font-weight: 500;
@@ -254,18 +252,6 @@
 }
 .path-copy [aria-pressed='true'] {
   color: #b6e5cc;
-}
-.path-copy svg {
-  transition: transform 0.35s var(--ease);
-}
-.path-copy button:hover svg {
-  transform: translate(2px, -2px);
-}
-.stage[data-scene='0'] .path-copy svg {
-  transform: rotate(90deg);
-}
-.stage[data-scene='0'] .path-copy button:hover svg {
-  transform: translate(2px, 2px) rotate(90deg);
 }
 .paths {
   position: absolute;
@@ -368,13 +354,13 @@
 .panels li a {
   display: flex;
   align-items: center;
-  gap: 5px;
   color: #dfebf5;
   font-size: clamp(14px, 1.03vw, 18px);
   padding: 4px 0;
   letter-spacing: -0.015em;
+  text-decoration: underline solid rgb(223 235 245 / 38%) 1px;
+  text-underline-offset: 4px;
 }
-.panels li svg,
 .panels li a:hover {
   color: #ade0c5;
 }
@@ -463,7 +449,6 @@
     display: none;
   }
   .intro-actions .pill {
-    gap: 12px;
     padding-inline: 16px;
   }
   .film-button {
@@ -545,7 +530,6 @@
     font-size: 13px;
     min-height: 45px;
     padding-inline: 18px;
-    gap: 13px;
   }
   .film-button {
     font-size: 13px;
@@ -581,18 +565,10 @@
   }
   .path-copy button {
     font-size: clamp(12px, 3.35vw, 15px);
-    gap: 4px;
     min-height: 38px;
   }
-  .path-copy button svg {
-    display: none;
-  }
-  .stage[data-scene='0'] .path-copy button svg {
-    display: block;
-    width: 13px;
-  }
   .stage[data-scene='0'] .path-copy {
-    width: calc(100% - 15vw);
+    width: min(75vw, 340px);
     justify-content: space-between;
   }
   .paths {
@@ -634,11 +610,7 @@
   }
   .panels li a {
     font-size: clamp(12px, 3.33vw, 15px);
-    gap: 3px;
     min-height: 28px;
-  }
-  .panels li svg {
-    width: 13px;
   }
   .panels .text-link {
     font-size: 14px;
@@ -827,7 +799,6 @@
     gap: 16px;
   }
   .intro .pill {
-    gap: 9px;
     padding-inline: 12px;
   }
   .intro p {

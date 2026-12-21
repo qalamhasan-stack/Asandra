@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import JournalSearch from './JournalSearch'
 import { Photo, mediaURL, posterURL } from './Media'
 import Contents from './Contents'
@@ -90,7 +90,6 @@ function blocks(list: Block[], eager = false): ReactNode {
       return (
         <Link key={key} {...attrs} href={attrs.href} prefetch={false}>
           {blocks(children)}
-          {attrs.className === 'pill' && <ArrowUpRight />}
         </Link>
       )
     }
@@ -156,7 +155,7 @@ export default function Editorial({ slug }: { slug: string }) {
                 {blocks(body.slice(0, 1))}
                 <CareDial />
                 <Link href="/how-it-works" className="text-link" prefetch={false}>
-                  How it works <ArrowUpRight />
+                  How it works
                 </Link>
               </div>
               {blocks(body.slice(1))}
@@ -175,7 +174,6 @@ export default function Editorial({ slug }: { slug: string }) {
                   {places.map((place, i) => (
                     <div className="place" key={i}>
                       {blocks(place.slice(1))}
-                      <ArrowUpRight aria-hidden="true" />
                     </div>
                   ))}
                   {blocks(body.slice(2))}
@@ -208,12 +206,12 @@ export default function Editorial({ slug }: { slug: string }) {
             {blocks(body, kind === 'chapter')}
             {kind === 'how' && (
               <Link prefetch={false} className="text-link" href="/how-it-works">
-                How it works <ArrowUpRight />
+                How it works
               </Link>
             )}
             {kind === 'videos' && (
               <Link prefetch={false} className="text-link" href="/videos">
-                Videos and talks <ArrowUpRight />
+                Videos and talks
               </Link>
             )}
           </section>

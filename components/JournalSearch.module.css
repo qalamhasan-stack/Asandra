@@ -169,7 +169,7 @@
 }
 .results a {
   display: grid;
-  grid-template-columns: 24% 1fr auto;
+  grid-template-columns: 24% 1fr;
   gap: 1.5vw;
   align-items: center;
   padding-block: 22px;
@@ -191,16 +191,10 @@
 .clear {
   transition: color 0.25s;
 }
-.journal a svg {
-  transition: transform 0.3s var(--ease);
-}
 .journal a:hover,
 .status button:hover,
 .clear:hover {
   color: var(--sage);
-}
-.journal a:hover svg {
-  transform: translate(2px, -2px);
 }
 
 @media (max-width: 980px) {
@@ -222,7 +216,7 @@
     font-size: clamp(20px, 4.5vw, 30px);
   }
   .results a {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     gap: 6px 16px;
     padding-block: 18px;
   }

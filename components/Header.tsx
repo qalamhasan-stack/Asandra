@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, Menu, Phone, X } from 'lucide-react'
+import { ChevronDown, Menu, Phone, X } from 'lucide-react'
 import { chapters } from './navigation'
 
 export default function Header({ logo, darkLogo }: { logo: string; darkLogo: string }) {
@@ -88,7 +88,6 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
                 {links.map(([label, to]) => (
                   <Link prefetch={false} key={to} href={to} onClick={() => setOpen(null)}>
                     {label}
-                    <ArrowUpRight size={14} />
                   </Link>
                 ))}
               </div>
@@ -110,8 +109,7 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
           <span>Request a consultation</span>
           <span className="nav-short" aria-hidden="true">
             Consultation
-          </span>{' '}
-          <ArrowUpRight />
+          </span>
         </Link>
         <button className="menu-toggle" aria-label="Open menu" onClick={() => mobile.current?.showModal()}>
           <Menu size={26} strokeWidth={1.5} />
@@ -143,13 +141,11 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
               {name !== 'Dr. Asandra' && name !== 'Visit' && (
                 <Link prefetch={false} href={to}>
                   Overview
-                  <ArrowUpRight size={16} />
                 </Link>
               )}
               {links.map(([key, url]) => (
                 <Link prefetch={false} key={url} href={url}>
                   {key}
-                  <ArrowUpRight size={16} />
                 </Link>
               ))}
             </details>
@@ -157,7 +153,6 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
         </nav>
         <Link prefetch={false} className="pill" href="/request">
           Request a consultation
-          <ArrowUpRight />
         </Link>
         <a className="menu-call" href="tel:+14245428881">
           <Phone size={18} /> Call (424) 542-8881

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import localFont from 'next/font/local'
 import { mediaURL, Photo } from '@/components/Media'
 import Link from 'next/link'
-import { ArrowUpRight, ArrowUp, Phone } from 'lucide-react'
+import { ArrowUp, Phone } from 'lucide-react'
 import Header from '@/components/Header'
 import { chapters } from '@/components/navigation'
 import './globals.css'
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </h2>
           <p>Andy or Joe, our patient coordinators, will be in touch personally as soon as they can.</p>
           <Link prefetch={false} className="pill" href="/request">
-            Request a consultation <ArrowUpRight />
+            Request a consultation
           </Link>
           <div>
             Or call <a href="tel:+14245428881">(424) 542-8881</a> ·{' '}

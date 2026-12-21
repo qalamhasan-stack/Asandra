@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, ArrowRight, ArrowUpRight, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import Particles from './Particles'
 import { chapters } from './navigation'
@@ -177,7 +177,7 @@ export default function Experience({ children, filmURL }: { children: React.Reac
           </p>
           <div className="intro-actions">
             <Link prefetch={false} href="/dr-asandra" className="pill">
-              Meet Dr. Asandra <ArrowUpRight />
+              Meet Dr. Asandra
             </Link>
             <Film url={filmURL} />
           </div>
@@ -211,7 +211,7 @@ export default function Experience({ children, filmURL }: { children: React.Reac
                   {links.map(([title, href]) => (
                     <li key={title}>
                       <Link prefetch={false} href={href}>
-                        {title} <ArrowUpRight size={15} />
+                        {title}
                       </Link>
                     </li>
                   ))}
@@ -260,7 +260,6 @@ export default function Experience({ children, filmURL }: { children: React.Reac
             {paths.map(({ name }, i) => (
               <button key={name} onClick={() => go(i + 1)} aria-pressed={index === i + 1}>
                 {i === 2 ? name : 'For ' + name.toLowerCase()}
-                <ArrowUpRight size={15} />
               </button>
             ))}
           </nav>

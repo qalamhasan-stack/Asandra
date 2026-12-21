@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Photo } from '@/components/Media'
 import Link from 'next/link'
-import { ArrowUpRight, Clock3, Phone } from 'lucide-react'
+import { Clock3, Phone } from 'lucide-react'
 import { offices } from './consultation'
 import ConsultationForm from './ConsultationForm'
 import styles from './request.module.css'
@@ -48,7 +48,7 @@ export default function RequestPage() {
             Your care is led by Dr. Asandra's team, following his protocols and under his medical supervision.
           </p>
           <Link prefetch={false} className={styles.evidence} href="/journal#evidence">
-            Still deciding? Read The Evidence <ArrowUpRight size={17} aria-hidden="true" />
+            Still deciding? Read The Evidence
           </Link>
         </aside>
       </div>

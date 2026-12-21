@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, ArrowUpRight, Search, X } from 'lucide-react'
+import { ArrowRight, Search, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import styles from './JournalSearch.module.css'
@@ -187,7 +187,6 @@ export default function JournalSearch() {
           {oftenAsked.map(([question, href]) => (
             <Link prefetch={false} href={href} key={href}>
               {question}
-              <ArrowUpRight size={17} aria-hidden />
             </Link>
           ))}
         </div>
@@ -226,7 +225,6 @@ export default function JournalSearch() {
               <Link href={href} prefetch={false}>
                 <span>{context}</span>
                 <span>{title}</span>
-                <ArrowUpRight size={22} aria-hidden />
               </Link>
             </li>
           ))}
