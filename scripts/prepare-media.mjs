@@ -48,12 +48,15 @@ for (const [group, prefix] of Object.entries(sources)) {
     }
     const { width, height } = await sharp(src).metadata()
     Object.assign(item, { width, height, avif: {}, webp: {} })
-    const hero = file === 'atrium.webp'
+    const hero = file === 'portrait-blue.png'
     const closing = file === 'conversation.webp'
     const gradient = group === 'brand'
     const widths = gradient
       ? [1920]
-      : [...(hero ? [960, 1280] : closing ? [800, 1280] : [480, 800]).filter((w) => w < width * 0.91), width]
+      : [
+          ...(hero ? [768, 960, 1280] : closing ? [800, 1280] : [480, 800]).filter((w) => w < width * 0.91),
+          width,
+        ]
     for (const type of gradient ? ['webp'] : ['avif', 'webp']) {
       const options =
         type === 'avif'

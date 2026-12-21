@@ -105,20 +105,34 @@ export default function Experience({ children, filmURL }: { children: React.Reac
     const media = matchMedia(stackedQuery)
     let scheduled = 0
     let last = -1
-    const draw = () => {
+    let target = 0
+    let previousFrame = 0
+    let measure = true
+    const draw = (now: number) => {
       scheduled = 0
-      const top = -track.getBoundingClientRect().top
-      const duration = track.offsetHeight - stage.offsetHeight
-      const p = media.matches || !duration ? 0 : clamp(top / duration) * 3
-      setStacked(media.matches)
+      if (measure) {
+        const top = -track.getBoundingClientRect().top
+        const duration = track.offsetHeight - stage.offsetHeight
+        target = media.matches || !duration ? 0 : clamp(top / duration) * 3
+        measure = false
+        setStacked(media.matches)
+      }
+      // Native scrolling owns the destination. Smooth the camera, copy and
+      // particles together, with no queued tweens to unwind on reversal.
+      const delta = target - last
+      const dt = Math.min(50, now - previousFrame)
+      previousFrame = now
+      const follow = last >= 0 && !media.matches && Math.abs(delta) < 1.25 && Math.abs(delta) > 0.0004
+      const p = follow ? last + delta * (1 - Math.exp(-dt / 74)) : target
+      if (follow) scheduled = requestAnimationFrame(draw)
       if (last === p) return
       last = p
       progress.current = p
       setIndex(p < 0.29 ? 0 : Math.max(1, Math.round(p)))
       const set = (key: string, value: number) => stage.style.setProperty('--' + key, value.toFixed(4))
-      set('intro-out', ease((p - 0.035) / 0.45))
-      set('depart', ease(p / 0.68))
-      set('enter', ease((p - 0.21) / 0.33))
+      set('intro-out', ease((p - 0.015) / 0.42))
+      set('depart', ease((p - 0.025) / 0.42))
+      set('enter', ease((p - 0.23) / 0.45))
       set('sweep', p / 3)
       for (let i = 1; i <= 3; i++) {
         const d = p - i
@@ -127,9 +141,10 @@ export default function Experience({ children, filmURL }: { children: React.Reac
       }
     }
     const request = () => {
+      measure = true
       if (!scheduled) scheduled = requestAnimationFrame(draw)
     }
-    draw()
+    draw(performance.now())
     const observer = new ResizeObserver(request)
     observer.observe(track)
     window.addEventListener('scroll', request, { passive: true })
@@ -251,6 +266,9 @@ export default function Experience({ children, filmURL }: { children: React.Reac
               }
             >
               <span className="circle">
+                <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" className="progress-ring">
+                  <circle cx="22" cy="22" r="21" pathLength="1" />
+                </svg>
                 <ArrowDown size={18} />
               </span>
               <span>{index === 3 ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>

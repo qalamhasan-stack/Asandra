@@ -202,7 +202,9 @@ void main(){
   float gleam=.5+.5*cos(17.*x+5.*y+t*(3.+z));
   float star=pow(gleam,7.)*smoothstep(.91,1.,w);
   float jitter=(z-.5)*.095+(x-.5)*.112;
-  float arrive=smoothstep(.11,.84,phase-jitter);
+  // The right-hand edge lifts first. The last trailing points leave the
+  // left edge as the portrait dissolves.
+  float arrive=smoothstep(.045,.705,phase-.145*(1.-x)-.06*(z-.5));
   float transform=smoothstep(1.25,1.75,phase-jitter);
   float spiral=smoothstep(2.25,2.75,phase-jitter);
   float billow=sin(3.14159265*(arrive+transform+spiral));
@@ -210,29 +212,42 @@ void main(){
   float distanceToPlane=mix(.72,.245+.077*smoothstep(620.,880.,viewport.y),mobile);
   float span=min(viewport.x*mix(.456,.875,mobile),viewport.y*distanceToPlane);
 
-  // Fine undulating filaments in perspective, curving up around the subject.
-  // The surface folds over itself as the angle of its cross section changes.
-  float u=x+.018*sin(t+randomPhase);
+  // Overscan keeps both ends of the wave in view even at maximum drift.
+  float u=x*1.16-.08+.026*sin(t+randomPhase);
   float v=(y-.5)*2.;
-  float wave=6.7*u-.62*sin(t*.79);
-  float curve=sin(wave+.52*v+.28*sin(t))*.052+.163*pow(max(0.,u),3.);
-  float tilt=cos(6.3*u+1.-.9*sin(t*.66));
-  float spread=sin(v*1.5)*tilt*.047+v*v*.02;
-  float depth=v*sin(wave+.73)+.4*cos(u*12.+t);
-  float fog=smoothstep(.78,.98,w);
-  float flutter=(z-.5)*(.004+.095*fog);
-  float drift=span*(.009*sin(t*2.+u*8.)+cursor.y*.016);
-  vec2 ribbon=vec2(mix(.35,.50,mobile)+(u-.53)*mix(.7,1.25,mobile)+.37*(1.-mobile),
-     mix(-.295,.011,mobile)+(curve+spread+flutter)*mix(1.,.415,mobile))*viewport;
-  ribbon+=vec2(.008*cursor.x*depth*span,drift);
-  ribbon.x-=viewport.x*.5;
-  float fade=smoothstep(0.,.29,x+mobile);
-  vec3 silk=mix(vec3(.055,.242,.468),vec3(.10,.65,.67),smoothstep(-.82,.1,v+.32*sin(wave)));
-  silk=mix(silk,vec3(.99,1.,1.),smoothstep(-.17,.15,v+z*.36-.28));
-  float filament=.26+.74*pow(.5+.5*sin(42.*y+z*.44),3.);
+  float narrow=1.-smoothstep(.95,1.55,viewport.x/viewport.y);
+  float wave=u*11.1-.86+.29*sin(.78*t);
+  float arc=.74+.096*sin(wave)-.155*smoothstep(.84,1.07,u);
+  float belowCopy=smoothstep(-.065,.14,u)*(1.-smoothstep(.295,.47,u-.105*narrow));
+  arc=mix(arc,.782+.055*sin(9.*u-.27+.25*sin(t)),belowCopy);
+  float line=mix(arc,.465+.021*sin(6.7*u-1.+.6*sin(t)),mobile);
+  float angle=9.8*u-.88*sin(t*.82)+.91*v;
+  float depth=v*sin(angle)+.32*cos(wave+t);
+  float fog=smoothstep(.74,.98,w);
+  float fold=.058*v*cos(angle)+.024*sin(15.*u+2.8*v+t*.84);
+  float flutter=(z-.5)*(.005+.155*fog);
+  float width=mix(1.-.53*belowCopy,.36,mobile);
+  float lift=width*(fold+flutter+.01*sin(t*1.6+u*8.));
+  vec2 ribbon=vec2(u-.5,.5-line+lift)*viewport;
+  ribbon+=cursor*depth*span*.018;
+  vec3 silk=mix(vec3(.23,.63,.95),vec3(.38,.94,.81),smoothstep(-.87,.19,v+.37*sin(wave)));
+  silk=mix(silk,vec3(.94,.99,1.),smoothstep(.05,.72,v+z*.43));
+  float filament=.22+.78*pow(.5+.5*sin(42.*y+z*.44),3.);
   float edge=pow(abs(v),16.);
   silk=mix(silk,vec3(.94,1.,1.),edge);
-  float silkyAlpha=(.51+.43*z)*max(edge,filament)*fade*(1.-.57*fog);
+  float silkyAlpha=(.54+.43*z)*max(edge,filament)*(1.-.52*fog);
+
+  // A little free-floating dust in front of the wave adds depth. Keep it
+  // away from the face and soften it behind the headline.
+  float dust=1.-step(.026,w);
+  if(dust>.5) {
+    vec2 uv=vec2(u,y+.037*cos(t+randomPhase)+.011*sin(t*1.7+x*21.));
+    float quiet=mix(1.-smoothstep(.39,.53,u),smoothstep(.5,.59,uv.y),mobile);
+    ribbon=(uv-.5)*viewport*vec2(1.,-1.)+cursor*(z-.5)*span*.058;
+    depth=1.45*z;
+    silk=mix(vec3(.51,.94,.92),vec3(.95,.99,1.),y);
+    silkyAlpha=(.24+.58*gleam)*(1.-.72*quiet);
+  }
 
   // A shallow arc across the molecule maintains readable rings, then the
   // helix turns on its own axis. Scroll controls all large rotations.
@@ -260,10 +275,11 @@ void main(){
   vec2 position=mix(ribbon,target,arrive);
   // Particles leave their lattice along curled paths; the same offset
   // diminishes at either end so no velocity persists after a reversal.
-  float orbit=1.570796*floor(z*4.)+phase*5.+x*3.9+y*.21;
+  float orbit=1.570796*floor(z*4.)+phase*4.35+x*3.9+y*.21;
   vec2 vortex=vec2(cos(orbit),sin(orbit))*(.18+.33*x+.06*w)*span;
   vec2 anchor=viewport*mix(vec2(.24,-.03),vec2(0.,.216-.011*smoothstep(660.,890.,viewport.y)),mobile);
-  position=mix(position,anchor+vortex,.90*loose*loose);
+  vortex.y*=mix(.65,1.,arrive);
+  position=mix(position,anchor+vortex,.95*loose*loose);
   float haze=smoothstep(.937,.992,z);
   position+=vec2(sin(32.*x+t*.41),cos(22.*y+t*.35))*haze*arrive*span*.34;
 
@@ -278,7 +294,7 @@ void main(){
   float fogAlpha=1.-.68*haze;
   float alpha=(.64+.36*gleam)*(.37+.63*smoothstep(-.53,.04,normal.z))*fogAlpha;
   float pin=.68+.8*z+1.06*pow(w,7.);
-  float size=mix(1.35*pin+2.4*star+.56*edge, (1.56*pin+1.83*star)*nearPlane,arrive);
+  float size=mix((1.35*pin+2.4*star+.56*edge+dust*(1.3+z*3.))*mix(1.,.84,mobile), (1.56*pin+1.83*star)*nearPlane,arrive);
   size*=clamp(span/580.,.55,1.5);
   focus=mix(.64*abs(depth),.2*abs(body.z)+.7*haze,arrive);
   focus=smoothstep(.31,1.,focus);
@@ -287,6 +303,17 @@ void main(){
   ink=vec4(mix(silk,color,arrive),mix(silkyAlpha,alpha,arrive));
   ink=mix(ink,vec4(mix(tint,vec3(1.),z),.78),loose*.85);
   ink.a*=1.-.8*focus;
+  // Release the space around the face as the portrait fades. The left
+  // edge of the cloud passes behind the care text during the first turn.
+  if (phase<.76) {
+    vec2 uv=.5+position/viewport*vec2(1.,-1.);
+    vec2 face=(uv-mix(vec2(.715,.44),vec2(.53,.246),mobile))
+      /mix(vec2(.15+.057*narrow,.28),vec2(.31,.17),mobile);
+    float reveal=smoothstep(.28,.42,phase);
+    ink.a*=mix(smoothstep(.84,1.14,length(face)),1.,reveal);
+    float behindText=(1.-mobile)*(1.-smoothstep(.37,.53,uv.x));
+    ink.a*=1.-.87*behindText*smoothstep(.26,.36,phase)*(1.-smoothstep(.57,.76,phase));
+  }
   gl_Position=vec4(position*2./viewport,0.,1.);
   gl_PointSize=clamp(size*dpi,1.,19.);
   if (bloom>.5) {
@@ -386,26 +413,38 @@ export function createField(canvas: HTMLCanvasElement) {
 }
 
 // A small orthographic projection lets browsers with hardware acceleration
-// disabled scrub through the same cloud. Redraw only when progress changes.
+// disabled scrub through the same cloud. Only the opening needs an idle loop.
 function softwareField(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   const data = cloud(9800)
   let width = 0,
     height = 0,
-    last = -1
+    narrow = 0,
+    last = -1,
+    lastTime = -1,
+    t = 0
+  function smoothstep(start: number, end: number, x: number) {
+    const f = Math.max(0, Math.min(1, (x - start) / (end - start)))
+    return f * f * (3 - 2 * f)
+  }
   function project(i: number, phase: number, span: number, mobile: boolean) {
     if (phase === 0) {
-      const x = data[i],
-        y = data[i + 1] - 0.5
-      const wave = x * 6.7
-      return [
-        width * ((mobile ? 0.5 : 0.72) + (x - 0.53) * (mobile ? 1.25 : 0.7)),
-        height *
-          ((mobile ? 0.49 : 0.8) -
-            (0.059 * Math.sin(wave + y) + 0.155 * x ** 3 + y * 0.1 * Math.cos(wave + 1)) *
-              (mobile ? 0.4 : 1)),
-      ]
+      const x = data[i] * 1.16 - 0.08 + 0.026 * Math.sin(t + data[i + 2] * tau)
+      const y = 2 * data[i + 1] - 1
+      let line = 0.465 + 0.021 * Math.sin(6.7 * x - 1 + 0.6 * Math.sin(t))
+      let spread = 0.36
+      if (!mobile) {
+        const wave = x * 11.1 - 0.86 + 0.29 * Math.sin(0.78 * t)
+        const belowCopy = smoothstep(-0.065, 0.14, x) * (1 - smoothstep(0.295, 0.47, x - 0.105 * narrow))
+        line = 0.74 + 0.096 * Math.sin(wave) - 0.155 * smoothstep(0.84, 1.07, x)
+        line += belowCopy * (0.782 + 0.055 * Math.sin(9 * x - 0.27 + 0.25 * Math.sin(t)) - line)
+        spread = 1 - 0.53 * belowCopy
+      }
+      const fold = y * 0.058 * Math.cos(9.8 * x - 0.88 * Math.sin(t * 0.82) + 0.91 * y)
+      const breeze = 0.024 * Math.sin(15 * x + 2.8 * y + 0.84 * t)
+      const scatter = (data[i + 2] - 0.5) * (0.007 + 0.12 * data[i + 3] ** 6)
+      return [width * x, height * (line - (fold + breeze + scatter) * spread)]
     }
     const k = i + 4 + 7 * (phase - 1)
     const angle = phase === 1 ? 0.84 : phase === 2 ? -0.64 : -0.61
@@ -421,29 +460,33 @@ function softwareField(canvas: HTMLCanvasElement) {
     resize(w: number, h: number, dpr: number) {
       width = w
       height = h
+      narrow = 1 - smoothstep(0.95, 1.55, w / h)
       last = -1
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     },
-    draw(progress: number) {
-      if (Math.round(progress * 90) === last) return
+    draw(progress: number, seconds: number) {
+      const tick = progress < 0.9 ? Math.floor(seconds * 24) : 0
+      if (Math.round(progress * 90) === last && tick === lastTime) return
       last = Math.round(progress * 90)
+      lastTime = tick
+      t = seconds * 0.34
       ctx.clearRect(0, 0, width, height)
       const mobile = width <= 760
       const span = Math.min(width * (mobile ? 0.875 : 0.456), height * (mobile ? 0.287 : 0.72))
       const from = Math.min(2, Math.floor(progress))
-      const amount = Math.max(0, Math.min(1, (progress - from - 0.2) / 0.6))
-      const mix = amount * amount * (3 - 2 * amount)
       const phase = Math.round(progress)
       for (let i = 0; i < data.length; i += stride) {
+        const delay = from ? 0.2 : 0.045 + 0.145 * (1 - data[i])
+        const mix = smoothstep(0, from ? 0.6 : 0.66, progress - from - delay)
         const [ax, ay] = project(i, from, span, mobile)
-        const [bx, by] = project(i, from + 1, span, mobile)
+        const [bx, by] = mix ? project(i, from + 1, span, mobile) : [ax, ay]
         const tint = phase ? data[i + 7 + 7 * (phase - 1)] : 0
         const size = (0.8 + data[i + 2] * 1.9) * Math.min(1.45, span / 570)
-        ctx.globalAlpha = (phase ? 0.88 : 0.47) * (0.37 + 0.63 * data[i + 3])
+        ctx.globalAlpha = (from ? 0.88 : 0.47 + 0.41 * mix) * (0.37 + 0.63 * data[i + 3])
         ctx.fillStyle = !phase
           ? data[i + 1] > 0.46
             ? '#ffffff'
-            : '#166390'
+            : '#73dcd4'
           : tint === 1
             ? '#5ce5c4'
             : tint === 2

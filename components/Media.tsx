@@ -41,7 +41,7 @@ export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProp
   )
 }
 
-const portrait = '/images/atrium.webp'
+const portrait = '/images/portrait-blue.png'
 const portraitSize = '(max-width: 760px) max(100vw,90svh), max(100vw,163svh)'
 export function PortraitPreload() {
   return (

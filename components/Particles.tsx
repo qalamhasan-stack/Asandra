@@ -11,6 +11,7 @@ export default function Particles({ progress }: { progress: { current: number } 
     let field: ReturnType<typeof createField> = null
     let frame = 0,
       last = 0,
+      lastProgress = -1,
       time = 0,
       x = 0,
       y = 0,
@@ -33,14 +34,15 @@ export default function Particles({ progress }: { progress: { current: number } 
       if (!reduced.matches) {
         request()
         // Stable at rest with a full refresh rate while scrubbing.
-        if (seconds < (progress.current === 0 ? 0.032 : 0.014)) return
+        if (seconds < (progress.current === lastProgress ? 0.032 : 0.014)) return
       }
       const dt = Math.min(0.05, seconds)
       last = now
       time += dt
       x += (tx - x) * (1 - Math.exp(-5 * dt))
       y += (ty - y) * (1 - Math.exp(-5 * dt))
-      if (reduced.matches) field.draw(Math.round(progress.current), 0, 0, 0)
+      lastProgress = progress.current
+      if (reduced.matches) field.draw(0, 0, 0, 0)
       else field.draw(progress.current, time, x, y)
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
     }

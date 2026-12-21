@@ -18,11 +18,11 @@ The `main` branch holds source files. The `gh-pages` branch holds the complete c
 
 ## Media and caching
 
-- `media/art` holds the new portrait and illustration masters. The doctor portraits are AI interpretations of the supplied reference photos. `media/photos` and `media/video` hold the other photography and 12 films.
+- `media/art` holds the new portrait and illustration masters. The blue opening portrait was supplied directly. The other doctor portraits are AI interpretations of the supplied reference photos. `media/photos` and `media/video` hold the other photography and 12 films.
 - `media/brand` holds Inter with its license, the supplied gradient, and wordmarks traced from the brand guide. The single variable Inter file is self-hosted through Next.js.
 - `scripts/prepare-media.mjs` generates AVIF and WebP sizes with Sharp. Only generated assets are served. The originals, generated catalog and published derivatives are kept separate. To replace a picture, replace its master, run `npm run media` and rebuild. The content and encoding settings determine the new URL.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Videos have fast-start metadata and use on-demand playback. No consultation data is cached.
-- The homepage prioritizes the portrait. Other photos load lazily, links do not download all their targets in advance, and the small WebGL renderer runs only while its scene is visible. For reduced motion and short screens, the care paths are laid out vertically.
+- The homepage prioritizes the portrait. Other photos load lazily, links do not download all their targets in advance, and the full-width particle wave runs only while its scene is visible. For reduced motion and short screens, the care paths are laid out vertically.
 - The renderer in `components/ParticleField.ts` assembles a ribbon, two hormone models and a double helix from the same points. The [estradiol](https://pubchem.ncbi.nlm.nih.gov/compound/5757) and [testosterone](https://pubchem.ncbi.nlm.nih.gov/compound/6013) illustrations use PubChem coordinates, omit hydrogen atoms and do not distinguish bond orders. The helix is symbolic. Browsers without WebGL use a Canvas 2D projection.
 
 ## Content
@@ -36,4 +36,5 @@ The previous site included pending reviews, planned article labels, items awaiti
 - `npm run typecheck` checks TypeScript.
 - `npm run audit:content` after a standard build compares rendered content, citations, incoming links and anchors against [the original site](https://asandramd-website.pages.dev/) or saved HTML in `scratch/original`. Use `node scripts/audit-content.mjs out` for a static build.
 - `npm run test:browser -- http://127.0.0.1:3000` checks the running production server in installed Google Chrome at four viewport sizes. It covers forward and reverse scrolling, video playback, menus, search, form validation and reduced motion.
+- `node scripts/check-particles.mjs http://127.0.0.1:3000/` checks the opening wave in Chrome. It compares frames at both edges and across the screen on desktop and mobile, before scrolling and after returning, with WebGL, Canvas 2D and reduced motion.
 - `npm run test:pages` after a Pages build serves the local export under its subpath and checks each page, image candidates, links, rendering, and the absence of automatic video downloads.
