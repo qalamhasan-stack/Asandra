@@ -489,7 +489,6 @@
 .page-index #locations {
   padding-top: 0;
   background: linear-gradient(155deg, #edf5f8, #ebf1ed);
-  border-radius: var(--round) var(--round) 0 0;
 }
 .places-intro {
   margin-inline: calc(-1 * var(--gutter));
