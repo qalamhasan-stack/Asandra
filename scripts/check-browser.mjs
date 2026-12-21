@@ -54,9 +54,7 @@ async function inspect() {
             Math.abs(bar.height - height) < 0.03
           const incorrectSizes = [...document.querySelectorAll(titles)]
             .filter((el) => {
-              const size = el.closest('.page-index #journal .features')
-                ? Math.max(16, expected * 0.4)
-                : expected
+              const size = el.closest('.page-index .feature-row') ? Math.max(16, expected * 0.4) : expected
               return Math.abs(parseFloat(getComputedStyle(el).fontSize) - size) > 0.02
             })
             .map((el) => [el.textContent.slice(0, 40), getComputedStyle(el).fontSize])
@@ -182,26 +180,28 @@ async function checkMedia(width) {
   assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
   assert.ok(portraits[0].includes(width === 390 ? 'portrait-center.' : 'portrait-blue.'))
   if (width === 1440) await checkButtonMotion(page)
-  const row = page.locator('.page-index #journal .features')
-  await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  const cards = await row.locator(':scope > a').evaluateAll((links) =>
-    links.map((link) => {
-      const image = link.querySelector('.image-crop').getBoundingClientRect()
-      const title = link.querySelector(':scope > span:nth-of-type(2)').getBoundingClientRect()
-      return {
-        top: image.top,
-        width: image.width,
-        below: title.top >= image.bottom && Math.abs(title.left - image.left) < 1,
-      }
-    }),
-  )
-  assert.equal(cards.length, 3)
-  assert.ok(
-    cards.every(
-      (card) => card.below && card.top === cards[0].top && Math.abs(card.width - cards[0].width) < 1,
-    ),
-  )
-  assert.equal(await row.evaluate((node) => node.scrollWidth > node.clientWidth), width === 390)
+  for (const section of ['doctor', 'journal']) {
+    const row = page.locator(`.page-index #${section} .feature-row`)
+    await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const cards = await row.locator(':scope > a').evaluateAll((links) =>
+      links.map((link) => {
+        const image = link.querySelector('.image-crop').getBoundingClientRect()
+        const title = link.querySelector(':scope > span:nth-of-type(2)').getBoundingClientRect()
+        return {
+          top: image.top,
+          width: image.width,
+          below: title.top >= image.bottom && Math.abs(title.left - image.left) < 1,
+        }
+      }),
+    )
+    assert.equal(cards.length, 3)
+    assert.ok(
+      cards.every(
+        (card) => card.below && card.top === cards[0].top && Math.abs(card.width - cards[0].width) < 1,
+      ),
+    )
+    assert.equal(await row.evaluate((node) => node.scrollWidth > node.clientWidth), width === 390)
+  }
   const strip = page.locator('#featured')
   await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForSelector('#featured[data-visible]')

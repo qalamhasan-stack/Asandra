@@ -23,7 +23,7 @@ function childrenOf(block: Block): Block[] {
 
 const photoSizes = {
   card: '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(43vw, 720px)',
-  journal: '(max-width:760px) min(76vw, 340px), min(27.2vw, 480px)',
+  featureRow: '(max-width:760px) min(76vw, 340px), min(27.2vw, 480px)',
   banner: '100vw',
   lead: '100vw',
 }
@@ -112,11 +112,13 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
         </details>
       )
     }
-    return createElement(
-      tag,
-      { key, ...attrs },
-      blocks(children, layout !== 'journal' && attrs.className?.includes('features') ? 'card' : layout),
-    )
+    const classes = attrs.className?.split(' ')
+    const childLayout = classes?.includes('feature-row')
+      ? 'featureRow'
+      : classes?.includes('features')
+        ? 'card'
+        : layout
+    return createElement(tag, { key, ...attrs }, blocks(children, childLayout))
   })
 }
 
@@ -232,7 +234,7 @@ export default function Editorial({ slug }: { slug: string }) {
               : 'card'
         return (
           <section key={kind} className={'section section-' + kind} id={kind}>
-            {blocks(body, slug === 'index' && kind === 'journal' ? 'journal' : layout)}
+            {blocks(body, layout)}
             {kind === 'how' && (
               <Link prefetch={false} className="text-link" href="/how-it-works">
                 How it works

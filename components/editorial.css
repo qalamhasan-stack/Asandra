@@ -207,10 +207,10 @@ a:is(:hover, :focus-visible) .duration {
 @media (min-width: 761px) {
   /* Give long article and film titles a half-width column. An unpaired
      lead story uses the same image width, with its title alongside it. */
-  .features:has(> a) {
+  .features:not(.feature-row):has(> a) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .features:where(:not(.page-index .section-journal *)) > a:first-child:nth-last-child(odd) {
+  .features:not(.feature-row) > a:first-child:nth-last-child(odd) {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
