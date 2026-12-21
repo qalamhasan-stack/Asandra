@@ -21,7 +21,13 @@ function childrenOf(block: Block): Block[] {
   return typeof block === 'string' ? [] : block.children || []
 }
 
-type PhotoLayout = 'card' | 'banner' | 'lead'
+const photoSizes = {
+  card: '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(43vw, 720px)',
+  journal: '(max-width:760px) min(76vw, 340px), min(27.2vw, 480px)',
+  banner: '100vw',
+  lead: '100vw',
+}
+type PhotoLayout = keyof typeof photoSizes
 
 function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
   return list.map((node, key) => {
@@ -48,9 +54,7 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
           {...attrs}
           src={attrs.src}
           alt={attrs.alt}
-          sizes={
-            layout === 'card' ? '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(43vw, 720px)' : '100vw'
-          }
+          sizes={photoSizes[layout]}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : 'auto'}
         />
@@ -111,7 +115,7 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
     return createElement(
       tag,
       { key, ...attrs },
-      blocks(children, attrs.className?.includes('features') ? 'card' : layout),
+      blocks(children, layout !== 'journal' && attrs.className?.includes('features') ? 'card' : layout),
     )
   })
 }
@@ -228,7 +232,7 @@ export default function Editorial({ slug }: { slug: string }) {
               : 'card'
         return (
           <section key={kind} className={'section section-' + kind} id={kind}>
-            {blocks(body, layout)}
+            {blocks(body, slug === 'index' && kind === 'journal' ? 'journal' : layout)}
             {kind === 'how' && (
               <Link prefetch={false} className="text-link" href="/how-it-works">
                 How it works

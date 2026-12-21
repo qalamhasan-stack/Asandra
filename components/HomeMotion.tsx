@@ -27,7 +27,8 @@ export default function HomeMotion() {
         [
           '#doctor > div:first-child',
           '#doctor .numbers > div',
-          '.page-index .features > a',
+          '#doctor .features > a',
+          '#journal .features',
           '#journal > div:first-child > div:nth-child(2) a',
           '#journal > div:first-child > div:first-child',
           '#locations .places-intro',

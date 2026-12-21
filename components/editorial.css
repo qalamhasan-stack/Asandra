@@ -210,19 +210,19 @@ a:is(:hover, :focus-visible) .duration {
   .features:has(> a) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .features > a:first-child:nth-last-child(odd) {
+  .features:where(:not(.page-index .section-journal *)) > a:first-child:nth-last-child(odd) {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-content: center;
-  }
-  .features > a:first-child:nth-last-child(odd) .image-crop {
-    grid-row: 1 / span 4;
-    align-self: center;
-    margin-bottom: 0;
-  }
-  .features > a:first-child:nth-last-child(odd) > span {
-    grid-column: 2;
+    & .image-crop {
+      grid-row: 1 / span 4;
+      align-self: center;
+      margin-bottom: 0;
+    }
+    & > span {
+      grid-column: 2;
+    }
   }
   .topics {
     grid-template-columns: repeat(3, minmax(min-content, 1fr));
