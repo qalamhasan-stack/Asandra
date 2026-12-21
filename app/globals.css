@@ -11,6 +11,7 @@
   /* Keep enough room for two full-size headings on wide displays. */
   --content-width: max(1440px, 19 * var(--title-size));
   --gutter: max(6.9vw, (100vw - var(--content-width)) / 2);
+  --hero-edge: clamp(25px, 7.05vw, 175px);
   --gap: clamp(64px, 8vw, 140px);
   --line: rgb(10 37 64/0.18);
   --hair: rgb(247 245 239/0.26);
@@ -192,7 +193,7 @@ html:has(dialog:modal) {
   inset: 0 0 auto;
   z-index: 50;
   height: var(--nav-h);
-  padding-inline: clamp(24px, 4vw, 84px);
+  padding-inline: var(--hero-edge) clamp(24px, 4vw, 84px);
   color: var(--navy);
   background: rgb(250 252 254 / 0.97);
   box-shadow:
@@ -213,7 +214,7 @@ html:has(dialog:modal) {
   flex-shrink: 0;
 }
 .wordmark img {
-  width: clamp(150px, 12.5vw, 218px);
+  width: clamp(135px, 11.25vw, 196.2px);
   height: auto;
 }
 .topbar nav {
@@ -455,7 +456,7 @@ footer nav a:hover {
 }
 @media (max-width: 1210px) {
   .topbar {
-    padding-inline: 3vw;
+    padding-inline-end: 3vw;
   }
   .topbar nav {
     gap: 15px;
@@ -466,7 +467,7 @@ footer nav a:hover {
     display: none;
   }
   .topbar {
-    padding-inline: 3.4vw;
+    padding-inline-end: 3.4vw;
   }
   .nav-consult {
     margin-left: auto;
@@ -487,7 +488,7 @@ footer nav a:hover {
     --gutter: 6vw;
   }
   .wordmark img {
-    width: 142px;
+    width: clamp(95.4px, 28.8vw, 127.8px);
   }
   .topbar {
     gap: 10px;
@@ -539,9 +540,6 @@ footer nav a:hover {
   }
   .nav-short {
     display: inline;
-  }
-  .wordmark img {
-    width: clamp(106px, 32vw, 142px);
   }
 }
 @media (max-width: 351px) {

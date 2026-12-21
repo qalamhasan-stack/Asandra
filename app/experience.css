@@ -31,7 +31,7 @@
   height: 370svh;
   color: white;
   background: var(--ink);
-  --edge: clamp(25px, 7.05vw, 175px);
+  --edge: var(--hero-edge);
 }
 .stage {
   position: sticky;
