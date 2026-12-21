@@ -41,8 +41,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f91.jpg",
-              "alt": "Dr. Asandra in the Newport Beach lounge"
+              "src": "/banners/f91.webp",
+              "alt": "Dr. Asandra seated in a sunlit lounge, framed by curved blue glass."
             }
           }
         ]
@@ -277,8 +277,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f248.jpg",
-              "alt": "The AsandraMD team in the Newport Beach clinic"
+              "src": "/banners/f248.webp",
+              "alt": "Dr. Christopher Asandra with colleagues in the background"
             }
           }
         ]
@@ -510,7 +510,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/team_dan.jpg",
+                      "src": "/banners/team_dan.webp",
                       "alt": "Dan Bertrams, MMS, PA-C"
                     }
                   },
@@ -534,7 +534,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/team_shimon.jpg",
+                      "src": "/banners/team_shimon.webp",
                       "alt": "Shimon Ommatyar, PA-C"
                     }
                   },
@@ -556,13 +556,11 @@
                 "tag": "div",
                 "children": [
                   {
-                    "tag": "div",
+                    "tag": "img",
                     "attrs": {
-                      "className": "slot"
-                    },
-                    "children": [
-                      "Portrait: Andy"
-                    ]
+                      "src": "/banners/beverly-desk.webp",
+                      "alt": "Portrait: Andy (photo unavailable). Patient coordinator’s desk."
+                    }
                   },
                   {
                     "tag": "h3",
@@ -584,7 +582,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/team_chris.jpg",
+                      "src": "/banners/team_chris.webp",
                       "alt": "Chris Lee, NP-C"
                     }
                   },
@@ -606,13 +604,11 @@
                 "tag": "div",
                 "children": [
                   {
-                    "tag": "div",
+                    "tag": "img",
                     "attrs": {
-                      "className": "slot"
-                    },
-                    "children": [
-                      "Portrait: Joe"
-                    ]
+                      "src": "/banners/newport-desk.webp",
+                      "alt": "Portrait: Joe (photo unavailable). Patient coordinator’s desk."
+                    }
                   },
                   {
                     "tag": "h3",
@@ -682,8 +678,8 @@
               {
                 "tag": "img",
                 "attrs": {
-                  "src": "/assets/img/portrait.jpg",
-                  "alt": "Dr. Christopher Asandra, seated in the Newport Beach clinic"
+                  "src": "/banners/portrait.webp",
+                  "alt": "Dr. Christopher Asandra looking up from a curved ivory sofa."
                 }
               }
             ]
@@ -1120,8 +1116,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -1154,8 +1150,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/kiss.jpg",
-                      "alt": "Christine Bullock and Dr. Asandra side by side on the Keep It Simple Sexy podcast",
+                      "src": "/covers/kiss.webp",
+                      "alt": "Dr. Asandra, cover portrait for Keep It Simple Sexy",
                       "data-vlen": "37 min"
                     }
                   },
@@ -1188,8 +1184,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/firouz.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on the Happy Go Lifestyle podcast",
+                      "src": "/covers/firouz.webp",
+                      "alt": "Dr. Asandra, cover portrait for Happy Go Lifestyle",
                       "data-vlen": "47 min"
                     }
                   },
@@ -1341,8 +1337,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f214.jpg",
-              "alt": "A consultation in the clinic lounge"
+              "src": "/banners/f214.webp",
+              "alt": "Dr. Asandra leaning forward to listen during a consultation."
             }
           }
         ]
@@ -2274,8 +2270,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/images/bio.webp",
-                      "alt": "Dr. Christopher Asandra in conversation"
+                      "src": "/banners/bio.webp",
+                      "alt": "Dr. Asandra looking up from a curved stone staircase"
                     }
                   }
                 ]
@@ -2418,8 +2414,8 @@
                       {
                         "tag": "img",
                         "attrs": {
-                          "src": "/assets/img/drdrew.jpg",
-                          "alt": "Dr. Asandra on the set of Health Uncensored with Dr. Drew",
+                          "src": "/covers/drdrew.webp",
+                          "alt": "Dr. Asandra, cover portrait for Health Uncensored with Dr. Drew",
                           "data-vlen": "6 min"
                         }
                       },
@@ -2449,8 +2445,8 @@
                       {
                         "tag": "img",
                         "attrs": {
-                          "src": "/assets/img/newsnation.jpg",
-                          "alt": "Dr. Asandra interviewed on NewsNation",
+                          "src": "/covers/newsnation.webp",
+                          "alt": "Dr. Asandra, cover portrait for NewsNation",
                           "data-vlen": "4 min"
                         }
                       },
@@ -2480,8 +2476,8 @@
                       {
                         "tag": "img",
                         "attrs": {
-                          "src": "/assets/img/thedoctors.jpg",
-                          "alt": "Dr. Asandra on The Doctors",
+                          "src": "/covers/thedoctors.webp",
+                          "alt": "Dr. Asandra, cover portrait for The Doctors",
                           "data-vlen": "3 min"
                         }
                       },
@@ -2662,7 +2658,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/lounge.jpg",
+                      "src": "/banners/lounge.webp",
                       "alt": ""
                     }
                   },
@@ -2695,7 +2691,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/room.jpg",
+                      "src": "/banners/room.webp",
                       "alt": ""
                     }
                   },
@@ -2728,8 +2724,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -3038,7 +3034,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/bh.jpg",
+                      "src": "/banners/bh.webp",
                       "alt": ""
                     }
                   },
@@ -3078,7 +3074,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/ext.jpg",
+                      "src": "/banners/ext.webp",
                       "alt": ""
                     }
                   },
@@ -3118,7 +3114,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/lounge.jpg",
+                      "src": "/banners/lounge.webp",
                       "alt": ""
                     }
                   },
@@ -3232,8 +3228,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f150.jpg",
-              "alt": "Dr. Christopher Asandra, the author, in the clinic"
+              "src": "/banners/f150.webp",
+              "alt": "Dr. Asandra writing at his desk in the morning light."
             }
           }
         ]
@@ -4159,8 +4155,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f224.jpg",
-              "alt": "Hands holding a small syringe"
+              "src": "/banners/f224.webp",
+              "alt": "Dr. Asandra showing a capped syringe during a consultation."
             }
           }
         ]
@@ -5340,8 +5336,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f259.jpg",
-              "alt": "A vial being checked against the light"
+              "src": "/banners/f259.webp",
+              "alt": "Dr. Asandra examining a sealed glass vial in the light."
             }
           }
         ]
@@ -6698,8 +6694,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-journal-perimenopause.jpg",
-              "alt": "A woman touching her cheek as she studies her reflection"
+              "src": "/banners/p-journal-perimenopause.webp",
+              "alt": "A woman in profile framed by fluted glass in morning light"
             }
           }
         ]
@@ -7333,7 +7329,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/recep2.jpg",
+                      "src": "/banners/recep2.webp",
                       "alt": ""
                     }
                   }
@@ -7618,7 +7614,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/sign.jpg",
+                      "src": "/banners/sign.webp",
                       "alt": ""
                     }
                   },
@@ -7651,7 +7647,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/recep2.jpg",
+                      "src": "/banners/recep2.webp",
                       "alt": ""
                     }
                   },
@@ -7684,7 +7680,7 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/door.jpg",
+                      "src": "/banners/door.webp",
                       "alt": ""
                     }
                   },
@@ -7756,8 +7752,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -7790,8 +7786,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/thedoctors.jpg",
-                      "alt": "Dr. Asandra on The Doctors",
+                      "src": "/covers/thedoctors.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Doctors",
                       "data-vlen": "3 min"
                     }
                   },
@@ -7824,8 +7820,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/drdrew.jpg",
-                      "alt": "Dr. Asandra on the set of Health Uncensored with Dr. Drew",
+                      "src": "/covers/drdrew.webp",
+                      "alt": "Dr. Asandra, cover portrait for Health Uncensored with Dr. Drew",
                       "data-vlen": "6 min"
                     }
                   },
@@ -7858,8 +7854,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/firouz.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on the Happy Go Lifestyle podcast",
+                      "src": "/covers/firouz.webp",
+                      "alt": "Dr. Asandra, cover portrait for Happy Go Lifestyle",
                       "data-vlen": "47 min"
                     }
                   },
@@ -7926,13 +7922,11 @@
                 "tag": "div",
                 "children": [
                   {
-                    "tag": "div",
+                    "tag": "img",
                     "attrs": {
-                      "className": "slot"
-                    },
-                    "children": [
-                      "Video: Ali"
-                    ]
+                      "src": "/covers/ali.webp",
+                      "alt": "Video: Ali. Cover portrait of Dr. Asandra. Recording unavailable."
+                    }
                   },
                   {
                     "tag": "span",
@@ -7962,7 +7956,7 @@
                     "attrs": {
                       "className": "pvid",
                       "src": "/assets/video/pam.mp4",
-                      "poster": "/assets/img/pam.jpg",
+                      "poster": "/covers/pam.webp",
                       "aria-label": "Pam Levine, in her own words"
                     }
                   },
@@ -7994,7 +7988,7 @@
                     "attrs": {
                       "className": "pvid",
                       "src": "/assets/video/antonio.mp4",
-                      "poster": "/assets/img/antonio.jpg",
+                      "poster": "/covers/antonio.webp",
                       "aria-label": "Antonio, in his own words"
                     }
                   },
@@ -8040,8 +8034,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/drsq.jpg",
-                      "alt": "Dr. Christopher Asandra at the Newport Beach reception"
+                      "src": "/banners/drsq.webp",
+                      "alt": "Dr. Christopher Asandra in his white coat at the reception desk."
                     }
                   }
                 ]
@@ -8147,8 +8141,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/bhext.jpg",
-                      "alt": "Beverly Hills"
+                      "src": "/banners/bhext.webp",
+                      "alt": "Beverly Hills office exterior"
                     }
                   },
                   {
@@ -8165,8 +8159,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/f46.jpg",
-                      "alt": "Newport Beach"
+                      "src": "/banners/f46.webp",
+                      "alt": "Newport Beach reception desk"
                     }
                   },
                   {
@@ -8508,8 +8502,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f260.jpg",
-              "alt": "Samples being handled in the clinic lab"
+              "src": "/banners/f260.webp",
+              "alt": "Dr. Asandra reaching into a cabinet lined with sample tubes."
             }
           }
         ]
@@ -9657,8 +9651,8 @@
               {
                 "tag": "img",
                 "attrs": {
-                  "src": "/images/longevity.webp",
-                  "alt": "A couple jogging on a coastal path above the ocean"
+                  "src": "/banners/longevity.webp",
+                  "alt": "Dr. Asandra looking out over the Pacific coast"
                 }
               }
             ]
@@ -9865,7 +9859,7 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/corridor.jpg",
+              "src": "/banners/corridor.webp",
               "alt": ""
             }
           }
@@ -10205,8 +10199,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-andropause.jpg",
-              "alt": "A man checking his hairline and waist in a mirror"
+              "src": "/banners/p-men-andropause.webp",
+              "alt": "Dr. Asandra in a navy suit beside a window overlooking the city"
             }
           }
         ]
@@ -11185,8 +11179,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-belly-fat-and-weight.jpg",
-              "alt": "A man struggling to fasten his trousers"
+              "src": "/banners/p-men-belly-fat-and-weight.webp",
+              "alt": "Dr. Asandra speaks with a man across a stone table"
             }
           }
         ]
@@ -11707,8 +11701,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-brain-fog-mood-and-motivation.jpg",
-              "alt": "A man staring blankly past an open notebook"
+              "src": "/banners/p-men-brain-fog-mood-and-motivation.webp",
+              "alt": "A man pauses at his desk beside an architectural model"
             }
           }
         ]
@@ -12216,8 +12210,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-erectile-dysfunction.jpg",
-              "alt": "A man with his head in his hands as his partner comforts him"
+              "src": "/banners/p-men-erectile-dysfunction.webp",
+              "alt": "Dr. Asandra listens to a man during a private conversation"
             }
           }
         ]
@@ -12729,8 +12723,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-losing-muscle-and-strength.jpg",
-              "alt": "A man looking down at his flexed arm"
+              "src": "/banners/p-men-losing-muscle-and-strength.webp",
+              "alt": "An overhead view of a man resting between sets on a weight bench"
             }
           }
         ]
@@ -13259,8 +13253,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-low-energy-and-fatigue.jpg",
-              "alt": "A man asleep at his desk in the afternoon"
+              "src": "/banners/p-men-low-energy-and-fatigue.webp",
+              "alt": "A man in workout clothes pauses beside a pool at dawn"
             }
           }
         ]
@@ -13772,8 +13766,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-low-libido.jpg",
-              "alt": "A man turned away in bed as his partner reaches for him"
+              "src": "/banners/p-men-low-libido.webp",
+              "alt": "A man sits beside a woman on a sofa and looks toward the hills at dusk"
             }
           }
         ]
@@ -14297,8 +14291,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-low-testosterone.jpg",
-              "alt": "A man straining to finish a lift"
+              "src": "/banners/p-men-low-testosterone.webp",
+              "alt": "Dr. Asandra gestures with one hand while holding a tablet in the other"
             }
           }
         ]
@@ -15762,8 +15756,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-men-symptoms.jpg",
-              "alt": "A man rubbing his face, exhausted"
+              "src": "/banners/p-men-symptoms.webp",
+              "alt": "Dr. Asandra listens to a man across a reflective blue desk"
             }
           }
         ]
@@ -15988,8 +15982,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f227.jpg",
-              "alt": "A clinician preparing a treatment"
+              "src": "/banners/f227.webp",
+              "alt": "Dr. Asandra adjusting a medical glove under a skylight."
             }
           }
         ]
@@ -17424,8 +17418,8 @@
               {
                 "tag": "img",
                 "attrs": {
-                  "src": "/images/men.webp",
-                  "alt": "A man in a navy polo on a sunlit terrace"
+                  "src": "/banners/men.webp",
+                  "alt": "Dr. Asandra talking with a man in a sunlit office"
                 }
               }
             ]
@@ -18195,8 +18189,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f256.jpg",
-              "alt": "A dose being drawn up with gloved hands"
+              "src": "/banners/f256.webp",
+              "alt": "Dr. Asandra holding a capped medication pen."
             }
           }
         ]
@@ -19452,8 +19446,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f238.jpg",
-              "alt": "Medication being prepared at the clinic counter"
+              "src": "/banners/f238.webp",
+              "alt": "Dr. Asandra with two sealed vials on a steel tray."
             }
           }
         ]
@@ -20702,8 +20696,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f222.jpg",
-              "alt": "A physician holding an injection pen"
+              "src": "/banners/f222.webp",
+              "alt": "Dr. Asandra demonstrating an injection pen."
             }
           }
         ]
@@ -21722,7 +21716,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/dailymail.mp4",
-              "poster": "/assets/img/dailymail.jpg",
+              "poster": "/covers/dailymail.webp",
               "aria-label": "A patient's account, on Daily Mail TV"
             }
           }
@@ -21857,8 +21851,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/firouz.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on the Happy Go Lifestyle podcast",
+                      "src": "/covers/firouz.webp",
+                      "alt": "Dr. Asandra, cover portrait for Happy Go Lifestyle",
                       "data-vlen": "47 min"
                     }
                   },
@@ -21898,8 +21892,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/kiss.jpg",
-                      "alt": "Christine Bullock and Dr. Asandra side by side on the Keep It Simple Sexy podcast",
+                      "src": "/covers/kiss.webp",
+                      "alt": "Dr. Asandra, cover portrait for Keep It Simple Sexy",
                       "data-vlen": "37 min"
                     }
                   },
@@ -21939,8 +21933,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/healthex.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on The Health Exchange podcast",
+                      "src": "/covers/healthex.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Health Exchange",
                       "data-vlen": "50 min"
                     }
                   },
@@ -22037,7 +22031,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/drdrew.mp4",
-              "poster": "/assets/img/drdrew.jpg",
+              "poster": "/covers/drdrew.webp",
               "aria-label": "Innovations for regenerative health"
             }
           }
@@ -22189,8 +22183,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/newsnation.jpg",
-                      "alt": "Dr. Asandra interviewed on NewsNation",
+                      "src": "/covers/newsnation.webp",
+                      "alt": "Dr. Asandra, cover portrait for NewsNation",
                       "data-vlen": "4 min"
                     }
                   },
@@ -22230,8 +22224,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/thedoctors.jpg",
-                      "alt": "Dr. Asandra on The Doctors",
+                      "src": "/covers/thedoctors.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Doctors",
                       "data-vlen": "3 min"
                     }
                   },
@@ -22271,8 +22265,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/dailymail.jpg",
-                      "alt": "Dr. Asandra interviewed on a sofa beside his patient for Daily Mail TV",
+                      "src": "/covers/dailymail.webp",
+                      "alt": "Dr. Asandra, cover portrait for Daily Mail TV",
                       "data-vlen": "3 min"
                     }
                   },
@@ -22385,7 +22379,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/firouz.mp4",
-              "poster": "/assets/img/firouz.jpg",
+              "poster": "/covers/firouz.webp",
               "aria-label": "The truth about hormones and peptides"
             }
           }
@@ -22597,8 +22591,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/kiss.jpg",
-                      "alt": "Christine Bullock and Dr. Asandra side by side on the Keep It Simple Sexy podcast",
+                      "src": "/covers/kiss.webp",
+                      "alt": "Dr. Asandra, cover portrait for Keep It Simple Sexy",
                       "data-vlen": "37 min"
                     }
                   },
@@ -22638,8 +22632,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/healthex.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on The Health Exchange podcast",
+                      "src": "/covers/healthex.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Health Exchange",
                       "data-vlen": "50 min"
                     }
                   },
@@ -22679,8 +22673,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/livingwell.jpg",
-                      "alt": "Dr. Asandra seated between the host and Maria Chase at a round studio table",
+                      "src": "/covers/livingwell.webp",
+                      "alt": "Dr. Asandra, cover portrait for Living Well",
                       "data-vlen": "38 min"
                     }
                   },
@@ -22789,7 +22783,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/healthex.mp4",
-              "poster": "/assets/img/healthex.jpg",
+              "poster": "/covers/healthex.webp",
               "aria-label": "When to start testosterone therapy"
             }
           }
@@ -22986,8 +22980,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/livingwell.jpg",
-                      "alt": "Dr. Asandra seated between the host and Maria Chase at a round studio table",
+                      "src": "/covers/livingwell.webp",
+                      "alt": "Dr. Asandra, cover portrait for Living Well",
                       "data-vlen": "38 min"
                     }
                   },
@@ -23027,8 +23021,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -23068,8 +23062,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/drdrew.jpg",
-                      "alt": "Dr. Asandra on the set of Health Uncensored with Dr. Drew",
+                      "src": "/covers/drdrew.webp",
+                      "alt": "Dr. Asandra, cover portrait for Health Uncensored with Dr. Drew",
                       "data-vlen": "6 min"
                     }
                   },
@@ -23174,7 +23168,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/kiss.mp4",
-              "poster": "/assets/img/kiss.jpg",
+              "poster": "/covers/kiss.webp",
               "aria-label": "Healthy hormones after 40"
             }
           }
@@ -23356,8 +23350,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/healthex.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on The Health Exchange podcast",
+                      "src": "/covers/healthex.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Health Exchange",
                       "data-vlen": "50 min"
                     }
                   },
@@ -23397,8 +23391,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/livingwell.jpg",
-                      "alt": "Dr. Asandra seated between the host and Maria Chase at a round studio table",
+                      "src": "/covers/livingwell.webp",
+                      "alt": "Dr. Asandra, cover portrait for Living Well",
                       "data-vlen": "38 min"
                     }
                   },
@@ -23438,8 +23432,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -23544,7 +23538,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/livingwell.mp4",
-              "poster": "/assets/img/livingwell.jpg",
+              "poster": "/covers/livingwell.webp",
               "aria-label": "The hormone and infrared revolution"
             }
           }
@@ -23726,8 +23720,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -23767,8 +23761,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/drdrew.jpg",
-                      "alt": "Dr. Asandra on the set of Health Uncensored with Dr. Drew",
+                      "src": "/covers/drdrew.webp",
+                      "alt": "Dr. Asandra, cover portrait for Health Uncensored with Dr. Drew",
                       "data-vlen": "6 min"
                     }
                   },
@@ -23808,8 +23802,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/newsnation.jpg",
-                      "alt": "Dr. Asandra interviewed on NewsNation",
+                      "src": "/covers/newsnation.webp",
+                      "alt": "Dr. Asandra, cover portrait for NewsNation",
                       "data-vlen": "4 min"
                     }
                   },
@@ -23906,7 +23900,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/newsnation.mp4",
-              "poster": "/assets/img/newsnation.jpg",
+              "poster": "/covers/newsnation.webp",
               "aria-label": "The 'Wolverine shot', explained"
             }
           }
@@ -24041,8 +24035,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/thedoctors.jpg",
-                      "alt": "Dr. Asandra on The Doctors",
+                      "src": "/covers/thedoctors.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Doctors",
                       "data-vlen": "3 min"
                     }
                   },
@@ -24082,8 +24076,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/dailymail.jpg",
-                      "alt": "Dr. Asandra interviewed on a sofa beside his patient for Daily Mail TV",
+                      "src": "/covers/dailymail.webp",
+                      "alt": "Dr. Asandra, cover portrait for Daily Mail TV",
                       "data-vlen": "3 min"
                     }
                   },
@@ -24123,8 +24117,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/firouz.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on the Happy Go Lifestyle podcast",
+                      "src": "/covers/firouz.webp",
+                      "alt": "Dr. Asandra, cover portrait for Happy Go Lifestyle",
                       "data-vlen": "47 min"
                     }
                   },
@@ -24233,7 +24227,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/summit.mp4",
-              "poster": "/assets/img/summit.jpg",
+              "poster": "/covers/summit.webp",
               "aria-label": "The women's health conversation nobody wants to have"
             }
           }
@@ -24430,8 +24424,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/drdrew.jpg",
-                      "alt": "Dr. Asandra on the set of Health Uncensored with Dr. Drew",
+                      "src": "/covers/drdrew.webp",
+                      "alt": "Dr. Asandra, cover portrait for Health Uncensored with Dr. Drew",
                       "data-vlen": "6 min"
                     }
                   },
@@ -24471,8 +24465,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/newsnation.jpg",
-                      "alt": "Dr. Asandra interviewed on NewsNation",
+                      "src": "/covers/newsnation.webp",
+                      "alt": "Dr. Asandra, cover portrait for NewsNation",
                       "data-vlen": "4 min"
                     }
                   },
@@ -24512,8 +24506,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/thedoctors.jpg",
-                      "alt": "Dr. Asandra on The Doctors",
+                      "src": "/covers/thedoctors.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Doctors",
                       "data-vlen": "3 min"
                     }
                   },
@@ -24606,7 +24600,7 @@
             "attrs": {
               "className": "vpage",
               "src": "/assets/video/thedoctors.mp4",
-              "poster": "/assets/img/thedoctors.jpg",
+              "poster": "/covers/thedoctors.webp",
               "aria-label": "Testosterone therapy and the heart"
             }
           }
@@ -24726,8 +24720,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/dailymail.jpg",
-                      "alt": "Dr. Asandra interviewed on a sofa beside his patient for Daily Mail TV",
+                      "src": "/covers/dailymail.webp",
+                      "alt": "Dr. Asandra, cover portrait for Daily Mail TV",
                       "data-vlen": "3 min"
                     }
                   },
@@ -24767,8 +24761,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/firouz.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on the Happy Go Lifestyle podcast",
+                      "src": "/covers/firouz.webp",
+                      "alt": "Dr. Asandra, cover portrait for Happy Go Lifestyle",
                       "data-vlen": "47 min"
                     }
                   },
@@ -24808,8 +24802,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/kiss.jpg",
-                      "alt": "Christine Bullock and Dr. Asandra side by side on the Keep It Simple Sexy podcast",
+                      "src": "/covers/kiss.webp",
+                      "alt": "Dr. Asandra, cover portrait for Keep It Simple Sexy",
                       "data-vlen": "37 min"
                     }
                   },
@@ -24894,8 +24888,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/summit.jpg",
-                      "alt": "Dr. Asandra on stage at the Global Wellness Summit",
+                      "src": "/covers/summit.webp",
+                      "alt": "Dr. Asandra, cover portrait for Global Wellness Summit",
                       "data-vlen": "23 min"
                     }
                   },
@@ -24935,8 +24929,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/drdrew.jpg",
-                      "alt": "Dr. Asandra on the set of Health Uncensored with Dr. Drew",
+                      "src": "/covers/drdrew.webp",
+                      "alt": "Dr. Asandra, cover portrait for Health Uncensored with Dr. Drew",
                       "data-vlen": "6 min"
                     }
                   },
@@ -24976,8 +24970,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/newsnation.jpg",
-                      "alt": "Dr. Asandra interviewed on NewsNation",
+                      "src": "/covers/newsnation.webp",
+                      "alt": "Dr. Asandra, cover portrait for NewsNation",
                       "data-vlen": "4 min"
                     }
                   },
@@ -25017,8 +25011,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/thedoctors.jpg",
-                      "alt": "Dr. Asandra on The Doctors",
+                      "src": "/covers/thedoctors.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Doctors",
                       "data-vlen": "3 min"
                     }
                   },
@@ -25058,8 +25052,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/dailymail.jpg",
-                      "alt": "Dr. Asandra interviewed on a sofa beside his patient for Daily Mail TV",
+                      "src": "/covers/dailymail.webp",
+                      "alt": "Dr. Asandra, cover portrait for Daily Mail TV",
                       "data-vlen": "3 min"
                     }
                   },
@@ -25099,8 +25093,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/firouz.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on the Happy Go Lifestyle podcast",
+                      "src": "/covers/firouz.webp",
+                      "alt": "Dr. Asandra, cover portrait for Happy Go Lifestyle",
                       "data-vlen": "47 min"
                     }
                   },
@@ -25140,8 +25134,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/kiss.jpg",
-                      "alt": "Christine Bullock and Dr. Asandra side by side on the Keep It Simple Sexy podcast",
+                      "src": "/covers/kiss.webp",
+                      "alt": "Dr. Asandra, cover portrait for Keep It Simple Sexy",
                       "data-vlen": "37 min"
                     }
                   },
@@ -25181,8 +25175,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/healthex.jpg",
-                      "alt": "Dr. Asandra speaking into a microphone on The Health Exchange podcast",
+                      "src": "/covers/healthex.webp",
+                      "alt": "Dr. Asandra, cover portrait for The Health Exchange",
                       "data-vlen": "50 min"
                     }
                   },
@@ -25222,8 +25216,8 @@
                   {
                     "tag": "img",
                     "attrs": {
-                      "src": "/assets/img/livingwell.jpg",
-                      "alt": "Dr. Asandra seated between the host and Maria Chase at a round studio table",
+                      "src": "/covers/livingwell.webp",
+                      "alt": "Dr. Asandra, cover portrait for Living Well",
                       "data-vlen": "38 min"
                     }
                   },
@@ -25315,8 +25309,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/f252.jpg",
-              "alt": "Treatment being prepared at the clinic counter"
+              "src": "/banners/f252.webp",
+              "alt": "Dr. Asandra reviewing a tablet during a consultation."
             }
           }
         ]
@@ -26211,8 +26205,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-bleeding-after-menopause.jpg",
-              "alt": "A worried woman phoning her doctor"
+              "src": "/banners/p-women-bleeding-after-menopause.webp",
+              "alt": "Dr. Asandra takes a phone call by a glass partition"
             }
           }
         ]
@@ -26704,8 +26698,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-brain-fog.jpg",
-              "alt": "A woman pressing her fingers to her temple at her desk"
+              "src": "/banners/p-women-brain-fog.webp",
+              "alt": "A woman pauses over an open notebook at her desk"
             }
           }
         ]
@@ -27315,8 +27309,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-frozen-shoulder-and-joint-pain.jpg",
-              "alt": "A woman holding her shoulder, unable to lift her arm fully"
+              "src": "/banners/p-women-frozen-shoulder-and-joint-pain.webp",
+              "alt": "A woman on a tennis court rests her hand on her opposite shoulder"
             }
           }
         ]
@@ -27905,8 +27899,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-hot-flashes.jpg",
-              "alt": "A flushed woman pulling her collar away during a hot flash"
+              "src": "/banners/p-women-hot-flashes.webp",
+              "alt": "A woman closes her eyes in the breeze from an open window"
             }
           }
         ]
@@ -28514,8 +28508,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-menopause.jpg",
-              "alt": "A flushed woman fanning her face with her hand"
+              "src": "/banners/p-women-menopause.webp",
+              "alt": "Dr. Asandra sits across from a woman with silver hair"
             }
           }
         ]
@@ -29477,8 +29471,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-mood-anxiety-and-rage.jpg",
-              "alt": "A tense woman gripping her own arm"
+              "src": "/banners/p-women-mood-anxiety-and-rage.webp",
+              "alt": "A woman pauses on a curved staircase, her arms folded"
             }
           }
         ]
@@ -30109,8 +30103,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-night-sweats.jpg",
-              "alt": "A woman sitting up in bed at night, pressing a towel to her neck"
+              "src": "/banners/p-women-night-sweats.webp",
+              "alt": "A woman sits at the edge of her bed with a towel against her neck"
             }
           }
         ]
@@ -30712,8 +30706,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-perimenopause.jpg",
-              "alt": "A woman frowning at a calendar with dates circled in red"
+              "src": "/banners/p-women-perimenopause.webp",
+              "alt": "A woman brushes back her hair in a sunlit mirror"
             }
           }
         ]
@@ -31599,8 +31593,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-sleep-problems.jpg",
-              "alt": "A woman lying awake in bed with her hand on her forehead"
+              "src": "/banners/p-women-sleep-problems.webp",
+              "alt": "A woman lies awake as light falls across her pillow"
             }
           }
         ]
@@ -32183,8 +32177,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-symptoms.jpg",
-              "alt": "A flushed, exhausted woman with her hand on her forehead"
+              "src": "/banners/p-women-symptoms.webp",
+              "alt": "Dr. Asandra rests a notebook on his lap as he listens to a woman"
             }
           }
         ]
@@ -32433,8 +32427,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-testosterone.jpg",
-              "alt": "A woman slumped on a gym bench, drained"
+              "src": "/banners/p-women-testosterone.webp",
+              "alt": "Dr. Asandra speaks with a woman by the windows of a curved gallery"
             }
           }
         ]
@@ -33196,8 +33190,8 @@
           {
             "tag": "img",
             "attrs": {
-              "src": "/assets/img/p-women-vaginal-dryness-and-painful-sex.jpg",
-              "alt": "A woman in bed turning away from her partner in discomfort"
+              "src": "/banners/p-women-vaginal-dryness-and-painful-sex.webp",
+              "alt": "Dr. Asandra listens to a woman across a wooden table"
             }
           }
         ]
@@ -33768,8 +33762,8 @@
               {
                 "tag": "img",
                 "attrs": {
-                  "src": "/images/women.webp",
-                  "alt": "A woman in an ivory knit sweater in coastal sunlight"
+                  "src": "/banners/women.webp",
+                  "alt": "Dr. Asandra listening to a woman across his desk"
                 }
               }
             ]
