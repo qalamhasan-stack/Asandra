@@ -114,6 +114,7 @@ async function check([width, height], mode) {
       await Promise.all([document.fonts.ready, document.querySelector('.portrait').decode()])
     })
     const stage = page.locator('.stage')
+    assert.equal(await stage.locator('.motion-toggle, .lucide-pause').count(), 0)
     assert.equal(await page.locator('#words .ripples, ' + reviewField + '[data-ready]').count(), 0)
     const art = stage.locator('.intro-art')
     const portrait = art.locator('img.portrait')
@@ -166,9 +167,13 @@ async function check([width, height], mode) {
       assert.ok(low.y - high.y > 95 && high.x - low.x > 34, 'rim light did not travel up the hairline')
       assert.deepEqual(await portrait.boundingBox(), bounds, 'pointer moved the portrait')
     }
-    await page.getByRole('button', { name: 'Pause background motion' }).click()
+    const pause = page.getByRole('button', { name: 'Pause background motion' })
+    assert.ok(await pause.evaluate((el) => el.getBoundingClientRect().bottom <= 0))
+    await pause.focus()
+    assert.ok(await pause.evaluate((el) => el.getBoundingClientRect().top >= 0))
+    await pause.press('Enter')
     await page.waitForSelector('.stage[data-paused]')
-    // The click ripple and fill finish independently of the paused particle field.
+    // The button ripple and fill finish independently of the paused particle field.
     await page.waitForFunction(
       () => !document.querySelector('.motion-toggle').getAnimations({ subtree: true }).length,
     )
@@ -176,7 +181,8 @@ async function check([width, height], mode) {
     await checkReviews(page, width, false)
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await page.waitForSelector('.stage[data-scene="0"]')
-    await page.getByRole('button', { name: 'Resume background motion' }).click()
+    await page.getByRole('button', { name: 'Resume background motion' }).press('Enter')
+    await page.keyboard.press('Tab')
     const before = await measure(page, width, 'open')
     // Check the visible transition, when a scroll zoom could still move the face.
     await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), distance * 0.22)

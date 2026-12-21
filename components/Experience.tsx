@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, ArrowRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import Particles, { type Camera, followProgress, useBackgroundMotion } from './Particles'
 import { chapters } from './navigation'
@@ -224,6 +224,9 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
 
   return (
     <section className="experience" ref={reel} aria-label="AsandraMD and care paths">
+      <button className="skip motion-toggle" onClick={() => setPaused(!paused)}>
+        {paused ? 'Resume background motion' : 'Pause background motion'}
+      </button>
       <div className="stage" ref={frame} data-scene={index} data-paused={paused || undefined}>
         {children}
         <div className="model">
@@ -322,13 +325,6 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
               <span>{index === 3 ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
             </button>
           </div>
-          <button
-            className="motion-toggle circle"
-            aria-label={paused ? 'Resume background motion' : 'Pause background motion'}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-          </button>
           <nav className="path-copy" aria-label="Care paths">
             {paths.map(({ name }, i) => (
               <button key={name} onClick={() => go(i + 1)} aria-pressed={index === i + 1}>
