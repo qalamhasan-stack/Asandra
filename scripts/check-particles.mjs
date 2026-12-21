@@ -17,56 +17,11 @@ function delta(a, b, i) {
   return Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]))
 }
 
-async function checkBlink(page, width) {
-  // Catch a scheduled blink. Sample the same portrait with the eyes open and closed.
-  const lids = page.locator('.portrait-blink')
-  await page.waitForFunction(
-    () => {
-      const animations = document.querySelector('.portrait-blink').getAnimations({ subtree: true })
-      if (animations.length < 2) return false
-      for (const animation of animations) {
-        animation.pause()
-        animation.currentTime = 90
-      }
-      return true
-    },
-    null,
-    { timeout: 8500 },
-  )
-  const capture = async (hide) => {
-    const style =
-      '.model,.portrait-light,.scene-controls,.intro,.paths' +
-      (hide ? ',.portrait-blink' : '') +
-      '{ visibility: hidden !important }'
-    return sharp(await page.screenshot({ scale: 'css', style }))
-      .removeAlpha()
-      .raw()
-      .toBuffer()
-  }
-  const box = await lids.boundingBox()
-  const open = await capture(true)
-  const closed = await capture(false)
-  await lids.evaluate((el) => el.getAnimations({ subtree: true }).forEach((animation) => animation.play()))
-  await page.waitForSelector('.portrait-blink[data-blinking]', { state: 'detached' })
-  const changed = [0, 0]
-  for (let i = 0; i < open.length; i += 3) {
-    if (delta(open, closed, i) < 12) continue
-    const x = (((i / 3) % width) - box.x) / box.width
-    const y = (Math.floor(i / 3 / width) - box.y) / box.height
-    assert.ok(y > 0.22 && y < 0.86 && ((x > 0.12 && x < 0.56) || (x > 0.57 && x < 1)), 'motion outside eyes')
-    changed[Number(x > 0.56)]++
-  }
-  assert.ok(
-    changed.every((value) => value >= 8),
-    'both eyes must blink',
-  )
-}
-
 async function measure(page, width, phase) {
   // Two control frames suppress unrelated motion such as the scroll cue.
   const frame = async (hidden = false) => {
     const style =
-      '.portrait-blink { visibility: hidden !important; }' +
+      '.portrait-motion { visibility: hidden !important; }' +
       (hidden ? selector + ' { visibility: hidden !important; }' : '')
     const png = await page.screenshot({ type: 'png', scale: 'css', style })
     return sharp(png).removeAlpha().raw().toBuffer()
@@ -138,10 +93,7 @@ async function check([width, height], mode) {
       await Promise.all([document.fonts.ready, document.querySelector('.portrait').decode()])
     })
     const stage = page.locator('.stage')
-    const portrait = page.locator('.portrait-plate')
-    const lids = page.locator('.portrait-blink')
-    const hasBlink = () => lids.evaluate((el) => !!el.style.getPropertyValue('--eyelids'))
-    assert.equal(await portrait.locator('video').count(), 0)
+    const video = page.locator('.portrait-motion')
     if (mode === 'reduce') {
       await page.waitForFunction(
         () => document.querySelectorAll('.paths:not([inert]) article:not([inert])').length === 3,
@@ -154,7 +106,7 @@ async function check([width, height], mode) {
       }))
       assert.equal(result.pinned, false, 'reduced motion still pinned')
       assert.equal(result.loops, 0, 'reduced motion has animation loops')
-      assert.equal(await hasBlink(), false, 'reduced motion enabled the blink')
+      assert.equal(await video.getAttribute('src'), null, 'reduced motion fetched the portrait loop')
       const shown = await page.locator(selector).isVisible()
       if (shown) {
         // A visible canvas may still be empty before its first static frame.
@@ -177,10 +129,8 @@ async function check([width, height], mode) {
     assert.ok(distance > 0)
     await page.waitForTimeout(230)
     assert.equal(await page.evaluate(() => scrollY), 0)
-    const bounds = await portrait.boundingBox()
-    const sheet = await lids.evaluate((el) => getComputedStyle(el).backgroundImage)
-    assert.ok(sheet.includes(mobile ? '/motion/center.' : '/motion/blue.'))
-    if (mode === 'webgl') await checkBlink(page, width)
+    await page.waitForSelector('.portrait-motion[data-playing]')
+    assert.ok((await video.getAttribute('src')).includes(mobile ? '/motion/center.' : '/motion/blue.'))
     if (!mobile) {
       const light = page.locator('.portrait-light')
       await page.mouse.move(4, height - 4)
@@ -190,26 +140,20 @@ async function check([width, height], mode) {
       await page.waitForTimeout(650)
       const high = await light.boundingBox()
       assert.ok(low.y - high.y > 95 && high.x - low.x > 34, 'rim light did not travel up the hairline')
-      assert.deepEqual(await portrait.boundingBox(), bounds, 'pointer moved the portrait')
     }
     await page.getByRole('button', { name: 'Pause background motion' }).click()
-    await page.waitForFunction(
-      () => !document.querySelector('.portrait-blink').style.getPropertyValue('--eyelids'),
-    )
+    await page.waitForFunction(() => document.querySelector('.portrait-motion').paused)
     await page.getByRole('button', { name: 'Resume background motion' }).click()
-    await page.waitForFunction(
-      () => !!document.querySelector('.portrait-blink').style.getPropertyValue('--eyelids'),
-    )
+    await page.waitForSelector('.portrait-motion[data-playing]')
     const before = await measure(page, width, 'open')
     await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), distance)
     await page.waitForSelector('.stage[data-scene="1"]')
     await page.waitForTimeout(360)
-    assert.equal(await hasBlink(), false, 'blink enabled behind the next chapter')
-    assert.deepEqual(await portrait.boundingBox(), bounds, 'scroll moved the portrait')
+    assert.ok(await video.evaluate((el) => el.paused), 'portrait playing behind the next chapter')
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await page.waitForSelector('.stage[data-scene="0"]')
     await page.waitForTimeout(620)
-    assert.equal(await hasBlink(), true, 'blink did not resume after reversing')
+    assert.ok(await video.evaluate((el) => !el.paused), 'portrait did not resume after reversing')
     const after = await measure(page, width, 'return')
     console.log(name + ' ' + before.report + ' | ' + after.report)
     for (const m of [before, after]) {

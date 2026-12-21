@@ -68,7 +68,7 @@ export function portraitScene(art: HTMLElement) {
   const frame = art.querySelector<HTMLElement>('.portrait-frame')!
   const plate = art.querySelector<HTMLElement>('.portrait-plate')!
   const light = art.querySelector<HTMLElement>('.portrait-light')!
-  const lids = art.querySelector<HTMLElement>('.portrait-blink')!
+  const video = art.querySelector<HTMLVideoElement>('.portrait-motion')!
   const photo = art.querySelector<HTMLImageElement>('.portrait')!
   const narrow = matchMedia('(width <= 760px)')
   const connection = (
@@ -78,61 +78,71 @@ export function portraitScene(art: HTMLElement) {
   ).connection
   let mobile = narrow.matches
   const mask: Matte = { image: matteImage(mobile), x: 0, y: 0, width: 0, height: 0, opacity: 0 }
+  let left = 0,
+    top = 0,
+    width = 0,
+    height = 0,
+    originX = 0,
+    originY = 0
   let active = false,
-    timer = 0,
+    ready = false,
     lastLight = -1
 
-  function scheduleBlink(first: boolean) {
-    // Short, irregular blinks with a completely still photo between them.
-    const delay = first ? 1800 + Math.random() * 1000 : 3100 + Math.random() * 3100
-    timer = window.setTimeout(() => lids.setAttribute('data-blinking', ''), delay)
-  }
-  function finishBlink(event: AnimationEvent) {
-    if (event.pseudoElement || !lids.hasAttribute('data-blinking')) return
-    lids.removeAttribute('data-blinking')
-    if (active) scheduleBlink(false)
-  }
-  function syncBlink() {
-    window.clearTimeout(timer)
-    lids.removeAttribute('data-blinking')
-    const src = mobile ? lids.dataset.mobile : lids.dataset.wide
+  function playback() {
+    const src = mobile ? video.dataset.mobile : video.dataset.wide
+    if (video.getAttribute('src') && src !== video.getAttribute('src')) {
+      video.pause()
+      video.removeAttribute('src')
+      video.removeAttribute('data-playing')
+      video.load()
+    }
     if (
+      !ready ||
       !active ||
-      !photo.complete ||
-      !photo.naturalWidth ||
       !src ||
       connection?.saveData ||
       /^(slow-)?2g$/.test(connection?.effectiveType ?? '')
     ) {
-      lids.style.removeProperty('--eyelids')
+      video.pause()
       return
     }
-    lids.style.setProperty('--eyelids', `url("${src}")`)
-    scheduleBlink(true)
+    video.muted = true
+    if (!video.getAttribute('src')) video.src = src
+    video.play().catch(() => video.removeAttribute('data-playing'))
   }
-  photo.addEventListener('load', syncBlink)
-  lids.addEventListener('animationend', finishBlink)
+  function show() {
+    if (active) video.dataset.playing = 'true'
+  }
+  function loaded() {
+    ready = true
+    playback()
+  }
+  // The still is the first paint and the fallback on autoplay rejection.
+  if (photo.complete && photo.naturalWidth) ready = true
+  photo.addEventListener('load', loaded)
+  video.addEventListener('playing', show)
 
   return {
     plate,
     measure() {
-      mask.x = frame.offsetLeft + plate.offsetLeft
-      mask.y = frame.offsetTop + plate.offsetTop
-      mask.width = plate.offsetWidth
-      mask.height =
-        plate.offsetHeight + (48 * mask.width) / (narrow.matches ? centeredMatte.width : wideMatte.width)
+      left = frame.offsetLeft + plate.offsetLeft
+      top = frame.offsetTop + plate.offsetTop
+      width = plate.offsetWidth
+      height = plate.offsetHeight + (48 * width) / (narrow.matches ? centeredMatte.width : wideMatte.width)
+      ;[originX, originY] = getComputedStyle(art).transformOrigin.split(' ').map(parseFloat)
       lastLight = -1
       if (mobile !== narrow.matches) {
         mobile = narrow.matches
         mask.image = matteImage(mobile)
-        syncBlink()
+        playback()
       }
       return mask.image
     },
     play(enabled: boolean) {
       if (active === enabled) return
       active = enabled
-      syncBlink()
+      if (!enabled) video.removeAttribute('data-playing')
+      playback()
     },
     illuminate(x: number, y: number) {
       const edge = mobile ? narrowEdge : wideEdge
@@ -141,23 +151,27 @@ export function portraitScene(art: HTMLElement) {
       lastLight = pos
       const i = Math.floor(pos)
       const f = pos - i
-      const scale = mask.width / mask.image.width
+      const scale = width / mask.image.width
       const px = scale * (edge[i][0] + f * (edge[i + 1][0] - edge[i][0]))
       const py = scale * (edge[i][1] + f * (edge[i + 1][1] - edge[i][1]) - (mobile ? 0 : 1))
       light.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`
       light.style.opacity = String(0.8 + 0.15 * x - 0.045 * y)
     },
     matte(depart: number) {
+      const zoom = 1 + depart * 0.115
+      mask.x = originX + (left - originX) * zoom
+      mask.y = originY + (top - originY) * zoom
+      mask.width = width * zoom
+      mask.height = height * zoom
       // Hold the silhouette until the portrait is almost gone.
       const reveal = Math.max(0, (depart - 0.8) / 0.2)
       mask.opacity = 1 - reveal * reveal * (3 - 2 * reveal)
       return mask
     },
     dispose() {
-      photo.removeEventListener('load', syncBlink)
-      lids.removeEventListener('animationend', finishBlink)
-      active = false
-      syncBlink()
+      photo.removeEventListener('load', loaded)
+      video.removeEventListener('playing', show)
+      video.pause()
     },
   }
 }
