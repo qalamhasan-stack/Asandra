@@ -229,7 +229,6 @@
   margin-top: calc(var(--round) * -1);
   color: white;
   background: var(--ink);
-  border-radius: var(--round) var(--round) 0 0;
 }
 .review-stage {
   position: relative;
@@ -242,7 +241,6 @@
   text-align: center;
   gap: clamp(27px, 5svh, 80px);
   padding: var(--gap) var(--gutter);
-  border-radius: inherit;
   background:
     radial-gradient(ellipse 60% 57% at calc(30% + 21% * var(--reel, 0)) 107%, #41839299, transparent),
     linear-gradient(115deg, #071d35ed, #03152ad6),
