@@ -1,9 +1,10 @@
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
-import Particles from './Particles'
-import { createStepParticles } from './stepParticles'
+import { Children, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import Particles, { type Camera, followProgress } from './Particles'
+
+const StepCamera = createContext<Camera | null>(null)
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t))
 function ease(t: number) {
@@ -13,7 +14,8 @@ function ease(t: number) {
 
 // Batch geometry reads before writing styles. On scroll back every frame is
 // sampled from document position, including the intervening steps and masks.
-export default function HomeMotion() {
+export default function HomeMotion({ children }: { children: ReactNode }) {
+  const [camera] = useState<Camera>(() => ({ progress: 0, depart: 1, numbers: true }))
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.querySelector<HTMLElement>('.page-index')!
@@ -23,14 +25,25 @@ export default function HomeMotion() {
     const rows = [...steps.querySelectorAll<HTMLElement>('#how > div:nth-child(2) > div')]
     const offices = [...places.querySelectorAll<HTMLElement>('.place')]
     const art = places.querySelector<HTMLElement>('.places-art')!
-    const marker = steps.querySelector<HTMLElement>('.dial-step')!
-    const canvas = steps.querySelector<HTMLCanvasElement>('.care-dial canvas')!
-    const hand = steps.querySelector<SVGGElement>('.dial-hand')!
-    const ticks = steps.querySelector<SVGCircleElement>('.dial-progress')!
-    const family = getComputedStyle(marker).fontFamily
-    let particles: ReturnType<typeof createStepParticles> | undefined
-    let dialWidth = 0
+    const marker = steps.querySelector<HTMLElement>('.step-fallback')!
+    let target = 0
+    let previousFrame = 0
     let lastStep = -1
+    camera.advance = (now, motion) => {
+      const position = motion ? followProgress(camera.progress, target, now - previousFrame) : target
+      previousFrame = now
+      camera.progress = position
+      const step = Math.round(position)
+      if (step !== lastStep) {
+        lastStep = step
+        marker.textContent = String(step + 1)
+        rows.forEach((row, i) => {
+          row.toggleAttribute('data-current', i === step)
+          row.toggleAttribute('data-past', i < step)
+        })
+      }
+      return position !== target
+    }
     const nodes = [
       ...document.querySelectorAll<HTMLElement>(
         [
@@ -62,30 +75,16 @@ export default function HomeMotion() {
         node.style.setProperty('--travel', reduce ? '.5' : travel.toFixed(4))
       }
       const anchor = vh * 0.53
-      // Adjacent centers keep the dial in sync even when a step wraps.
+      // Adjacent centers keep the number in sync even when a step wraps.
       const centers = positions.map((box) => box.top + box.height / 2)
       let position = 0
       for (let i = 1; i < centers.length; i++) {
         position += clamp((anchor - centers[i - 1]) / Math.max(1, centers[i] - centers[i - 1]))
       }
-      const step = Math.round(position)
-      if (step !== lastStep) {
-        lastStep = step
-        marker.textContent = String(step + 1)
-        rows.forEach((row, i) => {
-          row.toggleAttribute('data-current', i === step)
-          row.toggleAttribute('data-past', i < step)
-        })
-      }
-      if (!reduce && dialWidth && positions[0].top < vh * 1.5 && positions.at(-1)!.bottom > 0) {
-        const progress = position / (rows.length - 1)
-        hand.style.transform = `rotate(${progress * 360}deg)`
-        ticks.style.strokeDashoffset = String(1 - progress)
-        if (particles === undefined) {
-          particles = createStepParticles(canvas, rows.length, family)
-          marker.hidden = !!particles
-        }
-        particles?.(position, Math.round(dialWidth * Math.min(3, devicePixelRatio)))
+      if (position !== target) {
+        target = position
+        if (reduce) camera.advance?.(performance.now(), false)
+        else camera.refresh?.()
       }
       let current = 0
       for (let i = 1; i < offices.length; i++) {
@@ -123,19 +122,14 @@ export default function HomeMotion() {
     }
     press.addEventListener('focusin', revealLogo)
     pressObserver.observe(press)
-    const resize = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === canvas) dialWidth = entry.contentRect.width
-      }
-      request()
-    })
+    const resize = new ResizeObserver(request)
     resize.observe(root)
-    resize.observe(canvas)
     draw()
     window.addEventListener('scroll', request, { passive: true })
     window.addEventListener('resize', request)
     media.addEventListener('change', request)
     return () => {
+      delete camera.advance
       observer.disconnect()
       pressObserver.disconnect()
       press.removeEventListener('focusin', revealLogo)
@@ -149,55 +143,16 @@ export default function HomeMotion() {
         node.style.removeProperty('--travel')
       }
     }
-  }, [])
-  return null
+  }, [camera])
+  return <StepCamera.Provider value={camera}>{children}</StepCamera.Provider>
 }
 
-export function CareDial() {
+export function StepNumber() {
+  const camera = useContext(StepCamera)!
   return (
-    <div className="care-dial" aria-hidden="true">
-      <svg viewBox="0 0 240 240" fill="none">
-        <circle cx="120" cy="120" r="117" stroke="currentColor" opacity=".18" />
-        <circle
-          cx="120"
-          cy="120"
-          r="99"
-          stroke="currentColor"
-          opacity=".2"
-          strokeWidth="8"
-          strokeDasharray="1 4.18"
-        />
-        <defs>
-          <mask id="tick-mask">
-            <circle
-              className="dial-progress"
-              cx="120"
-              cy="120"
-              r="99"
-              pathLength="1"
-              strokeDasharray="1"
-              stroke="white"
-              strokeWidth="16"
-              transform="rotate(-90 120 120)"
-            />
-          </mask>
-        </defs>
-        <circle
-          mask="url(#tick-mask)"
-          cx="120"
-          cy="120"
-          r="99"
-          stroke="currentColor"
-          strokeWidth="8"
-          strokeDasharray="1 4.18"
-        />
-        <g className="dial-hand">
-          <circle cx="120" cy="3" r="3" fill="currentColor" />
-          <path d="M120 3 V38" stroke="currentColor" />
-        </g>
-      </svg>
-      <canvas width="240" height="240" />
-      <span className="dial-step">1</span>
+    <div className="step-number" aria-hidden="true">
+      <Particles camera={camera} />
+      <div className="step-fallback">1</div>
     </div>
   )
 }

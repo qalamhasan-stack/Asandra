@@ -1,4 +1,5 @@
 import type { Matte } from './portraitScene'
+import { numberCloud, softwareNumbers } from './stepParticles'
 
 // First 3D conformers, heavy atoms only, rounded to 0.001 angstroms. Both
 // oxygens precede carbon atoms. Each connection is one illustrative bond.
@@ -189,7 +190,11 @@ function cloud(count: number, waveOnly: boolean) {
 const vertex = /* glsl */ `
 precision highp float;
 attribute vec4 seed, a, b, c;
+#ifdef NUMERALS
+attribute vec4 d, e, f;
+#else
 attribute vec3 an, bn, cn;
+#endif
 uniform vec2 viewport, cursor;
 uniform float time, phase, dpi, mobile, bloom;
 varying mediump vec4 ink;
@@ -207,6 +212,34 @@ void main(){
   float gleam=.5+.5*cos(17.*x+5.*y+t*(3.+z));
   float star=pow(gleam,7.)*smoothstep(.91,1.,w);
   float jitter=(z-.5)*.095+(x-.5)*.112;
+  #ifdef NUMERALS
+  // Every digit uses the opening camera, particle size, vortex and focus.
+  float turn=min(floor(phase),4.);
+  float transform=smoothstep(.25,.75,phase-turn-jitter);
+  float loose=sin(3.14159265*transform);
+  float span=min(viewport.x*mix(1.29,.98,smoothstep(230.,365.,viewport.x)),viewport.y*.82);
+  float arrive=1.;
+  float pin=.68+.8*z+1.06*pow(w,7.);
+  float size=0.;
+  vec4 stroke=turn<.5 ? mix(a,b,transform) :
+              turn<1.5 ? mix(b,c,transform) :
+              turn<2.5 ? mix(c,d,transform) :
+              turn<3.5 ? mix(d,e,transform) : mix(e,f,transform);
+  // A slow turn around the centerline makes the surface flow even at rest.
+  float theta=y*6.2831853+x*3.+t;
+  float cap=clamp((x-.96)/.04,0.,1.)-clamp((.04-x)/.04,0.,1.);
+  vec3 normal=vec3(stroke.zw*cos(theta),sin(theta))*sqrt(max(0.,1.-cap*cap));
+  normal.xy+=vec2(stroke.w,-stroke.z)*cap;
+  vec3 body=vec3(stroke.xy,0.)+normal*(.069+.009*(w-.5));
+  float rx=-.12+.125*sin(t*.85)+cursor.y*.135;
+  float ry=.21*cos(t*.63)+cursor.x*.16-.14+.12*sin(phase*3.14);
+  mat2 mx=rotate(rx),my=rotate(ry),mz=rotate(.04*sin(t));
+  body.yz=mx*body.yz; body.xz=my*body.xz; body.xy=mz*body.xy;
+  normal.yz=mx*normal.yz; normal.xz=my*normal.xz; normal.xy=mz*normal.xy;
+  float nearPlane=.94+body.z*.58;
+  vec2 position=body.xy*span*nearPlane;
+  vec2 anchor=vec2(0.);
+  #else
   // The right-hand edge lifts first. The last trailing points leave the
   // left edge as the portrait dissolves.
   float arrive=smoothstep(.045,.705,phase-.145*(1.-x)-.06*(z-.5));
@@ -297,11 +330,17 @@ void main(){
   vec2 target=body.xy*span*.097*nearPlane;
   target+=viewport*mix(vec2(.24,-.03),vec2(0.,.216-.011*smoothstep(660.,890.,viewport.y)),mobile);
   position=mix(ribbon,target,arrive);
+  vec2 anchor=viewport*mix(vec2(.24,-.03),vec2(0.,.216-.011*smoothstep(660.,890.,viewport.y)),mobile);
+  #endif
+  #endif
+  #ifndef WAVE_ONLY
   // Particles leave their lattice along curled paths; the same offset
   // diminishes at either end so no velocity persists after a reversal.
   float orbit=1.570796*floor(z*4.)+phase*4.35+x*3.9+y*.21;
   vec2 vortex=vec2(cos(orbit),sin(orbit))*(.18+.33*x+.06*w)*span;
-  vec2 anchor=viewport*mix(vec2(.24,-.03),vec2(0.,.216-.011*smoothstep(660.,890.,viewport.y)),mobile);
+  #ifdef NUMERALS
+  vortex.x*=min(1.,.85*viewport.x/span);
+  #endif
   vortex.y*=mix(.65,1.,arrive);
   position=mix(position,anchor+vortex,.95*loose*loose);
   float haze=smoothstep(.937,.992,z);
@@ -310,6 +349,17 @@ void main(){
   float light=max(0.,dot(normal,vec3(-.54,.74,.4)));
   float rim=pow(1.-min(1.,abs(normal.z)),2.);
   float glint=pow(max(0.,dot(normal,vec3(-.45,.64,.62))),10.);
+  #ifdef NUMERALS
+  // Navy shadows and teal highlights preserve depth against the white page.
+  float spec=smoothstep(.15,.95,.5+.5*cos(x*8.+.4*t));
+  vec3 tint=mix(vec3(.025,.14,.28),vec3(.01,.48,.54),spec);
+  vec3 color=mix(tint,vec3(.08,.64,.84),light*.48)+vec3(.28,.48,.44)*(star+glint);
+  color=mix(color,vec3(.015,.11,.22),rim*.68);
+  float alpha=(.54+.46*gleam)*(.54+.46*smoothstep(-.65,.12,normal.z))*(1.-.74*haze);
+  size=(1.65*pin+1.83*star)*nearPlane;
+  focus=1.7*abs(body.z)+.75*haze;
+  ink=vec4(mix(color,tint,loose*.8),alpha);
+  #else
   vec3 primary=mix(vec3(.32,.72,1.),vec3(.67,.91,1.),beam);
   vec3 tint=mix(primary,vec3(.34,1.,.77),spec);
   vec3 color=tint*(.43+.69*light+.88*rim)+.8*glint+vec3(.23,.33,.4)*rim;
@@ -322,6 +372,7 @@ void main(){
   ink=mix(ink,vec4(color,alpha),arrive);
   ink=mix(ink,vec4(mix(tint,vec3(1.),z),.78),loose*.85);
   #endif
+  #endif
   size*=clamp(span/580.,.55,1.5);
   focus=smoothstep(.31,1.,focus);
   size+=focus*2.8;
@@ -330,6 +381,15 @@ void main(){
   gl_Position=vec4(position*2./viewport,0.,1.);
   gl_PointSize=clamp(size*dpi,1.,19.);
   #ifndef WAVE_ONLY
+  #ifdef NUMERALS
+  vec2 edgeFade=smoothstep(vec2(.41),vec2(.5),abs(position/viewport));
+  ink.a*=1.-max(edgeFade.x,edgeFade.y);
+  if (bloom>.5) {
+    gl_PointSize=clamp(size*dpi*12.,5.,66.);
+    focus=1.;
+    ink=vec4(tint,ink.a*(.046+.14*star));
+  }
+  #else
   // The left edge passes behind the care text during the first turn.
   if (phase>.26 && phase<.76) {
     vec2 uv=.5+position/viewport*vec2(1.,-1.);
@@ -341,6 +401,7 @@ void main(){
     focus=1.;
     ink=vec4(tint*(.66+rim*.45),ink.a*(.061+.14*star+.019*spec+.018*spiral)*arrive);
   }
+  #endif
   #endif
 }
 `
@@ -359,30 +420,35 @@ void main(){
   float softness=exp(-dist*4.);
   float alpha = ink.a*mix(strength,softness,focus);
   #ifndef WAVE_ONLY
+  #ifndef NUMERALS
   if (cover>0.) {
     vec2 uv=(gl_FragCoord.xy-bounds.xy)*bounds.zw;
     alpha *= 1. - cover * texture2D(portrait,uv).a;
   }
   #endif
+  #endif
   gl_FragColor=vec4(ink.rgb,alpha);
 }
 `
 
-export function createField(canvas: HTMLCanvasElement, waveOnly: boolean) {
+export function createField(canvas: HTMLCanvasElement, mode: 'wave' | 'opening' | 'numbers') {
+  const waveOnly = mode === 'wave'
+  const numbers = mode === 'numbers'
   const gl = canvas.getContext('webgl', {
     alpha: true,
     antialias: false,
     depth: false,
     premultipliedAlpha: true,
   })
-  if (!gl) return softwareField(canvas, waveOnly)
+  if (!gl) return numbers ? softwareNumbers(canvas) : softwareField(canvas, waveOnly)
+  const defines = numbers ? '#define NUMERALS\n' : waveOnly ? '#define WAVE_ONLY\n' : ''
   const prog = gl.createProgram()!
   for (const [kind, src] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(kind)!
-    gl.shaderSource(shader, waveOnly ? '#define WAVE_ONLY\n' + src : src)
+    gl.shaderSource(shader, defines + src)
     gl.compileShader(shader)
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
       throw new Error(gl.getShaderInfoLog(shader) ?? 'Particle shader compilation failed')
@@ -396,18 +462,23 @@ export function createField(canvas: HTMLCanvasElement, waveOnly: boolean) {
   const buffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   const count = 30000
-  gl.bufferData(gl.ARRAY_BUFFER, cloud(count, waveOnly), gl.STATIC_DRAW)
+  const points = numbers ? numberCloud(count) : cloud(count, waveOnly)
+  gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW)
   let offset = 0
-  const attributes = waveOnly ? ['seed'] : ['seed', 'a', 'an', 'b', 'bn', 'c', 'cn']
+  const attributes = numbers
+    ? ['seed', 'a', 'b', 'c', 'd', 'e', 'f']
+    : waveOnly
+      ? ['seed']
+      : ['seed', 'a', 'an', 'b', 'bn', 'c', 'cn']
   for (const name of attributes) {
     const index = gl.getAttribLocation(prog, name)
     const size = name.length === 2 ? 3 : 4
     gl.enableVertexAttribArray(index)
-    gl.vertexAttribPointer(index, size, gl.FLOAT, false, waveOnly ? 0 : stride * 4, offset * 4)
+    gl.vertexAttribPointer(index, size, gl.FLOAT, false, (points.length / count) * 4, offset * 4)
     offset += size
   }
   const uniform = (name: string) => gl.getUniformLocation(prog, name)
-  const texture = waveOnly ? null : gl.createTexture()
+  const texture = mode === 'opening' ? gl.createTexture() : null
   if (texture) {
     gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -440,7 +511,7 @@ export function createField(canvas: HTMLCanvasElement, waveOnly: boolean) {
       gl.uniform2f(viewport, width, height)
       gl.uniform1f(mobile, width <= 760 ? 1 : 0)
       gl.uniform1f(dpi, scale)
-      quantity = width <= 760 ? 15800 : count
+      quantity = width <= (numbers ? 430 : 760) ? 15800 : count
     },
     draw(progress: number, seconds: number, x: number, y: number, mask?: Matte) {
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -458,7 +529,7 @@ export function createField(canvas: HTMLCanvasElement, waveOnly: boolean) {
       gl.uniform1f(phase, progress)
       gl.uniform1f(time, seconds)
       gl.uniform2f(cursor, x, -y)
-      if (progress > 0.2) {
+      if (numbers || progress > 0.2) {
         gl.uniform1f(bloom, 1)
         gl.drawArrays(gl.POINTS, 0, Math.floor(quantity / 4))
       }

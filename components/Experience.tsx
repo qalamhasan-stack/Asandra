@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, ArrowRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import Particles, { type Camera, useBackgroundMotion } from './Particles'
+import Particles, { type Camera, followProgress, useBackgroundMotion } from './Particles'
 import { chapters } from './navigation'
 
 const paths = [
@@ -156,12 +156,9 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
         const percent = timeline.currentTime?.value
         if (percent != null) target = 3 * clamp((((extent + viewport) * percent) / 100 - viewport) / duration)
       }
-      const delta = target - last
-      const dt = Math.min(50, now - previousFrame)
+      const p = media.matches ? 0 : followProgress(last, target, now - previousFrame)
       previousFrame = now
-      const follow = last >= 0 && !media.matches && Math.abs(delta) < 1.25 && Math.abs(delta) > 0.0004
-      const p = follow ? last + delta * (1 - Math.exp(-dt / 74)) : target
-      const sampleAgain = !media.matches && (!!timeline || follow)
+      const sampleAgain = !media.matches && (!!timeline || p !== target)
       if (!dirty && last === p) return sampleAgain
       dirty = false
       last = p

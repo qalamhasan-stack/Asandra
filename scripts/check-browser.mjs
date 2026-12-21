@@ -122,36 +122,53 @@ async function inspect() {
 }
 
 async function checkStepParticles(page) {
-  const report = await page.locator('#how').evaluate(async (section) => {
-    const rows = [...section.querySelectorAll(':scope > div:nth-child(2) > div')]
-    const dial = section.querySelector('.care-dial')
-    const canvas = dial.querySelector('canvas')
-    const centers = rows.map((row) => {
+  const visual = page.locator('#how .step-number')
+  const rows = page.locator('#how > div:nth-child(2) > div')
+  const centers = await rows.evaluateAll((items) =>
+    items.map((row) => {
       const box = row.getBoundingClientRect()
       return scrollY + box.top + box.height / 2
-    })
-    const frames = new Map()
-    const labels = []
-    // Check every numeral and the midpoint of every transition in both directions.
-    for (let i = -10; i <= 10; i++) {
-      const step = 5 - Math.abs(i) / 2
-      const y = (centers[Math.floor(step)] + centers[Math.ceil(step)]) / 2
-      scrollTo({ top: y - innerHeight * 0.53, behavior: 'instant' })
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      const frame = canvas.toDataURL()
-      if (i > 0 && frame !== frames.get(step)) throw new Error('Particle path changed at step ' + step)
-      frames.set(step, frame)
-      if (Number.isInteger(step)) {
-        if (!rows[step].hasAttribute('data-current')) throw new Error('Step out of sync')
-        if (!dial.querySelector('.dial-step').hidden) throw new Error('Plain text fallback visible')
-        const box = canvas.getBoundingClientRect()
-        if (!box.width || box.top < 0 || box.bottom > innerHeight) throw new Error('Dial out of view')
-        labels.push(dial.textContent.trim())
-      }
+    }),
+  )
+  async function at(step) {
+    const y = (centers[Math.floor(step)] + centers[Math.ceil(step)]) / 2
+    await page.evaluate((y) => scrollTo({ top: y - innerHeight * 0.53, behavior: 'instant' }), y)
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        ),
+    )
+  }
+  await at(0)
+  await visual.locator('canvas[data-ready]').waitFor()
+  const capture = async () => page.screenshot({ clip: await visual.boundingBox() })
+  const start = await capture()
+  await page.waitForTimeout(250)
+  assert.ok(!start.equals(await capture()), 'idle number should move')
+  // Freeze only the idle motion to compare the actual rendered pixels on reversal.
+  const toggle = page.locator('.motion-toggle')
+  await toggle.evaluate((button) => button.click())
+  await page.waitForSelector('.stage[data-paused]', { state: 'attached' })
+  const frames = new Map()
+  for (let i = -10; i <= 10; i++) {
+    const step = 5 - Math.abs(i) / 2
+    await at(step)
+    const frame = await capture()
+    if (i > 0) assert.ok(frame.equals(frames.get(step)), 'Reverse path changed at ' + step)
+    frames.set(step, frame)
+    if (Number.isInteger(step)) {
+      assert.ok(await rows.nth(step).evaluate((el) => el.hasAttribute('data-current')))
+      assert.equal((await visual.textContent()).trim(), String(step + 1))
+      assert.ok(await visual.locator('.step-fallback').isHidden())
+      const box = await visual.boundingBox()
+      const { height } = page.viewportSize()
+      assert.ok(box.height > height * 0.2 && box.y >= 0 && box.y + box.height <= height)
     }
-    return { labels: labels.join(''), distinct: new Set(frames.values()).size }
-  })
-  assert.deepEqual(report, { labels: '12345654321', distinct: 11 })
+  }
+  assert.equal(new Set([...frames.values()].map((f) => f.toString('base64'))).size, 11)
+  await toggle.evaluate((button) => button.click())
+  await page.waitForSelector('.stage:not([data-paused])', { state: 'attached' })
 }
 
 async function checkButtonMotion(page) {
@@ -385,10 +402,10 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.waitForSelector('.panels article:not([inert])')
-  await page.waitForSelector('.care-dial', { state: 'hidden' })
+  await page.waitForSelector('.step-number', { state: 'hidden' })
   assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
   console.log(
-    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, care dial, locations and reduced motion passed.',
+    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, particle numbers, locations and reduced motion passed.',
   )
   assert.deepEqual([...failures], [])
 } finally {

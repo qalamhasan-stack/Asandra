@@ -7,11 +7,19 @@ import { portraitScene } from './portraitScene'
 export type Camera = {
   progress: number
   depart: number
+  numbers?: boolean
   refresh?: () => void
-  advance?: (now: number) => boolean
+  advance?: (now: number, motion: boolean) => boolean
 }
 
-// The opening pause button controls both particle fields.
+// Use the same damping for the opening shapes and step numbers.
+export function followProgress(current: number, target: number, elapsed: number) {
+  const delta = target - current
+  if (current < 0 || Math.abs(delta) >= 1.25 || Math.abs(delta) <= 0.0004) return target
+  return current + delta * (1 - Math.exp(-Math.min(50, elapsed) / 74))
+}
+
+// The opening pause button controls all particle fields.
 const MotionContext = createContext<[boolean, (paused: boolean) => void] | null>(null)
 
 export function BackgroundMotion({ children }: { children: ReactNode }) {
@@ -36,9 +44,10 @@ export default function Particles({ camera }: { camera?: Camera }) {
 
   useEffect(() => {
     const canvas = ref.current!
-    const portrait = camera
-      ? portraitScene(canvas.closest('.stage')!.querySelector<HTMLElement>('.intro-art')!)
-      : null
+    const portrait =
+      camera && !camera.numbers
+        ? portraitScene(canvas.closest('.stage')!.querySelector<HTMLElement>('.intro-art')!)
+        : null
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let field: ReturnType<typeof createField> = null
     let frame = 0,
@@ -68,7 +77,7 @@ export default function Particles({ camera }: { camera?: Camera }) {
         const mask = portrait?.measure()
         const scale = Math.min(2, devicePixelRatio, Math.sqrt(2900000 / (width * height)))
         if (!sleeping) {
-          field ??= createField(canvas, !camera)
+          field ??= createField(canvas, camera?.numbers ? 'numbers' : camera ? 'opening' : 'wave')
           canvas.width = Math.round(width * scale)
           canvas.height = Math.round(height * scale)
           field?.resize(width, height, scale, mask)
@@ -76,8 +85,8 @@ export default function Particles({ camera }: { camera?: Camera }) {
         resizing = false
         lastProgress = -1
       }
-      if (camera?.advance?.(now)) request()
       const motion = !reduced.matches && !stopped.current
+      if (camera?.advance?.(now, motion)) request()
       const progress = reduced.matches ? 0 : (camera?.progress ?? 0)
       const depart = reduced.matches ? 0 : (camera?.depart ?? 0)
       if (!motion && progress === lastProgress) return
@@ -108,8 +117,8 @@ export default function Particles({ camera }: { camera?: Camera }) {
     }
     function pointer(e: PointerEvent) {
       if (!visible || stopped.current || reduced.matches || e.pointerType === 'touch') return
-      tx = Math.min(1, Math.max(-1, (2 * e.clientX) / width - 1))
-      ty = Math.min(1, Math.max(-1, (2 * e.clientY) / height - 1))
+      tx = Math.min(1, Math.max(-1, (2 * e.clientX) / window.innerWidth - 1))
+      ty = Math.min(1, Math.max(-1, (2 * e.clientY) / window.innerHeight - 1))
       request()
     }
     function reset() {
@@ -170,7 +179,13 @@ export default function Particles({ camera }: { camera?: Camera }) {
       className="particle-field"
       ref={ref}
       aria-hidden="true"
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+      style={{
+        position: 'absolute',
+        inset: camera?.numbers ? '-13% 0' : 0,
+        width: '100%',
+        height: camera?.numbers ? '126%' : '100%',
+        pointerEvents: 'none',
+      }}
     />
   )
 }

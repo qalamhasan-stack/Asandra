@@ -5,7 +5,7 @@ import JournalSearch from './JournalSearch'
 import { Photo, mediaURL } from './Media'
 import VideoPlayer from './VideoPlayer'
 import Contents from './Contents'
-import { CareDial, ReviewReel } from './HomeMotion'
+import { StepNumber, ReviewReel } from './HomeMotion'
 import content from '@/content/pages.json'
 import './editorial.css'
 
@@ -175,7 +175,7 @@ export default function Editorial({ slug }: { slug: string }) {
             <section className="section section-how" id={kind} key={kind}>
               <div className="steps-intro">
                 {blocks(body.slice(0, 1))}
-                <CareDial />
+                <StepNumber />
                 <Link href="/how-it-works" className="text-link" prefetch={false}>
                   How it works
                 </Link>

@@ -341,8 +341,9 @@
   }
 }
 
-/* Each milestone moves the dial while the step title stays beside the reader. */
+/* The particle number stays beside the current step as the list passes. */
 .page-index #how {
+  overflow: clip;
   display: grid;
   grid-template-columns: 0.89fr 1.11fr;
   gap: 9vw;
@@ -437,43 +438,43 @@
 .page-index #how > div:nth-child(2) span:last-child {
   font-size: calc(clamp(15px, 1.2vw, 22px) * var(--type-scale));
 }
-.page-index:not([data-motion]) .care-dial {
+.page-index:not([data-motion]) .step-number {
   display: none;
 }
-.care-dial {
-  width: min(26svh, 18vw, 315px);
-  aspect-ratio: 1;
+.step-number {
   position: relative;
+  min-height: 0;
   display: grid;
   place-items: center;
-  color: #346657;
-  margin-top: clamp(24px, 6svh, 88px);
-}
-.care-dial svg,
-.care-dial canvas {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
   pointer-events: none;
 }
-.care-dial .dial-hand {
-  transform-origin: center;
-}
-.care-dial .dial-progress {
-  stroke-dashoffset: 1;
-}
-.care-dial .dial-step[hidden] {
-  display: none;
-}
-.page-index #how .care-dial .dial-step {
-  font-size: calc(min(6svh, 4.2vw, 74px) * var(--type-scale));
+.step-number .step-fallback {
+  color: var(--navy);
+  font-size: min(24svh, 17vw);
   font-weight: 350;
   line-height: 1;
-  letter-spacing: -0.055em;
-  font-variant-numeric: tabular-nums;
-  color: var(--navy);
-  margin: 0;
+}
+.step-number canvas[data-ready] + .step-fallback {
+  display: none;
+}
+@media (min-width: 761px) {
+  .page-index[data-motion] .steps-intro {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: min(calc(96svh - var(--nav-h)), calc(60vw + 100px));
+    top: calc(var(--nav-h) + 2svh);
+  }
+  .steps-intro .step-number {
+    margin: 0 -16%;
+  }
+  .page-index[data-motion] .steps-intro .text-link {
+    justify-self: center;
+    margin-top: 0;
+  }
+  /* Leave room for the first and last number to reach the reading position. */
+  .page-index[data-motion] #how > div:nth-child(2) {
+    padding-block: min(31svh, 24vw);
+  }
 }
 
 /* Locations use one sticky image with overlapping, reversible reveals. */
@@ -648,16 +649,23 @@
   .steps-intro h2 {
     max-width: 7em;
   }
-  .care-dial {
-    width: min(23vw, 135px);
-    margin: 14px 0 0;
+  .page-index[data-motion] .steps-intro {
+    grid-template-columns: minmax(0, 1fr) 39%;
+    grid-template-rows: 1fr auto;
+    gap: 10px 0;
   }
-  .page-index #how .care-dial .dial-step {
-    font-size: calc(6.5vw * var(--type-scale));
+  .steps-intro .step-number {
+    grid-area: 1 / 2 / 3 / 3;
+    height: min(62vw, 29svh);
+    margin-inline: -13% -16%;
+  }
+  .steps-intro .step-number .step-fallback {
+    font-size: min(31vw, 16svh);
   }
   .steps-intro .text-link {
-    grid-column: 1 / -1;
+    grid-column: 1;
     margin: 0;
+    max-width: 100%;
   }
   .page-index #how > div:nth-child(2) {
     padding: 24px 14px 0;
@@ -703,34 +711,29 @@
     row-gap: 6px;
     padding-block: 6px;
   }
-  .care-dial {
-    width: min(23vw, 16svh);
-    margin: 0;
+  .steps-intro .step-number {
+    height: min(54vw, 26svh);
   }
 }
 @media (min-width: 761px) and (max-height: 620px) {
-  .steps-intro {
-    top: calc(var(--nav-h) + 12px);
-  }
-  .care-dial {
-    margin-top: 16px;
-  }
-  .steps-intro .text-link {
+  .steps-intro h2 {
     margin-top: 12px;
   }
 }
-@media (min-width: 500px) and (max-width: 760px) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
-  .steps-intro {
-    grid-template-columns: 1fr min(35vw, 225px) auto;
-  }
+@media (max-width: 760px) and (max-height: 500px) {
   .steps-intro h2 {
-    margin-top: 10px;
+    margin-top: 6px;
+  }
+  .page-index[data-motion] .steps-intro {
+    grid-template-columns: 1fr min(32vw, 225px) 23%;
   }
   .steps-intro .text-link {
     grid-area: 1 / 2;
   }
-  .care-dial {
-    width: 21svh;
+  .steps-intro .step-number {
+    height: 28svh;
+    grid-area: 1 / 3;
+    margin-inline: 0;
   }
 }
 @media (max-height: 620px) {

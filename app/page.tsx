@@ -17,9 +17,10 @@ export default function Home() {
         >
           <Portrait />
         </Experience>
-        <Editorial slug="index" />
+        <HomeMotion>
+          <Editorial slug="index" />
+        </HomeMotion>
       </BackgroundMotion>
-      <HomeMotion />
     </main>
   )
 }
