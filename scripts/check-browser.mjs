@@ -56,6 +56,7 @@ async function inspect() {
             .filter((el) => {
               let size = expected
               if (el.closest('.page-index .feature-row')) size = Math.max(16, expected * 0.4)
+              if (el.matches('.places-intro h2')) size = expected * 0.5
               if (
                 el.matches(
                   '.page-index #how > div:nth-child(2) span:nth-child(2), .page-index #journal > div:first-child a > span:first-child',
@@ -263,6 +264,28 @@ async function checkMedia(width) {
   await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForSelector('#featured[data-visible]')
   assert.equal((await strip.boundingBox()).height, 119)
+  const locations = page.locator('.places-intro')
+  assert.equal((await locations.boundingBox()).height, (await strip.boundingBox()).height)
+  assert.ok(
+    await locations
+      .locator('h2')
+      .evaluate(
+        (el) =>
+          el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+          el.scrollWidth <= el.clientWidth + 1,
+      ),
+    'Locations must fit on a single line',
+  )
+  const maps = locations.getByRole('link')
+  assert.equal(await maps.count(), 2)
+  for (const [i, link] of (await maps.all()).entries()) {
+    const address = await page.locator('.places-list .place p').nth(i).innerText()
+    const url = new URL(await link.getAttribute('href'))
+    assert.equal(url.origin + url.pathname, 'https://www.google.com/maps/search/')
+    assert.equal(url.searchParams.get('query'), address.split('\n').slice(0, 2).join(', '))
+    assert.equal(await link.getAttribute('target'), '_blank')
+    assert.ok(await link.locator('svg').isVisible())
+  }
   assert.equal(await strip.getByRole('link').count(), 5)
   const track = strip.locator('.press-track')
   const animation = await track.evaluate((el) => {

@@ -1,6 +1,7 @@
-import { createElement, type ReactNode } from 'react'
+import { createElement, Fragment, type ReactNode } from 'react'
 import Link from 'next/link'
-import { Play } from 'lucide-react'
+import { MapPin, Play } from 'lucide-react'
+import { offices } from '@/app/request/consultation'
 import JournalSearch from './JournalSearch'
 import { Photo, mediaURL } from './Media'
 import VideoPlayer from './VideoPlayer'
@@ -159,6 +160,41 @@ function Featured({ body }: { body: Block[] }) {
   )
 }
 
+function LocationsIntro({ intro }: { intro: Block }) {
+  const [label, title] = childrenOf(intro)
+  const locations = childrenOf(title).join('').split(', ')
+  return (
+    <div className="places-intro">
+      <div className="places-row">
+        {blocks([label])}
+        <h2>
+          {locations.map((part, i) => {
+            const office = offices.find(({ name }) => name === part)
+            return (
+              <Fragment key={part}>
+                {i > 0 && ', '}
+                {office ? (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.street + ', ' + office.city)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${office.name} office on Google Maps (opens in a new tab)`}
+                  >
+                    <MapPin aria-hidden="true" />
+                    {part}
+                  </a>
+                ) : (
+                  part
+                )}
+              </Fragment>
+            )
+          })}
+        </h2>
+      </div>
+    </div>
+  )
+}
+
 export default function Editorial({ slug }: { slug: string }) {
   const { sections, toc } = pages[slug]
   return (
@@ -187,7 +223,7 @@ export default function Editorial({ slug }: { slug: string }) {
           const places = childrenOf(body[1]).map(childrenOf)
           return (
             <section className="section section-locations" id={kind} key={kind}>
-              <div className="places-intro">{blocks(body.slice(0, 1))}</div>
+              <LocationsIntro intro={body[0]} />
               <div className="places-stage">
                 <div className="places-art" aria-hidden="true">
                   {blocks(
