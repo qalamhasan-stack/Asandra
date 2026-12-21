@@ -192,6 +192,10 @@
 .page-index .section-journal > div:first-child > div:nth-child(2) a:hover {
   padding-left: 12px;
 }
+.page-index #journal > div:first-child > div:nth-child(2) a > span:first-child,
+.page-index #how > div:nth-child(2) > div > span:nth-child(2) {
+  font-size: max(1rem, var(--title-size) * 0.5);
+}
 .page-index .section-journal > div:first-child p {
   max-width: 22em;
 }

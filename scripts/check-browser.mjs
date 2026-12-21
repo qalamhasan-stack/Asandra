@@ -54,7 +54,14 @@ async function inspect() {
             Math.abs(bar.height - height) < 0.03
           const incorrectSizes = [...document.querySelectorAll(titles)]
             .filter((el) => {
-              const size = el.closest('.page-index .feature-row') ? Math.max(16, expected * 0.4) : expected
+              let size = expected
+              if (el.closest('.page-index .feature-row')) size = Math.max(16, expected * 0.4)
+              if (
+                el.matches(
+                  '.page-index #how > div:nth-child(2) span:nth-child(2), .page-index #journal > div:first-child a > span:first-child',
+                )
+              )
+                size = Math.max(16, expected * 0.5)
               return Math.abs(parseFloat(getComputedStyle(el).fontSize) - size) > 0.02
             })
             .map((el) => [el.textContent.slice(0, 40), getComputedStyle(el).fontSize])
