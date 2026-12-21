@@ -110,8 +110,10 @@ const stride = 25
 
 // Each speck has permanent coordinates in every pose. Rewinding scroll
 // retraces the same arcs without storing frames or simulating backwards.
-function cloud(count: number) {
-  const buffer = new Float32Array(count * stride)
+function cloud(count: number, waveOnly: boolean) {
+  // A wave needs only four seeds per point, with no molecule or DNA poses.
+  const step = waveOnly ? 4 : stride
+  const buffer = new Float32Array(count * step)
   let seed = 990
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   const scatter = () => random() + random() + random() - 1.5
@@ -174,8 +176,9 @@ function cloud(count: number) {
     const band = backbone ? (side === 1 ? 1 : 0) : 2
     buffer.set([c * radius + r * nx, 10.7 * (u - 0.5) + r * ny, s * radius + r * nz, band, nx, ny, nz], base)
   }
-  for (let i = 0; i < buffer.length; i += stride) {
+  for (let i = 0; i < buffer.length; i += step) {
     buffer.set([random(), random(), random(), random()], i)
+    if (waveOnly) continue
     hormone(estradiol, i + 4)
     hormone(testosterone, i + 11)
     helix(i + 18)
@@ -219,18 +222,25 @@ void main(){
   float v=(y-.5)*2.;
   float narrow=1.-smoothstep(.95,1.55,viewport.x/viewport.y);
   float wave=u*11.1-.86+.29*sin(.78*t);
+  #ifdef WAVE_ONLY
+  // Lift the outer edges and pass underneath the centered review and controls.
+  float side=2.*u-1.;
+  float line=.903-mix(.29,.10,mobile)*side*side+.05*sin(wave);
+  float width=mix(.98,.55,mobile);
+  #else
   float arc=.74+.096*sin(wave)-.14*smoothstep(.52,.8,u);
   arc-=.116*narrow*smoothstep(.38,.63,u);
   float belowCopy=smoothstep(-.065,.14,u)*(1.-smoothstep(.295,.47,u-.105*narrow));
   arc=mix(arc,.782+.055*sin(9.*u-.27+.25*sin(t)),belowCopy);
   float tall=1.-step(.70001,viewport.x/viewport.y);
   float line=mix(arc,.405+.094*tall+.021*sin(6.7*u-1.+.6*sin(t)),mobile);
+  float width=mix(1.-.53*belowCopy,.36,mobile);
+  #endif
   float angle=9.8*u-.88*sin(t*.82)+.91*v;
   float depth=v*sin(angle)+.32*cos(wave+t);
   float fog=smoothstep(.74,.98,w);
   float fold=.058*v*cos(angle)+.024*sin(15.*u+2.8*v+t*.84);
   float flutter=(z-.5)*(.005+.155*fog);
-  float width=mix(1.-.53*belowCopy,.36,mobile);
   float lift=width*(fold+flutter+.01*sin(t*1.6+u*8.));
   vec2 ribbon=vec2(u-.5,.5-line+lift)*viewport;
   ribbon+=cursor*depth*span*.018;
@@ -246,13 +256,23 @@ void main(){
   float dust=1.-step(.026,w);
   if(dust>.5) {
     vec2 uv=vec2(u,y+.037*cos(t+randomPhase)+.011*sin(t*1.7+x*21.));
+    #ifdef WAVE_ONLY
+    float quiet=0.;
+    #else
     float quiet=mix(1.-smoothstep(.39,.53,u),smoothstep(.5,.59,uv.y),mobile);
+    #endif
     ribbon=(uv-.5)*viewport*vec2(1.,-1.)+cursor*(z-.5)*span*.058;
     depth=1.45*z;
     silk=mix(vec3(.51,.94,.92),vec3(.95,.99,1.),y);
     silkyAlpha=(.24+.58*gleam)*(1.-.72*quiet);
   }
 
+  float pin=.68+.8*z+1.06*pow(w,7.);
+  float size=(1.35*pin+2.4*star+.56*edge+dust*(1.3+z*3.))*mix(1.,.84,mobile);
+  vec2 position=ribbon;
+  focus=.64*abs(depth);
+  ink=vec4(silk,silkyAlpha);
+  #ifndef WAVE_ONLY
   // A shallow arc across the molecule maintains readable rings, then the
   // helix turns on its own axis. Scroll controls all large rotations.
   float turn=phase-1.;
@@ -276,7 +296,7 @@ void main(){
   float nearPlane=.91+body.z*.058;
   vec2 target=body.xy*span*.097*nearPlane;
   target+=viewport*mix(vec2(.24,-.03),vec2(0.,.216-.011*smoothstep(660.,890.,viewport.y)),mobile);
-  vec2 position=mix(ribbon,target,arrive);
+  position=mix(ribbon,target,arrive);
   // Particles leave their lattice along curled paths; the same offset
   // diminishes at either end so no velocity persists after a reversal.
   float orbit=1.570796*floor(z*4.)+phase*4.35+x*3.9+y*.21;
@@ -297,29 +317,31 @@ void main(){
   color*=.97+body.z*.096+.12*gleam+.13*spiral;
   float fogAlpha=1.-.68*haze;
   float alpha=(.64+.36*gleam)*(.37+.63*smoothstep(-.53,.04,normal.z))*fogAlpha;
-  float pin=.68+.8*z+1.06*pow(w,7.);
-  float size=mix((1.35*pin+2.4*star+.56*edge+dust*(1.3+z*3.))*mix(1.,.84,mobile), (1.56*pin+1.83*star)*nearPlane,arrive);
+  size=mix(size,(1.56*pin+1.83*star)*nearPlane,arrive);
+  focus=mix(focus,.2*abs(body.z)+.7*haze,arrive);
+  ink=mix(ink,vec4(color,alpha),arrive);
+  ink=mix(ink,vec4(mix(tint,vec3(1.),z),.78),loose*.85);
+  #endif
   size*=clamp(span/580.,.55,1.5);
-  focus=mix(.64*abs(depth),.2*abs(body.z)+.7*haze,arrive);
   focus=smoothstep(.31,1.,focus);
   size+=focus*2.8;
   position+=vec2(cos(randomPhase+t),sin(randomPhase+t))*span*.00085;
-  ink=vec4(mix(silk,color,arrive),mix(silkyAlpha,alpha,arrive));
-  ink=mix(ink,vec4(mix(tint,vec3(1.),z),.78),loose*.85);
   ink.a*=1.-.8*focus;
+  gl_Position=vec4(position*2./viewport,0.,1.);
+  gl_PointSize=clamp(size*dpi,1.,19.);
+  #ifndef WAVE_ONLY
   // The left edge passes behind the care text during the first turn.
   if (phase>.26 && phase<.76) {
     vec2 uv=.5+position/viewport*vec2(1.,-1.);
     float behindText=(1.-mobile)*(1.-smoothstep(.37,.53,uv.x));
     ink.a*=1.-.87*behindText*smoothstep(.26,.36,phase)*(1.-smoothstep(.57,.76,phase));
   }
-  gl_Position=vec4(position*2./viewport,0.,1.);
-  gl_PointSize=clamp(size*dpi,1.,19.);
   if (bloom>.5) {
     gl_PointSize=clamp(size*dpi*(11.+3.*spec+2.*spiral),5.,66.);
     focus=1.;
     ink=vec4(tint*(.66+rim*.45),ink.a*(.061+.14*star+.019*spec+.018*spiral)*arrive);
   }
+  #endif
 }
 `
 
@@ -336,29 +358,31 @@ void main(){
   float strength=1.-smoothstep(.06,1.,dist);
   float softness=exp(-dist*4.);
   float alpha = ink.a*mix(strength,softness,focus);
+  #ifndef WAVE_ONLY
   if (cover>0.) {
     vec2 uv=(gl_FragCoord.xy-bounds.xy)*bounds.zw;
     alpha *= 1. - cover * texture2D(portrait,uv).a;
   }
+  #endif
   gl_FragColor=vec4(ink.rgb,alpha);
 }
 `
 
-export function createField(canvas: HTMLCanvasElement) {
+export function createField(canvas: HTMLCanvasElement, waveOnly: boolean) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
     antialias: false,
     depth: false,
     premultipliedAlpha: true,
   })
-  if (!gl) return softwareField(canvas)
+  if (!gl) return softwareField(canvas, waveOnly)
   const prog = gl.createProgram()!
   for (const [kind, src] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(kind)!
-    gl.shaderSource(shader, src)
+    gl.shaderSource(shader, waveOnly ? '#define WAVE_ONLY\n' + src : src)
     gl.compileShader(shader)
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
       throw new Error(gl.getShaderInfoLog(shader) ?? 'Particle shader compilation failed')
@@ -372,22 +396,25 @@ export function createField(canvas: HTMLCanvasElement) {
   const buffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   const count = 30000
-  gl.bufferData(gl.ARRAY_BUFFER, cloud(count), gl.STATIC_DRAW)
+  gl.bufferData(gl.ARRAY_BUFFER, cloud(count, waveOnly), gl.STATIC_DRAW)
   let offset = 0
-  for (const name of ['seed', 'a', 'an', 'b', 'bn', 'c', 'cn']) {
+  const attributes = waveOnly ? ['seed'] : ['seed', 'a', 'an', 'b', 'bn', 'c', 'cn']
+  for (const name of attributes) {
     const index = gl.getAttribLocation(prog, name)
     const size = name.length === 2 ? 3 : 4
     gl.enableVertexAttribArray(index)
-    gl.vertexAttribPointer(index, size, gl.FLOAT, false, stride * 4, offset * 4)
+    gl.vertexAttribPointer(index, size, gl.FLOAT, false, waveOnly ? 0 : stride * 4, offset * 4)
     offset += size
   }
   const uniform = (name: string) => gl.getUniformLocation(prog, name)
-  const texture = gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D, texture)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  gl.uniform1i(uniform('portrait'), 0)
+  const texture = waveOnly ? null : gl.createTexture()
+  if (texture) {
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.uniform1i(uniform('portrait'), 0)
+  }
   const bounds = uniform('bounds'),
     cover = uniform('cover')
   let uploaded: HTMLCanvasElement | undefined
@@ -403,9 +430,9 @@ export function createField(canvas: HTMLCanvasElement) {
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   let quantity = count
   return {
-    resize(width: number, height: number, scale: number, image: HTMLCanvasElement) {
+    resize(width: number, height: number, scale: number, image?: HTMLCanvasElement) {
       pixelRatio = scale
-      if (uploaded !== image) {
+      if (image && uploaded !== image) {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
         uploaded = image
       }
@@ -415,10 +442,10 @@ export function createField(canvas: HTMLCanvasElement) {
       gl.uniform1f(dpi, scale)
       quantity = width <= 760 ? 15800 : count
     },
-    draw(progress: number, seconds: number, x: number, y: number, mask: Matte) {
+    draw(progress: number, seconds: number, x: number, y: number, mask?: Matte) {
       gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform1f(cover, mask.opacity)
-      if (mask.opacity > 0) {
+      if (mask) gl.uniform1f(cover, mask.opacity)
+      if (mask && mask.opacity > 0) {
         // The texture's origin is at the top, WebGL fragment coordinates start at the bottom.
         gl.uniform4f(
           bounds,
@@ -448,10 +475,11 @@ export function createField(canvas: HTMLCanvasElement) {
 
 // A small orthographic projection lets browsers with hardware acceleration
 // disabled scrub through the same cloud. Only the opening needs an idle loop.
-function softwareField(canvas: HTMLCanvasElement) {
+function softwareField(canvas: HTMLCanvasElement, waveOnly: boolean) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  const data = cloud(9800)
+  const data = cloud(9800, waveOnly)
+  const step = waveOnly ? 4 : stride
   let width = 0,
     height = 0,
     narrow = 0,
@@ -470,7 +498,11 @@ function softwareField(canvas: HTMLCanvasElement) {
         return [width * x, height * (data[i + 1] + 0.037 * Math.cos(t + data[i + 2] * tau))]
       let line = (width / height <= 0.7 ? 0.499 : 0.405) + 0.021 * Math.sin(6.7 * x - 1 + 0.6 * Math.sin(t))
       let spread = 0.36
-      if (!mobile) {
+      if (waveOnly) {
+        const wave = x * 11.1 - 0.86 + 0.29 * Math.sin(0.78 * t)
+        line = 0.903 - (mobile ? 0.1 : 0.29) * (2 * x - 1) ** 2 + 0.05 * Math.sin(wave)
+        spread = mobile ? 0.55 : 0.98
+      } else if (!mobile) {
         const wave = x * 11.1 - 0.86 + 0.29 * Math.sin(0.78 * t)
         const belowCopy = smoothstep(-0.065, 0.14, x) * (1 - smoothstep(0.295, 0.47, x - 0.105 * narrow))
         line = 0.74 + 0.096 * Math.sin(wave) - 0.14 * smoothstep(0.52, 0.8, x)
@@ -501,7 +533,7 @@ function softwareField(canvas: HTMLCanvasElement) {
       last = -1
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     },
-    draw(progress: number, seconds: number, _x: number, _y: number, mask: Matte) {
+    draw(progress: number, seconds: number, _x: number, _y: number, mask?: Matte) {
       const tick = progress < 0.9 ? Math.floor(seconds * 24) : 0
       if (Math.round(progress * 90) === last && tick === lastTime) return
       last = Math.round(progress * 90)
@@ -512,7 +544,7 @@ function softwareField(canvas: HTMLCanvasElement) {
       const span = Math.min(width * (mobile ? 0.875 : 0.456), height * (mobile ? 0.287 : 0.72))
       const from = Math.min(2, Math.floor(progress))
       const phase = Math.round(progress)
-      for (let i = 0; i < data.length; i += stride) {
+      for (let i = 0; i < data.length; i += step) {
         const delay = from ? 0.2 : 0.045 + 0.145 * (1 - data[i])
         const mix = smoothstep(0, from ? 0.6 : 0.66, progress - from - delay)
         const [ax, ay] = project(i, from, span, mobile)
@@ -531,7 +563,7 @@ function softwareField(canvas: HTMLCanvasElement) {
               : '#87cbff'
         ctx.fillRect(ax + mix * (bx - ax), ay + mix * (by - ay), size, size)
       }
-      if (mask.opacity > 0) {
+      if (mask && mask.opacity > 0) {
         ctx.globalAlpha = mask.opacity
         ctx.globalCompositeOperation = 'destination-out'
         ctx.drawImage(mask.image, mask.x, mask.y, mask.width, mask.height)

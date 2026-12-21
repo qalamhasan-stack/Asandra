@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
+import Particles from './Particles'
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t))
 function ease(t: number) {
@@ -234,14 +235,7 @@ export function ReviewReel({
   return (
     <section id="words" className="reviews" ref={track}>
       <div className="review-stage" ref={reel}>
-        <svg className="ripples" viewBox="0 0 1400 700" aria-hidden="true" preserveAspectRatio="none">
-          {Array.from({ length: 24 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-50 ${85 + i * 13} C220 ${-50 + i * 25} 320 ${756 - i * 3} 730 ${690 - i * 7} S1310 ${10 + i * 32} 1480 ${244 - i * 10}`}
-            />
-          ))}
-        </svg>
+        <Particles />
         {label}
         <div className="review-quotes">{children}</div>
         <div className="review-controls">

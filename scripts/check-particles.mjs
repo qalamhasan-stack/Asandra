@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 const base = process.argv[2] || 'http://127.0.0.1:3000/'
 const browser = await chromium.launch({ channel: 'chrome' })
 const selector = '.stage canvas.particle-field'
+const reviewField = '#words canvas.particle-field'
 const sizes = [
   [1440, 900],
   [390, 844],
@@ -17,10 +18,14 @@ function delta(a, b, i) {
   return Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]))
 }
 
-async function measure(page, width, phase) {
+async function measure(page, width, phase, field = selector) {
   // Two control frames suppress unrelated motion such as the scroll cue.
   const frame = async (hidden = false) => {
-    const style = hidden ? selector + ' { visibility: hidden !important; }' : ''
+    const style =
+      field +
+      ' { transition: none !important; visibility: ' +
+      (hidden ? 'hidden' : 'visible') +
+      ' !important; }'
     const png = await page.screenshot({ type: 'png', scale: 'css', style })
     return sharp(png).removeAlpha().raw().toBuffer()
   }
@@ -33,7 +38,7 @@ async function measure(page, width, phase) {
   const edges = [0, 0]
   let motion = 0,
     overlap = 0
-  const rect = await page.locator('.portrait-plate').boundingBox()
+  const rect = field === selector ? await page.locator('.portrait-plate').boundingBox() : null
   // Test regions well inside the face, neck and jacket independently of the
   // path used by the renderer. Compare with two stills with the canvas hidden.
   const regions =
@@ -52,9 +57,11 @@ async function measure(page, width, phase) {
     if (delta(control, end, i) > 3) continue
     if (Math.max(delta(control, a, i), delta(control, b, i)) < 10) continue
     const x = ((i / 3) % width) / width
-    const u = (x * width - rect.x) / rect.width
-    const v = (Math.floor(i / 3 / width) - rect.y) / rect.height
-    if (regions.some(([l, t, r, b]) => u >= l && u <= r && v >= t && v <= b)) overlap++
+    if (rect) {
+      const u = (x * width - rect.x) / rect.width
+      const v = (Math.floor(i / 3 / width) - rect.y) / rect.height
+      if (regions.some(([l, t, r, b]) => u >= l && u <= r && v >= t && v <= b)) overlap++
+    }
     bins[Math.floor(x * 8)]++
     if (x < 0.04) edges[0]++
     if (x >= 0.96) edges[1]++
@@ -63,6 +70,18 @@ async function measure(page, width, phase) {
   assert.equal(overlap, 0, phase + ' particles visible inside the portrait')
   const report = phase + ' bins=' + bins.join(',') + ' edges=' + edges.join('/') + ' moving=' + motion
   return { report, covered: bins.every((n) => n >= 8) && edges.every((n) => n >= 3), moving: motion >= 40 }
+}
+
+async function checkReviews(page, width, moving) {
+  await page.locator('#words').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await page.waitForSelector(reviewField + '[data-ready="true"]')
+  // Let the first WebGL frame reach the compositor before hiding it for comparison.
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  const result = await measure(page, width, 'reviews', reviewField)
+  assert.ok(result.covered, result.report)
+  assert.equal(result.moving, moving, result.report)
 }
 
 async function check([width, height], mode) {
@@ -95,6 +114,7 @@ async function check([width, height], mode) {
       await Promise.all([document.fonts.ready, document.querySelector('.portrait').decode()])
     })
     const stage = page.locator('.stage')
+    assert.equal(await page.locator('#words .ripples, ' + reviewField + '[data-ready]').count(), 0)
     const art = stage.locator('.intro-art')
     const portrait = art.locator('img.portrait')
     assert.equal(await art.locator('video, .portrait-motion, .portrait-blink').count(), 0)
@@ -121,6 +141,7 @@ async function check([width, height], mode) {
           'reduced motion particles still moving',
         )
       }
+      await checkReviews(page, width, false)
       console.log(name + ' unpinned, 3 accessible care paths, particles ' + (shown ? 'still' : 'hidden'))
       return
     }
@@ -152,6 +173,9 @@ async function check([width, height], mode) {
       () => !document.querySelector('.motion-toggle').getAnimations({ subtree: true }).length,
     )
     assert.equal((await measure(page, width, 'paused')).moving, false, 'particles still moving on pause')
+    await checkReviews(page, width, false)
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await page.waitForSelector('.stage[data-scene="0"]')
     await page.getByRole('button', { name: 'Resume background motion' }).click()
     const before = await measure(page, width, 'open')
     // Check the visible transition, when a scroll zoom could still move the face.
@@ -169,6 +193,7 @@ async function check([width, height], mode) {
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.intro-art')).opacity === '1')
     assert.deepEqual(await portrait.boundingBox(), bounds, 'reverse scroll moved the portrait')
     const after = await measure(page, width, 'return')
+    await checkReviews(page, width, true)
     console.log(name + ' ' + before.report + ' | ' + after.report)
     for (const m of [before, after]) {
       if (!m.covered || !m.moving)

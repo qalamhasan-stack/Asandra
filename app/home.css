@@ -248,17 +248,16 @@
     linear-gradient(115deg, #071d35ed, #03152ad6),
     var(--gradient) center/cover;
 }
-.review-stage .ripples {
-  position: absolute;
+.review-stage .particle-field {
   z-index: -1;
-  width: 114%;
-  height: 100%;
-  left: -7%;
-  fill: none;
-  stroke: #ace0ed;
-  stroke-width: 0.85;
-  opacity: 0.135;
-  transform: translateY(10%) rotate(calc((var(--reel, 0) - 1) * 10deg));
+  opacity: 0.78;
+  mask-image: radial-gradient(ellipse 52% 40% at 50% 48%, #0003 42%, #000 100%);
+}
+@media (prefers-reduced-motion: reduce), (max-height: 550px) {
+  /* All three reviews and the attribution are stacked in this layout. */
+  .review-stage .particle-field {
+    mask-image: radial-gradient(ellipse 54% 74% at 50% 52%, #0003 60%, #000b 100%);
+  }
 }
 .review-stage .label {
   color: #abe0c6;

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, ArrowRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import Particles, { type Camera } from './Particles'
+import Particles, { type Camera, useBackgroundMotion } from './Particles'
 import { chapters } from './navigation'
 
 const paths = [
@@ -99,7 +99,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const [camera] = useState<Camera>(() => ({ progress: 0, depart: 0 }))
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useBackgroundMotion()
   const [index, setIndex] = useState(0)
   const [stacked, setStacked] = useState(false)
 
@@ -230,7 +230,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       <div className="stage" ref={frame} data-scene={index} data-paused={paused || undefined}>
         {children}
         <div className="model">
-          <Particles camera={camera} paused={paused} />
+          <Particles camera={camera} />
         </div>
         <div className="intro" inert={index > 0}>
           <h1>

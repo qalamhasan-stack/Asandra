@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { createField } from './ParticleField'
 import { portraitScene } from './portraitScene'
 
@@ -11,18 +11,34 @@ export type Camera = {
   advance?: (now: number) => boolean
 }
 
-export default function Particles({ camera, paused }: { camera: Camera; paused: boolean }) {
+// The opening pause button controls both particle fields.
+const MotionContext = createContext<[boolean, (paused: boolean) => void] | null>(null)
+
+export function BackgroundMotion({ children }: { children: ReactNode }) {
+  const state = useState(false)
+  return <MotionContext.Provider value={state}>{children}</MotionContext.Provider>
+}
+
+export function useBackgroundMotion() {
+  return useContext(MotionContext)!
+}
+
+// Without a scroll camera, play just the opening wave behind the reviews.
+export default function Particles({ camera }: { camera?: Camera }) {
+  const [paused] = useBackgroundMotion()
   const ref = useRef<HTMLCanvasElement>(null)
   const stopped = useRef(paused)
+  const refresh = useRef<() => void>(null)
   useEffect(() => {
     stopped.current = paused
-    camera.refresh?.()
-  }, [camera, paused])
+    refresh.current?.()
+  }, [paused])
 
   useEffect(() => {
     const canvas = ref.current!
-    const stage = canvas.closest('.stage')!
-    const portrait = portraitScene(stage.querySelector<HTMLElement>('.intro-art')!)
+    const portrait = camera
+      ? portraitScene(canvas.closest('.stage')!.querySelector<HTMLElement>('.intro-art')!)
+      : null
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let field: ReturnType<typeof createField> = null
     let frame = 0,
@@ -49,10 +65,10 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
         width = canvas.clientWidth
         height = canvas.clientHeight
         if (!width || !height) return
-        const mask = portrait.measure()
+        const mask = portrait?.measure()
         const scale = Math.min(2, devicePixelRatio, Math.sqrt(2900000 / (width * height)))
         if (!sleeping) {
-          field ??= createField(canvas)
+          field ??= createField(canvas, !camera)
           canvas.width = Math.round(width * scale)
           canvas.height = Math.round(height * scale)
           field?.resize(width, height, scale, mask)
@@ -60,10 +76,10 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
         resizing = false
         lastProgress = -1
       }
-      if (camera.advance?.(now)) request()
+      if (camera?.advance?.(now)) request()
       const motion = !reduced.matches && !stopped.current
-      const progress = reduced.matches ? 0 : camera.progress
-      const depart = reduced.matches ? 0 : camera.depart
+      const progress = reduced.matches ? 0 : (camera?.progress ?? 0)
+      const depart = reduced.matches ? 0 : (camera?.depart ?? 0)
       if (!motion && progress === lastProgress) return
       const movingLight = depart < 1 && Math.abs(x - tx) + Math.abs(y - ty) > 0.0003
       const seconds = (now - last) * 0.001
@@ -76,12 +92,12 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
         const ease = 1 - Math.exp(-6 * dt)
         x += (tx - x) * ease
         y += (ty - y) * ease
-        if (depart < 1) portrait.illuminate(x, y)
+        if (depart < 1) portrait?.illuminate(x, y)
       }
       lastProgress = progress
       last = now
       if (!field) return
-      const mask = portrait.matte(depart)
+      const mask = portrait?.matte(depart)
       if (reduced.matches) field.draw(0, 0, 0, 0, mask)
       else field.draw(progress, time, x, y, mask)
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
@@ -121,10 +137,11 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
       sleeping = false
       resize()
     }
-    camera.refresh = request
+    refresh.current = request
+    if (camera) camera.refresh = request
     observer.observe(canvas)
     size.observe(canvas)
-    size.observe(portrait.plate)
+    if (portrait) size.observe(portrait.plate)
     window.addEventListener('pointermove', pointer, { passive: true })
     document.documentElement.addEventListener('pointerleave', reset)
     window.addEventListener('blur', reset)
@@ -133,7 +150,8 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
     canvas.addEventListener('webglcontextlost', lost)
     canvas.addEventListener('webglcontextrestored', restored)
     return () => {
-      delete camera.refresh
+      refresh.current = null
+      if (camera) delete camera.refresh
       cancelAnimationFrame(frame)
       observer.disconnect()
       size.disconnect()
