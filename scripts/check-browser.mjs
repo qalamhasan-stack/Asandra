@@ -137,7 +137,9 @@ async function checkStepParticles(page) {
   })
   assert.ok(travel > 0)
   async function at(step) {
-    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), pin + (travel * step) / 5)
+    // Keep both endpoint screenshots inside the sticky range when layout lands on fractional pixels.
+    const top = Math.max(Math.ceil(pin), Math.min(Math.floor(pin + travel), pin + (travel * step) / 5))
+    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top)
     await page.evaluate(
       () =>
         new Promise((resolve) =>
@@ -259,6 +261,9 @@ async function checkMedia(width) {
   assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
   assert.ok(portraits[0].includes(width === 390 ? 'portrait-center.' : 'portrait-blue.'))
   if (width === 1440) await checkButtonMotion(page)
+  const questions = page.locator('#journal > div:first-child > div:nth-child(2)')
+  assert.equal(await questions.getByRole('link', { name: /\?$/ }).count(), 4)
+  assert.equal(await questions.getByRole('link', { name: /The Evidence/ }).count(), 0)
   for (const section of ['doctor', 'journal']) {
     const row = page.locator(`.page-index #${section} .feature-row`)
     await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))

@@ -204,6 +204,9 @@
 .steps-list > div > span:nth-child(2) {
   font-size: max(1rem, var(--title-size) * 0.5);
 }
+.page-index #journal > div:first-child > div:nth-child(2) a > span:nth-child(2) {
+  display: none;
+}
 .page-index .section-journal > div:first-child p {
   max-width: 22em;
 }
