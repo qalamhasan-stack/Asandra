@@ -14,6 +14,8 @@ import { basename, extname, join } from 'node:path'
 import sharp from 'sharp'
 
 const root = 'public/media'
+const focus = JSON.parse(readFileSync('content/photo-focus.json', 'utf8'))
+const aspect = 2.35
 const sources = {
   art: '/images',
   photos: '/assets/img',
@@ -46,11 +48,34 @@ for (const [group, prefix] of Object.entries(sources)) {
       item.src = out.slice('public'.length)
       continue
     }
-    const { width, height } = await sharp(src).metadata()
-    Object.assign(item, { width, height, avif: {}, webp: {} })
+    const { width, height: originalHeight } = await sharp(src).metadata()
     const hero = file === 'portrait-blue.png'
     const closing = file === 'conversation.webp'
     const gradient = group === 'brand'
+    // The two studio closeups use a wider CSS backdrop to retain the entire face.
+    const studio = name === 'team_dan' || name === 'team_shimon'
+    const height = gradient || studio ? originalHeight : Math.min(originalHeight, Math.round(width / aspect))
+    const crop =
+      height === originalHeight
+        ? undefined
+        : {
+            left: 0,
+            top: Math.round(((originalHeight - height) * (focus[name] ?? 50)) / 100),
+            width,
+            height,
+          }
+    Object.assign(item, { width, height, avif: {}, webp: {} })
+    if (studio) item.focus = focus[name]
+    // A movie poster also appears as a wide card. Keep playback uncropped.
+    if (group === 'photos' && existsSync(join('media/video', name + '.mp4'))) {
+      const id = digest(JSON.stringify({ hash, version, poster: true, sharp: sharp.versions.sharp }))
+      const out = publish(name + '-poster.' + id + '.webp')
+      item.poster = out.slice('public'.length)
+      if (!existsSync(out))
+        jobs.push(async () => {
+          await sharp(src).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 82 }).toFile(out)
+        })
+    }
     const widths = gradient
       ? [1920]
       : [
@@ -62,17 +87,16 @@ for (const [group, prefix] of Object.entries(sources)) {
         type === 'avif'
           ? { quality: hero ? 61 : 55, effort: 4 }
           : { quality: hero ? 88 : gradient ? 85 : 82, alphaQuality: 83, effort: 5 }
-      const id = digest(JSON.stringify({ hash, version, type, options, sharp: sharp.versions.sharp }))
+      const id = digest(JSON.stringify({ hash, version, type, options, crop, sharp: sharp.versions.sharp }))
       for (const w of widths) {
         const out = publish(name + '.' + id + '.' + w + '.' + type)
         item[type][w] = out.slice('public'.length)
         if (type === 'webp') item.src = item[type][w]
         if (!existsSync(out))
           jobs.push(async () => {
-            const bytes = await sharp(src)
-              .resize({ width: w, withoutEnlargement: true })
-              [type](options)
-              .toBuffer()
+            const photo = sharp(src)
+            if (crop) photo.extract(crop)
+            const bytes = await photo.resize({ width: w, withoutEnlargement: true })[type](options).toBuffer()
             writeFileSync(out, bytes)
           })
       }

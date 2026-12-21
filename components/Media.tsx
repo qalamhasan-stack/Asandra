@@ -3,7 +3,15 @@ import type { ImgHTMLAttributes } from 'react'
 import manifest from '@/content/media.generated.json'
 
 type Renditions = Record<string, string>
-type Asset = { src: string; width?: number; height?: number; avif?: Renditions; webp?: Renditions }
+type Asset = {
+  src: string
+  width?: number
+  height?: number
+  avif?: Renditions
+  webp?: Renditions
+  poster?: string
+  focus?: number
+}
 const files: Record<string, Asset> = manifest
 const base = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
@@ -11,7 +19,7 @@ export function mediaURL(path: string) {
   return base + files[path].src
 }
 export function posterURL(path: string) {
-  return base + (files[path].webp?.['800'] || files[path].src)
+  return base + (files[path].poster || files[path].src)
 }
 
 function candidates(set: Renditions = {}) {
@@ -24,7 +32,7 @@ type PhotoProps = ImgHTMLAttributes<HTMLImageElement> & { src: string; alt: stri
 export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProps) {
   const asset = files[src]
   return (
-    <picture style={{ display: 'contents' }}>
+    <picture>
       <source type="image/avif" srcSet={candidates(asset.avif)} sizes={sizes} />
       <img
         src={mediaURL(src)}
@@ -32,6 +40,7 @@ export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProp
         sizes={sizes}
         width={asset.width}
         height={asset.height}
+        style={asset.focus === undefined ? undefined : { objectPosition: 'center ' + asset.focus + '%' }}
         loading={loading}
         decoding={loading === 'eager' ? 'sync' : 'async'}
         alt={alt}
@@ -42,7 +51,7 @@ export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProp
 }
 
 const portrait = '/images/portrait-blue.png'
-const portraitSize = '(max-width: 760px) max(100vw,90svh), max(100vw,163svh)'
+const portraitSize = '100vw'
 export function PortraitPreload() {
   return (
     <link

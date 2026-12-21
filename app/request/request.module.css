@@ -26,7 +26,7 @@
   gap: 14px;
   color: var(--accent);
   font-weight: 500;
-  font-size: 11px;
+  font-size: calc(11px * var(--type-scale));
   text-transform: uppercase;
   letter-spacing: 0.17em;
 }
@@ -38,7 +38,7 @@
 }
 .intro h1 {
   margin: 30px 0 26px;
-  font-size: clamp(43px, 5.15vw, 79px);
+  font-size: calc(clamp(43px, 5.15vw, 79px) * var(--type-scale));
 }
 .intro h1 em {
   color: var(--accent);
@@ -47,21 +47,21 @@
 .intro > p:last-child {
   max-width: 45ch;
   color: var(--secondary);
-  font-size: clamp(16px, 1.15vw, 19px);
+  font-size: calc(clamp(16px, 1.15vw, 19px) * var(--type-scale));
   line-height: 1.63;
 }
 
 .offices {
   grid-area: offices;
   color: var(--secondary);
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   line-height: 1.6;
 }
 .offices img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2.1;
+  aspect-ratio: var(--cinema);
   object-fit: cover;
   object-position: center 38%;
 }
@@ -75,7 +75,7 @@
 .addresses h2 {
   color: var(--navy);
   margin-bottom: 10px;
-  font-size: clamp(21px, 1.6vw, 26px);
+  font-size: calc(clamp(21px, 1.6vw, 26px) * var(--type-scale));
   letter-spacing: -0.04em;
   font-weight: 400;
 }
@@ -120,7 +120,7 @@
 }
 .fields legend {
   margin-bottom: 16px;
-  font-size: clamp(17px, 1.3vw, 21px);
+  font-size: calc(clamp(17px, 1.3vw, 21px) * var(--type-scale));
   font-weight: 500;
   letter-spacing: -0.025em;
 }
@@ -160,7 +160,7 @@
   padding: 11px 17px;
   border-radius: 40px;
   color: var(--navy);
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   line-height: 1.35;
 }
 .choices svg {
@@ -188,7 +188,7 @@
 }
 .contact label,
 .agreement {
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   line-height: 1.56;
 }
 .contact input {
@@ -200,7 +200,7 @@
   border-radius: 0;
   border-bottom: 1px solid #8b979d;
   font: inherit;
-  font-size: 16px;
+  font-size: calc(16px * var(--type-scale));
   padding: 8px 0;
   min-height: 44px;
 }
@@ -229,7 +229,7 @@
 }
 .note {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale));
   color: var(--secondary);
 }
 .note svg {
@@ -239,7 +239,7 @@
 .error {
   display: block;
   color: #9e3524;
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale));
   margin-top: 7px;
 }
 
@@ -256,7 +256,7 @@
   color: white;
   background: var(--navy);
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
   font-weight: 500;
   cursor: pointer;
 }
@@ -275,7 +275,7 @@
 }
 .confirmation h2 {
   margin: 22px 0 18px;
-  font-size: clamp(32px, 3.6vw, 54px);
+  font-size: calc(clamp(32px, 3.6vw, 54px) * var(--type-scale));
 }
 .confirmation button {
   margin-top: 22px;
@@ -290,7 +290,7 @@
 }
 .message {
   margin-top: 28px;
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
 }
 .calls {
   margin-top: 12px;
@@ -299,7 +299,7 @@
   align-items: flex-start;
 }
 .calls a {
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 
 @media (hover: hover) {
@@ -337,14 +337,14 @@
     gap: 42px;
   }
   .intro h1 {
-    font-size: clamp(42px, 13.25vw, 84px);
+    font-size: calc(clamp(42px, 13.25vw, 84px) * var(--type-scale));
     margin: 23px 0;
   }
   .intro > p:last-child {
     max-width: 54ch;
   }
   .choices span {
-    font-size: 13px;
+    font-size: calc(13px * var(--type-scale));
     padding-inline: 13px;
   }
 }
@@ -381,6 +381,6 @@
   border-left: 2px solid var(--sage);
   padding-left: 20px;
   margin: 0 0 32px;
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
   line-height: 1.5;
 }

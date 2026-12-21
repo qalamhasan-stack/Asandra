@@ -26,13 +26,13 @@
 }
 
 .intro h1 {
-  font-size: clamp(44px, 4.8vw, 78px);
+  font-size: calc(clamp(44px, 4.8vw, 78px) * var(--type-scale));
 }
 
 .intro p {
   margin-top: 28px;
   max-width: 43ch;
-  font-size: clamp(16px, 1.22vw, 20px);
+  font-size: calc(clamp(16px, 1.22vw, 20px) * var(--type-scale));
   font-weight: 350;
   line-height: 1.65;
   letter-spacing: -0.012em;
@@ -69,7 +69,7 @@
   appearance: none;
   border: 0;
   background: transparent;
-  font: 350 clamp(22px, 2.1vw, 34px)/1.2 var(--sans);
+  font: 350 calc(clamp(22px, 2.1vw, 34px) * var(--type-scale))/1.2 var(--sans);
   letter-spacing: -0.04em;
   caret-color: var(--sage);
   padding: 5px 0;
@@ -102,7 +102,7 @@
   padding: 8px clamp(13px, 1.3vw, 24px);
   border-radius: 50px;
   border: 1px solid var(--hair);
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale));
   transition:
     background 0.25s,
     color 0.25s,
@@ -125,7 +125,7 @@
   display: block;
   margin-bottom: 8px;
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: calc(11px * var(--type-scale));
   letter-spacing: 0.16em;
 }
 .often a,
@@ -137,7 +137,7 @@
   gap: 10px;
 }
 .often a {
-  font-size: clamp(15px, 1.1vw, 18px);
+  font-size: calc(clamp(15px, 1.1vw, 18px) * var(--type-scale));
   font-weight: 360;
   letter-spacing: -0.015em;
   min-height: 48px;
@@ -153,7 +153,7 @@
 }
 .status {
   padding-bottom: 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 .status span {
   color: var(--sage);
@@ -177,10 +177,10 @@
 
 .results a span:first-child {
   color: #c1d4e2;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 .results a span:nth-child(2) {
-  font: 360 clamp(20px, 1.75vw, 31px)/1.28 var(--sans);
+  font: 360 calc(clamp(20px, 1.75vw, 31px) * var(--type-scale))/1.28 var(--sans);
   letter-spacing: -0.032em;
 }
 .results > button {
@@ -206,14 +206,14 @@
     display: none;
   }
   .intro h1 {
-    font-size: clamp(42px, 10.4vw, 78px);
+    font-size: calc(clamp(42px, 10.4vw, 78px) * var(--type-scale));
   }
   .intro p {
     max-width: 52ch;
     margin-top: 20px;
   }
   .search input {
-    font-size: clamp(20px, 4.5vw, 30px);
+    font-size: calc(clamp(20px, 4.5vw, 30px) * var(--type-scale));
   }
   .results a {
     grid-template-columns: 1fr;
@@ -222,7 +222,7 @@
   }
   .results a span:first-child {
     grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale));
   }
 }
 
@@ -232,10 +232,10 @@
     gap: 32px;
   }
   .intro h1 {
-    font-size: 10.4vw;
+    font-size: calc(10.4vw * var(--type-scale));
   }
   .intro p {
-    font-size: 15px;
+    font-size: calc(15px * var(--type-scale));
   }
   .topics {
     gap: 5px;
@@ -243,7 +243,7 @@
   }
   .topics button {
     flex: 1 0 auto;
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale));
     padding: 7px 8px;
   }
   .search {
@@ -254,7 +254,7 @@
     width: 18px;
   }
   .search :global(.pill) {
-    font-size: 13px;
+    font-size: calc(13px * var(--type-scale));
     padding: 11px 15px;
     min-height: 44px;
   }
@@ -268,7 +268,7 @@
     margin-top: 30px;
   }
   .often a {
-    font-size: 14px;
+    font-size: calc(14px * var(--type-scale));
   }
 }
 

@@ -37,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Photo
             src="/images/conversation.webp"
             alt=""
-            sizes="(max-width:760px) 150vw, 112vw"
+            sizes="100vw"
             className="closing-photo"
             fetchPriority="low"
           />

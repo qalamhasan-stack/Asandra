@@ -220,7 +220,8 @@ void main(){
   float arc=.74+.096*sin(wave)-.155*smoothstep(.84,1.07,u);
   float belowCopy=smoothstep(-.065,.14,u)*(1.-smoothstep(.295,.47,u-.105*narrow));
   arc=mix(arc,.782+.055*sin(9.*u-.27+.25*sin(t)),belowCopy);
-  float line=mix(arc,.465+.021*sin(6.7*u-1.+.6*sin(t)),mobile);
+  float tall=1.-step(.70001,viewport.x/viewport.y);
+  float line=mix(arc,.465+.131*tall+.021*sin(6.7*u-1.+.6*sin(t)),mobile);
   float angle=9.8*u-.88*sin(t*.82)+.91*v;
   float depth=v*sin(angle)+.32*cos(wave+t);
   float fog=smoothstep(.74,.98,w);
@@ -307,8 +308,8 @@ void main(){
   // edge of the cloud passes behind the care text during the first turn.
   if (phase<.76) {
     vec2 uv=.5+position/viewport*vec2(1.,-1.);
-    vec2 face=(uv-mix(vec2(.715,.44),vec2(.53,.246),mobile))
-      /mix(vec2(.15+.057*narrow,.28),vec2(.31,.17),mobile);
+    vec2 face=(uv-mix(vec2(.705,.46),vec2(.695,.29+.17*tall),mobile))
+      /mix(vec2(.15,.23),vec2(.15,.14-.045*tall),mobile);
     float reveal=smoothstep(.28,.42,phase);
     ink.a*=mix(smoothstep(.84,1.14,length(face)),1.,reveal);
     float behindText=(1.-mobile)*(1.-smoothstep(.37,.53,uv.x));
@@ -432,7 +433,7 @@ function softwareField(canvas: HTMLCanvasElement) {
     if (phase === 0) {
       const x = data[i] * 1.16 - 0.08 + 0.026 * Math.sin(t + data[i + 2] * tau)
       const y = 2 * data[i + 1] - 1
-      let line = 0.465 + 0.021 * Math.sin(6.7 * x - 1 + 0.6 * Math.sin(t))
+      let line = (width / height <= 0.7 ? 0.596 : 0.465) + 0.021 * Math.sin(6.7 * x - 1 + 0.6 * Math.sin(t))
       let spread = 0.36
       if (!mobile) {
         const wave = x * 11.1 - 0.86 + 0.29 * Math.sin(0.78 * t)

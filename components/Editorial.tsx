@@ -20,7 +20,9 @@ function childrenOf(block: Block): Block[] {
   return typeof block === 'string' ? [] : block.children || []
 }
 
-function blocks(list: Block[], eager = false): ReactNode {
+type PhotoLayout = 'card' | 'banner' | 'lead'
+
+function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
   return list.map((node, key) => {
     if (typeof node === 'string') {
       const parts = node.split(/(\(\d{3}\) \d{3}-\d{4})/)
@@ -38,6 +40,7 @@ function blocks(list: Block[], eager = false): ReactNode {
     }
     const { tag, attrs = {}, children = [] } = node
     if (tag === 'img') {
+      const eager = layout === 'lead'
       const photo = (
         <Photo
           key={key}
@@ -45,9 +48,7 @@ function blocks(list: Block[], eager = false): ReactNode {
           src={attrs.src}
           alt={attrs.alt}
           sizes={
-            eager
-              ? '(max-width:760px) 88vw, (min-width:1680px) 620px, 38vw'
-              : '(max-width:760px) 88vw, (max-width:1040px) 55vw, 43vw'
+            layout === 'card' ? '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(43vw, 720px)' : '100vw'
           }
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : 'auto'}
@@ -84,12 +85,12 @@ function blocks(list: Block[], eager = false): ReactNode {
       if (attrs.href.startsWith('https:'))
         return (
           <a key={key} {...attrs} target="_blank" rel="noopener noreferrer">
-            {blocks(children)}
+            {blocks(children, layout)}
           </a>
         )
       return (
         <Link key={key} {...attrs} href={attrs.href} prefetch={false}>
-          {blocks(children)}
+          {blocks(children, layout)}
         </Link>
       )
     }
@@ -109,7 +110,11 @@ function blocks(list: Block[], eager = false): ReactNode {
         </details>
       )
     }
-    return createElement(tag, { key, ...attrs }, blocks(children, eager))
+    return createElement(
+      tag,
+      { key, ...attrs },
+      blocks(children, attrs.className?.includes('features') ? 'card' : layout),
+    )
   })
 }
 
@@ -168,7 +173,10 @@ export default function Editorial({ slug }: { slug: string }) {
               <div className="places-intro">{blocks(body.slice(0, 1))}</div>
               <div className="places-stage">
                 <div className="places-art" aria-hidden="true">
-                  {blocks(places.map((place) => place[0]))}
+                  {blocks(
+                    places.map((place) => place[0]),
+                    'banner',
+                  )}
                 </div>
                 <div className="places-list">
                   {places.map((place, i) => (
@@ -190,7 +198,7 @@ export default function Editorial({ slug }: { slug: string }) {
           return (
             <section className="page-heading" key={kind}>
               <div>{blocks(title)}</div>
-              {blocks(image, true)}
+              {blocks(image, 'lead')}
             </section>
           )
         }
@@ -201,9 +209,15 @@ export default function Editorial({ slug }: { slug: string }) {
               <article className="prose">{blocks(body)}</article>
             </div>
           )
+        const layout =
+          kind === 'chapter'
+            ? 'lead'
+            : ['doctor', 'byline', 'start', 'panorama'].includes(kind)
+              ? 'banner'
+              : 'card'
         return (
           <section key={kind} className={'section section-' + kind} id={kind}>
-            {blocks(body, kind === 'chapter')}
+            {blocks(body, layout)}
             {kind === 'how' && (
               <Link prefetch={false} className="text-link" href="/how-it-works">
                 How it works

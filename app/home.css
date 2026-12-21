@@ -38,7 +38,7 @@
   letter-spacing: -0.065em;
   font-weight: 430;
   line-height: 1.03;
-  font-size: clamp(42px, 4.9vw, 95px);
+  font-size: calc(clamp(42px, 4.9vw, 95px) * var(--type-scale));
 }
 .page-index :is(#doctor, #journal) h2 em {
   color: #296076;
@@ -55,13 +55,12 @@
   border-radius: clamp(15px, 1.32vw, 24px);
 }
 #doctor.section-doctor > div:first-child .image-crop {
-  clip-path: inset(
-    calc(9% * (1 - var(--rise, 1))) calc(12% * (1 - var(--rise, 1))) round clamp(15px, 1.32vw, 24px)
-  );
+  border-radius: 0;
+  clip-path: inset(0 calc(9% * (1 - var(--rise, 1))));
 }
 #doctor.section-doctor > div:first-child .image-crop img {
   animation: none;
-  transform: scale(calc(1.13 + (1 - var(--rise, 1)) * 0.12)) translateY(calc(9% * (var(--travel, 0.5) - 0.5)));
+  transform: scale(calc(1 + (1 - var(--rise, 1)) * 0.045));
 }
 #doctor.section-doctor > div:first-child > div:last-child {
   transform: translateY(calc((1 - var(--rise, 1)) * 5svh));
@@ -90,7 +89,7 @@
   --lift: 120px;
 }
 .page-index .features .image-crop img {
-  transform: scale(1.13) translateY(calc(11% * (var(--travel, 0.5) - 0.5)));
+  transform: scale(1.04) translateY(calc(3.5% * (var(--travel, 0.5) - 0.5)));
 }
 .page-index a:focus-visible {
   opacity: 1;
@@ -175,14 +174,14 @@
   max-width: min(73vw, 1100px);
 }
 .review-quotes blockquote {
-  font-size: clamp(32px, 4.05vw, 80px);
+  font-size: calc(clamp(32px, 4.05vw, 80px) * var(--type-scale));
   font-weight: 315;
   line-height: 1.14;
   letter-spacing: -0.052em;
   text-wrap: balance;
 }
 .review-quotes figcaption {
-  font-size: clamp(14px, 1.12vw, 19px);
+  font-size: calc(clamp(14px, 1.12vw, 19px) * var(--type-scale));
   font-weight: 440;
   color: #bfe8d3;
   letter-spacing: -0.02em;
@@ -194,7 +193,7 @@
   gap: 24px;
 }
 .review-controls span {
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale));
   font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
@@ -217,7 +216,7 @@
   transform-origin: 0 0;
 }
 .review-stage > p {
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale));
   color: #c4d1dd;
   line-height: 1.5;
 }
@@ -245,7 +244,7 @@
     transition: opacity 0.17s;
   }
   .review-quotes blockquote {
-    font-size: min(4.02vw, 6.6svh, 76px);
+    font-size: calc(min(4.02vw, 6.6svh, 76px) * var(--type-scale));
   }
 }
 
@@ -337,10 +336,10 @@
 .page-index #how > div:nth-child(2) span:first-child {
   color: #396e62;
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 .page-index #how > div:nth-child(2) span:nth-child(2) {
-  font-size: clamp(26px, 2.8vw, 50px);
+  font-size: calc(clamp(26px, 2.8vw, 50px) * var(--type-scale));
   margin-bottom: 12px;
   color: #395468;
   font-weight: 370;
@@ -350,7 +349,7 @@
   color: var(--navy);
 }
 .page-index #how > div:nth-child(2) span:last-child {
-  font-size: clamp(15px, 1.2vw, 22px);
+  font-size: calc(clamp(15px, 1.2vw, 22px) * var(--type-scale));
 }
 .page-index:not([data-motion]) .care-dial {
   display: none;
@@ -379,11 +378,11 @@
 .care-dial div {
   display: flex;
   align-items: baseline;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   gap: 9px;
 }
 .page-index #how .care-dial .dial-step {
-  font-size: min(6svh, 4.2vw, 74px);
+  font-size: calc(min(6svh, 4.2vw, 74px) * var(--type-scale));
   font-weight: 350;
   line-height: 1;
   letter-spacing: -0.055em;
@@ -406,18 +405,14 @@
 }
 .page-index #locations .places-stage {
   margin-top: clamp(44px, 5vw, 90px);
-  display: grid;
-  grid-template-columns: 1.16fr 0.84fr;
-  align-items: start;
-  gap: 7vw;
+  display: block;
+  margin-inline: calc(-1 * var(--gutter));
 }
 .places-art {
-  aspect-ratio: 1.12;
+  aspect-ratio: var(--cinema);
   width: 100%;
-  max-height: 68svh;
   position: sticky;
-  top: max(115px, 17svh);
-  border-radius: 20px;
+  top: 76px;
   background: #d7e4e8;
   overflow: hidden;
   isolation: isolate;
@@ -452,7 +447,7 @@
   justify-content: center;
 }
 .page-index #locations .place h3 {
-  font-size: clamp(28px, 3.1vw, 60px);
+  font-size: calc(clamp(28px, 3.1vw, 60px) * var(--type-scale));
   font-weight: 380;
   transition: color 0.35s;
 }
@@ -475,18 +470,58 @@
 .places-list > p {
   border-top: 1px solid var(--line);
   padding: 24px 0 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
+}
+.places-list {
+  padding-inline: var(--gutter);
+}
+@media (min-width: 761px) {
+  .page-index[data-motion] #locations .places-stage {
+    background: var(--ink);
+    color: white;
+  }
+  .page-index[data-motion] .places-art {
+    top: calc(53svh - 50vw / var(--cinema));
+  }
+  .page-index[data-motion] .places-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #03182bf2, #051d33bf 32%, transparent 72%);
+  }
+  .page-index[data-motion] .places-list {
+    position: relative;
+    margin-top: calc(-100vw / var(--cinema));
+  }
+  .page-index[data-motion] .place {
+    min-height: calc(100vw / var(--cinema));
+    width: 40%;
+    border: none;
+    align-items: start;
+  }
+  .page-index[data-motion] #locations .places-list p {
+    color: #eef6ff;
+  }
+  .page-index[data-motion] .place[data-current] h3,
+  .page-index[data-motion] .place:hover h3 {
+    color: #b5e8ce;
+  }
+  .page-index[data-motion] .places-list > p {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 22px var(--gutter);
+    background: var(--ink);
+  }
 }
 .page-index:not([data-motion]) .places-art {
+  position: static;
   display: grid;
   gap: 15px;
   aspect-ratio: auto;
-  max-height: none;
 }
 .page-index:not([data-motion]) #locations .places-art .image-crop {
   position: relative;
   height: auto;
-  aspect-ratio: 2.1;
+  aspect-ratio: var(--cinema);
   clip-path: none;
   border-radius: 0;
 }
@@ -498,21 +533,10 @@
   .page-index #how {
     gap: 6vw;
   }
-  .page-index #locations .places-stage {
-    grid-template-columns: 1fr 1fr;
-    gap: 4vw;
-  }
 }
 @media (max-width: 760px) {
   .page-index h2 {
-    font-size: clamp(33px, 10vw, 54px);
-  }
-  #doctor.section-doctor > div:first-child > div:first-child {
-    min-height: 0;
-    aspect-ratio: auto;
-    width: 100%;
-    height: 104vw;
-    max-height: 550px;
+    font-size: calc(clamp(33px, 10vw, 54px) * var(--type-scale));
   }
   .page-index .section-doctor .numbers {
     margin-block: 23px;
@@ -521,14 +545,13 @@
     max-width: 89vw;
   }
   .review-quotes blockquote {
-    font-size: clamp(21px, min(7.25vw, 4.35svh), 40px);
+    font-size: calc(clamp(21px, min(7.25vw, 4.35svh), 40px) * var(--type-scale));
   }
   .review-stage > p {
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale));
     max-width: 250px;
   }
-  .page-index #how,
-  .page-index #locations .places-stage {
+  .page-index #how {
     display: block;
   }
   .steps-intro {
@@ -548,11 +571,11 @@
     margin: 14px 0 0;
   }
   .care-dial div {
-    font-size: 10px;
+    font-size: calc(10px * var(--type-scale));
     gap: 4px;
   }
   .page-index #how .care-dial .dial-step {
-    font-size: 6.5vw;
+    font-size: calc(6.5vw * var(--type-scale));
   }
   .steps-intro .text-link {
     width: max-content;
@@ -575,11 +598,7 @@
     margin-top: 30px;
   }
   .page-index #locations .places-art {
-    aspect-ratio: 1.65;
-    max-height: 29svh;
-    top: 76px;
     z-index: 1;
-    border-radius: 14px;
     box-shadow: 0 -10px 0 6px #edf4f6;
   }
   .places-list {
@@ -590,19 +609,8 @@
     min-height: 31svh;
   }
   .page-index #locations .place p {
-    font-size: 15px;
+    font-size: calc(15px * var(--type-scale));
     line-height: 1.5;
-  }
-  .page-index:not([data-motion]) #locations .places-art {
-    position: static;
-    max-height: none;
-    display: flex;
-    gap: 4px;
-    height: 24vw;
-    box-shadow: none;
-  }
-  .page-index:not([data-motion]) #locations .places-art .image-crop {
-    aspect-ratio: auto;
   }
 }
 @media (max-width: 760px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
@@ -615,7 +623,7 @@
     box-shadow: 0 -12px 0 0 white;
   }
   .steps-intro .text-link {
-    font-size: 14px;
+    font-size: calc(14px * var(--type-scale));
   }
 }
 @media (max-height: 620px) {

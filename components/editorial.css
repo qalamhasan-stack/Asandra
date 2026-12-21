@@ -11,7 +11,7 @@
 .section p,
 .reading p,
 .page-heading p {
-  font-size: clamp(16px, 1.2vw, 20px);
+  font-size: calc(clamp(16px, 1.2vw, 20px) * var(--type-scale));
   color: var(--muted);
   line-height: 1.68;
   font-weight: 375;
@@ -56,7 +56,7 @@ a:hover > .image-crop img {
   color: white;
   background: #061932ba;
   backdrop-filter: blur(10px);
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale));
   position: absolute;
   bottom: 14px;
   right: 14px;
@@ -86,14 +86,14 @@ a:hover > .image-crop img {
   color: var(--navy);
 }
 .section :is(blockquote, .draft) {
-  font: 330 clamp(23px, 1.85vw, 34px)/1.36 var(--sans);
+  font: 330 calc(clamp(23px, 1.85vw, 34px) * var(--type-scale))/1.36 var(--sans);
   letter-spacing: -0.035em;
   text-wrap: pretty;
 }
 .section figcaption,
 .reading figcaption {
   margin-top: 24px;
-  font: 450 14px/1.5 var(--sans);
+  font: 450 calc(14px * var(--type-scale))/1.5 var(--sans);
   letter-spacing: 0;
 }
 .section :is(h2, h3, .label),
@@ -105,43 +105,62 @@ a:hover > .image-crop img {
   font-size: inherit;
   padding: 0 !important;
 }
-.section-doctor > div:first-child,
 .section-journal > div:first-child,
 .section-view > div,
 .section-story > div,
 .section-approach > div,
-.section-start > div,
-.section-byline > div,
 .section-evidence > div:first-child {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
   align-items: center;
   gap: clamp(42px, 7vw, 150px);
 }
-.section-doctor > div:first-child > div:first-child,
-.section-start > div > div:first-child,
-.section-byline > div > div:first-child {
-  height: 100%;
-  min-height: 460px;
-  position: relative;
+/* Full-bleed photos, with a two-column caption on wide screens. */
+:is(.section-doctor, .section-start, .section-byline) > div:first-child > div:first-child {
+  margin-inline: calc(-1 * var(--gutter));
 }
 :is(.section-doctor, .section-start, .section-byline) > div:first-child > div:first-child .image-crop {
-  position: absolute;
-  inset: 0;
+  aspect-ratio: var(--cinema);
+  height: auto;
+  border-radius: 0;
 }
-.section-doctor > div:first-child > div:last-child,
-.section-start > div > div:last-child,
-.section-byline > div > div:last-child {
-  padding: 4vw 0;
+:is(.section-doctor, .section-start, .section-byline) > div:first-child > div:last-child {
+  margin-top: clamp(32px, 4vw, 80px);
 }
-.section-doctor > div:first-child .image-crop img {
-  object-position: center 34%;
+@media (min-width: 761px) {
+  :is(.section-doctor, .section-start, .section-byline) > div:first-child > div:last-child {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    column-gap: 7vw;
+    align-items: start;
+    justify-items: start;
+  }
+  :is(.section-doctor, .section-start, .section-byline) > div:first-child > div:last-child > .label {
+    grid-column: 1 / -1;
+  }
+  :is(.section-doctor, .section-start, .section-byline)
+    > div:first-child
+    > div:last-child
+    > :is(p, .numbers, a) {
+    grid-column: 2;
+  }
+  :is(.section-doctor, .section-start, .section-byline) > div:first-child > div:last-child > :is(h2, h3) {
+    grid-column: 1;
+    grid-row: 2 / span 4;
+    margin-top: 16px;
+  }
+  :is(.section-doctor, .section-start, .section-byline) > div:first-child > div:last-child > p:first-of-type {
+    margin-top: 16px;
+  }
+  .section-doctor .numbers {
+    width: 100%;
+  }
 }
 .section-doctor > div + div {
   padding-top: calc(var(--gap) * 0.9);
 }
 .section-doctor .numbers + p {
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
   max-width: 480px;
 }
 .numbers {
@@ -155,11 +174,11 @@ a:hover > .image-crop img {
 }
 .numbers span {
   display: block;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   font-weight: 380;
 }
 .numbers span:first-child {
-  font: 300 clamp(34px, 3.45vw, 66px)/1.1 var(--sans);
+  font: 300 calc(clamp(34px, 3.45vw, 66px) * var(--type-scale))/1.1 var(--sans);
   letter-spacing: -0.06em;
   margin-bottom: 3px;
 }
@@ -208,12 +227,13 @@ a:hover > .image-crop img {
 .features .image-crop,
 .features .slot,
 .features video {
-  aspect-ratio: 16/9;
+  aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 20px;
   border-radius: 10px;
 }
 .features video {
+  aspect-ratio: 16/9;
   object-fit: contain;
   background: var(--ink);
 }
@@ -223,14 +243,14 @@ a:hover > .image-crop img {
 .section-approach span {
   display: block;
   line-height: 1.55;
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
   color: var(--muted);
   font-weight: 385;
 }
 .features > * > span:first-of-type,
 .topics span:first-child,
 .section-how span:first-child {
-  font-size: 11px;
+  font-size: calc(11px * var(--type-scale));
   text-transform: uppercase;
   letter-spacing: 0.13em;
   font-weight: 520;
@@ -239,7 +259,7 @@ a:hover > .image-crop img {
 .features > * > span:nth-of-type(2),
 .section-how span:nth-child(2),
 .topics span:nth-child(2) {
-  font: 360 clamp(22px, 2vw, 36px)/1.18 var(--sans);
+  font: 360 calc(clamp(22px, 2vw, 36px) * var(--type-scale))/1.18 var(--sans);
   letter-spacing: -0.04em;
   margin: 9px 0 11px;
   color: var(--navy);
@@ -282,13 +302,13 @@ a:hover > .image-crop img {
 .section-journal a:not(:has(.image-crop)) span:first-child,
 .symptom-links a span:first-child,
 .prose > a span:first-child {
-  font: 375 clamp(19px, 1.55vw, 28px)/1.3 var(--sans);
+  font: 375 calc(clamp(19px, 1.55vw, 28px) * var(--type-scale))/1.3 var(--sans);
   letter-spacing: -0.032em;
 }
 .section-journal a:not(:has(.image-crop)) span:last-child,
 .symptom-links a span:last-child,
 .prose > a span:last-child {
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale));
   color: var(--green);
   white-space: nowrap;
 }
@@ -331,14 +351,14 @@ a:hover > .image-crop img {
 .section-place .symptom-links + p,
 .section-stories > p {
   margin-top: 36px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 .section-words .draft {
   align-self: start;
-  font: 400 15px/1.5 var(--sans);
+  font: 400 calc(15px * var(--type-scale))/1.5 var(--sans);
 }
 .draft summary {
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   color: #ccded8;
   padding: 12px 0;
   border-block: 1px solid var(--hair);
@@ -366,14 +386,14 @@ a:hover > .image-crop img {
   padding: 24px 0 8px;
 }
 .section-how span:first-child {
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   letter-spacing: 0.02em;
   display: block;
   margin-bottom: 24px;
 }
 .section-locations .image-crop {
   height: auto;
-  aspect-ratio: 1.54;
+  aspect-ratio: var(--cinema);
   margin-bottom: 24px;
 }
 .section-locations h2 {
@@ -390,8 +410,8 @@ a:hover > .image-crop img {
 .section-chapter,
 .page-heading {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 6vw;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 76px);
   align-items: center;
   background:
     linear-gradient(110deg, #071d36ec 20%, #0a2540a1),
@@ -407,7 +427,7 @@ a:hover > .image-crop img {
 }
 .section-chapter h1,
 .page-heading h1 {
-  font-size: clamp(44px, 4.85vw, 86px);
+  font-size: calc(clamp(44px, 4.85vw, 86px) * var(--type-scale));
 }
 .section-chapter p,
 .page-heading p {
@@ -415,14 +435,43 @@ a:hover > .image-crop img {
   margin-top: 27px;
   max-width: 510px;
 }
+.section-chapter:has(img),
+.page-heading:has(img) {
+  padding-bottom: 0;
+}
+.section-chapter > div:has(img),
+.page-heading picture {
+  margin-inline: calc(-1 * var(--gutter));
+}
+.page-heading picture {
+  display: block;
+}
 .section-chapter img,
 .page-heading img {
-  max-height: 70svh;
   width: 100%;
   height: auto;
   object-fit: cover;
-  border-radius: 12px;
-  aspect-ratio: 1/1.1;
+  aspect-ratio: var(--cinema);
+}
+@media (min-width: 761px) {
+  .section-chapter > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    column-gap: 5vw;
+    justify-items: start;
+    align-items: start;
+  }
+  .section-chapter .label {
+    grid-column: 1/-1;
+  }
+  .section-chapter h1 {
+    grid-row: 2 / span 2;
+    margin-top: 20px;
+  }
+  .section-chapter p,
+  .section-chapter .pill {
+    grid-column: 2;
+  }
 }
 .section-chapter .pill {
   margin-top: 36px;
@@ -445,7 +494,7 @@ a:hover > .image-crop img {
   border-color: var(--green);
 }
 .topics span:nth-child(2) {
-  font-size: clamp(23px, 2.25vw, 42px);
+  font-size: calc(clamp(23px, 2.25vw, 42px) * var(--type-scale));
   margin-top: 20px;
 }
 .topics span:nth-child(3) {
@@ -455,7 +504,7 @@ a:hover > .image-crop img {
   margin-top: auto;
   color: var(--green);
   font-weight: 500;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 .symptom-links {
   display: grid;
@@ -482,7 +531,7 @@ a:hover > .image-crop img {
 }
 .section-view blockquote,
 .section-approach blockquote {
-  font-size: clamp(29px, 3.05vw, 52px);
+  font-size: calc(clamp(29px, 3.05vw, 52px) * var(--type-scale));
   line-height: 1.22;
 }
 .section-view figure {
@@ -490,7 +539,7 @@ a:hover > .image-crop img {
 }
 .section-panorama {
   padding: 0;
-  height: 48svh;
+  aspect-ratio: var(--cinema);
 }
 .section-panorama .image-crop {
   border-radius: 0;
@@ -506,7 +555,7 @@ a:hover > .image-crop img {
 }
 .section-next a > span > span {
   display: block;
-  font: 340 clamp(28px, 3.2vw, 56px)/1.15 var(--sans);
+  font: 340 calc(clamp(28px, 3.2vw, 56px) * var(--type-scale))/1.15 var(--sans);
   letter-spacing: -0.045em;
   margin-top: 22px;
 }
@@ -533,7 +582,7 @@ a:hover > .image-crop img {
 }
 .section-approach span:first-child {
   color: var(--paper);
-  font: 360 24px/1.3 var(--sans);
+  font: 360 calc(24px * var(--type-scale))/1.3 var(--sans);
   letter-spacing: -0.035em;
   margin-bottom: 6px;
 }
@@ -557,12 +606,23 @@ a:hover > .image-crop img {
 }
 .team-grid .image-crop,
 .team-grid .slot {
-  aspect-ratio: 1/1.1;
+  aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 24px;
 }
+/* Extend the two close studio portraits with a matching backdrop. */
+.team-grid .image-crop:has(img[src*='/team_dan.']) {
+  background: linear-gradient(105deg, #e1dfdf, #b9b5ba);
+}
+.team-grid .image-crop:has(img[src*='/team_shimon.']) {
+  background: linear-gradient(105deg, #948988, #b7afaf);
+}
+.team-grid img:is([src*='/team_dan.'], [src*='/team_shimon.']) {
+  padding-inline: 21%;
+  mask-image: linear-gradient(90deg, transparent 21%, #000 31%, #000 69%, transparent 79%);
+}
 .team-grid h3 {
-  font-size: clamp(23px, 1.8vw, 36px);
+  font-size: calc(clamp(23px, 1.8vw, 36px) * var(--type-scale));
 }
 .team-grid p {
   margin-top: 10px !important;
@@ -574,7 +634,7 @@ a:hover > .image-crop img {
   color: var(--sage);
   display: grid;
   place-items: center;
-  font: 250 74px var(--sans);
+  font: 250 calc(74px * var(--type-scale)) var(--sans);
   border-radius: 10px;
 }
 .section-stories,
@@ -597,24 +657,20 @@ a:hover > .image-crop img {
 .page-heading > div > a {
   display: inline-block;
   margin-bottom: 26px;
-  font: 450 15px var(--sans);
+  font: 450 calc(15px * var(--type-scale)) var(--sans);
 }
 .page-heading > div > span {
   margin-left: 28px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   opacity: 0.85;
 }
 .page-heading h1 {
   overflow-wrap: anywhere;
-  font-size: clamp(38px, 4.55vw, 82px);
+  font-size: calc(clamp(38px, 4.55vw, 82px) * var(--type-scale));
   max-width: 1100px;
 }
-.page-heading img {
-  aspect-ratio: 1.5;
-  max-height: 50svh;
-}
 .page-heading p {
-  font-size: 16px;
+  font-size: calc(16px * var(--type-scale));
 }
 .reading {
   display: grid;
@@ -651,7 +707,7 @@ a:hover > .image-crop img {
   display: block;
   padding: 12px 0;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   line-height: 1.4;
   color: var(--muted);
 }
@@ -668,7 +724,7 @@ a:hover > .image-crop img {
 .prose > p,
 .prose li,
 .prose details p {
-  font-size: clamp(16px, 1.27vw, 20px);
+  font-size: calc(clamp(16px, 1.27vw, 20px) * var(--type-scale));
   line-height: 1.76;
   color: #2c4153;
   font-weight: 380;
@@ -679,12 +735,12 @@ a:hover > .image-crop img {
 .prose h2,
 .prose h3 {
   margin-top: clamp(48px, 4.2vw, 72px);
-  font-size: clamp(29px, 2.7vw, 48px);
+  font-size: calc(clamp(29px, 2.7vw, 48px) * var(--type-scale));
   letter-spacing: -0.045em;
   line-height: 1.18;
 }
 .prose h3 {
-  font-size: clamp(24px, 2.15vw, 41px);
+  font-size: calc(clamp(24px, 2.15vw, 41px) * var(--type-scale));
 }
 .prose > .label {
   margin-top: 64px;
@@ -715,7 +771,7 @@ a:hover > .image-crop img {
   border-bottom: 1px solid var(--sage);
 }
 .prose blockquote {
-  font: 335 clamp(23px, 2.05vw, 34px)/1.34 var(--sans);
+  font: 335 calc(clamp(23px, 2.05vw, 34px) * var(--type-scale))/1.34 var(--sans);
   color: var(--green);
   letter-spacing: -0.034em;
 }
@@ -736,7 +792,7 @@ a:hover > .image-crop img {
 }
 .clinic-images .image-crop {
   height: auto;
-  aspect-ratio: 1.3;
+  aspect-ratio: var(--cinema);
 }
 .prose .plist {
   list-style: none;
@@ -762,7 +818,7 @@ a:hover > .image-crop img {
 }
 .prose ul:not(.plist) li,
 .prose p:has(a[rel]) {
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   margin-bottom: 12px;
 }
 .prose details {
@@ -780,7 +836,7 @@ a:hover > .image-crop img {
   justify-content: space-between;
   gap: 20px;
   padding: 22px 0;
-  font-size: clamp(19px, 1.48vw, 24px);
+  font-size: calc(clamp(19px, 1.48vw, 24px) * var(--type-scale));
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
@@ -789,7 +845,7 @@ a:hover > .image-crop img {
   color: var(--green);
 }
 .prose summary span {
-  font: 300 26px/1 var(--sans);
+  font: 300 calc(26px * var(--type-scale))/1 var(--sans);
   transition: transform 0.35s;
 }
 .prose details[open] span {
@@ -804,7 +860,7 @@ a:hover > .image-crop img {
 }
 .prose table {
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   line-height: 1.4;
   text-align: left;
 }
@@ -870,10 +926,10 @@ a:hover > .image-crop img {
 }
 @keyframes drift-photo {
   from {
-    transform: scale(1.13) translateY(-4%);
+    transform: scale(1.035) translateY(-1.5%);
   }
   to {
-    transform: scale(1.13) translateY(4%);
+    transform: scale(1.035) translateY(1.5%);
   }
 }
 @keyframes arrive-copy {
@@ -892,26 +948,14 @@ a:hover > .image-crop img {
   .section-how > div:nth-child(2) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .section-chapter,
-  .page-heading {
-    gap: 30px;
-    grid-template-columns: 1fr 0.8fr;
-  }
   .section-chapter h1,
   .page-heading h1 {
-    font-size: clamp(36px, 4.65vw, 52px);
+    font-size: calc(clamp(36px, 4.65vw, 52px) * var(--type-scale));
   }
-  .section-chapter img,
-  .page-heading img {
-    aspect-ratio: 0.78;
-  }
-  .section-doctor > div:first-child,
   .section-journal > div:first-child,
   .section-view > div,
   .section-story > div,
   .section-approach > div,
-  .section-start > div,
-  .section-byline > div,
   .section-evidence > div:first-child {
     grid-template-columns: 0.88fr 1.12fr;
     gap: 4vw;
@@ -934,14 +978,14 @@ a:hover > .image-crop img {
     padding-top: 32px;
   }
   .section-words blockquote {
-    font-size: 27px;
+    font-size: calc(27px * var(--type-scale));
   }
   .reading {
     grid-template-columns: 195px minmax(0, 1fr);
     gap: 36px;
   }
   .numbers span:first-child {
-    font-size: 32px;
+    font-size: calc(32px * var(--type-scale));
   }
 }
 @media (max-width: 760px) {
@@ -951,13 +995,10 @@ a:hover > .image-crop img {
   }
   .section-chapter,
   .page-heading,
-  .section-doctor > div:first-child,
   .section-journal > div:first-child,
   .section-view > div,
   .section-story > div,
   .section-approach > div,
-  .section-start > div,
-  .section-byline > div,
   .section-evidence > div:first-child,
   .section-locations > div:nth-child(2),
   .features,
@@ -971,20 +1012,6 @@ a:hover > .image-crop img {
   .team-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-  }
-  .section-doctor > div:first-child > div:first-child,
-  .section-start > div > div:first-child,
-  .section-byline > div > div:first-child {
-    min-height: 0;
-    aspect-ratio: 1;
-  }
-  .section-start > div > div:first-child {
-    aspect-ratio: 1.45;
-  }
-  .section-doctor > div:first-child > div:last-child,
-  .section-start > div > div:last-child,
-  .section-byline > div > div:last-child {
-    padding: 0;
   }
   .section-doctor > div + div {
     padding-top: 50px;
@@ -1018,7 +1045,7 @@ a:hover > .image-crop img {
     max-height: 34px;
   }
   .featured .label {
-    font-size: 9px;
+    font-size: calc(9px * var(--type-scale));
     letter-spacing: 0.1em;
   }
   .featured .label::before {
@@ -1029,10 +1056,10 @@ a:hover > .image-crop img {
     padding-block: 22px;
   }
   .numbers span {
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale));
   }
   .numbers span:first-child {
-    font-size: clamp(26px, 7.75vw, 44px);
+    font-size: calc(clamp(26px, 7.75vw, 44px) * var(--type-scale));
   }
   .section-numbers .numbers {
     display: grid;
@@ -1054,7 +1081,7 @@ a:hover > .image-crop img {
     margin-top: 32px;
   }
   .section-words blockquote {
-    font-size: 23px;
+    font-size: calc(23px * var(--type-scale));
   }
   .section-chapter,
   .page-heading {
@@ -1063,13 +1090,7 @@ a:hover > .image-crop img {
   }
   .section-chapter h1,
   .page-heading h1 {
-    font-size: clamp(31px, 9.8vw, 64px);
-  }
-  .section-chapter img,
-  .page-heading img {
-    aspect-ratio: 1.4;
-    max-height: none;
-    object-position: center 32%;
+    font-size: calc(clamp(31px, 9.8vw, 64px) * var(--type-scale));
   }
   .symptom-links {
     gap: 0;
@@ -1111,9 +1132,6 @@ a:hover > .image-crop img {
 }
 .featured img[src$='.svg'] {
   width: 11vw;
-}
-.page-men .section-chapter img {
-  object-position: 50% 10%;
 }
 @media (max-width: 760px) {
   .featured img[src$='.svg'] {

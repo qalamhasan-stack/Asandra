@@ -1,4 +1,6 @@
 :root {
+  --type-scale: 0.85;
+  --cinema: 2.35;
   --navy: #0a2540;
   --sage: #8fbfa3;
   --paper: #f7f5ef;
@@ -26,7 +28,7 @@ html {
 body {
   color: var(--navy);
   background: var(--paper);
-  font: 400 16px/1.5 var(--sans);
+  font: 400 calc(16px * var(--type-scale))/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 a,
@@ -58,6 +60,9 @@ svg {
   flex: none;
   stroke-width: 1.6;
 }
+picture {
+  display: contents;
+}
 img,
 video {
   display: block;
@@ -76,10 +81,10 @@ h4 {
   font-style: normal;
 }
 h2 {
-  font-size: clamp(36px, 4.05vw, 72px);
+  font-size: calc(clamp(36px, 4.05vw, 72px) * var(--type-scale));
 }
 h3 {
-  font-size: clamp(26px, 2.35vw, 42px);
+  font-size: calc(clamp(26px, 2.35vw, 42px) * var(--type-scale));
   font-weight: 360;
   letter-spacing: -0.045em;
   line-height: 1.16;
@@ -135,7 +140,7 @@ html:has(dialog:modal) {
   gap: 12px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  font-size: 11px;
+  font-size: calc(11px * var(--type-scale));
   line-height: 1.4;
   font-weight: 520;
 }
@@ -169,7 +174,7 @@ html:has(dialog:modal) {
   color: var(--navy);
   border: 1px solid transparent;
   line-height: 1.25;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   font-weight: 500;
   letter-spacing: -0.02em;
   min-height: 54px;
@@ -207,7 +212,7 @@ html:has(dialog:modal) {
   align-items: center;
   gap: 20px;
   padding: 8px 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--type-scale));
   letter-spacing: -0.015em;
   border-bottom: 1px solid var(--sage);
 }
@@ -251,7 +256,7 @@ html:has(dialog:modal) {
   display: flex;
   align-items: center;
   gap: clamp(18px, 1.8vw, 38px);
-  font-size: clamp(13px, 0.99vw, 17px);
+  font-size: calc(clamp(13px, 0.99vw, 17px) * var(--type-scale));
   font-weight: 465;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -314,7 +319,7 @@ html:has(dialog:modal) {
   background: var(--navy);
   min-height: 46px;
   padding: 10px 19px;
-  font-size: clamp(13px, 0.97vw, 16px);
+  font-size: calc(clamp(13px, 0.97vw, 16px) * var(--type-scale));
   font-weight: 440;
   backdrop-filter: blur(8px);
 }
@@ -363,7 +368,7 @@ html:has(dialog:modal) {
   justify-content: space-between;
 }
 .mobile-menu summary {
-  font: 340 28px/1.2 var(--sans);
+  font: 340 calc(28px * var(--type-scale))/1.2 var(--sans);
   letter-spacing: -0.04em;
   padding: 14px 0 4px;
 }
@@ -411,13 +416,13 @@ html:has(dialog:modal) {
 .closing p {
   margin: 22px 0 32px;
   max-width: 445px;
-  font-size: clamp(16px, 1.25vw, 20px);
+  font-size: calc(clamp(16px, 1.25vw, 20px) * var(--type-scale));
   line-height: 1.65;
   font-weight: 340;
 }
 .closing > div {
   margin-top: 20px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
 }
 .closing a:not(.pill):hover {
   text-decoration: underline;
@@ -451,7 +456,7 @@ footer nav {
 footer nav a {
   display: block;
   width: fit-content;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale));
   font-weight: 350;
   opacity: 0.8;
   padding: 5px 0;
@@ -461,7 +466,7 @@ footer nav a {
 }
 footer nav a:first-child {
   font-weight: 500;
-  font-size: 16px;
+  font-size: calc(16px * var(--type-scale));
   opacity: 1;
   margin-bottom: 12px;
 }
@@ -470,7 +475,7 @@ footer nav a:hover {
   color: var(--sage);
 }
 .footer-notes {
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale));
   color: #cad4de;
 }
 @keyframes enter {
@@ -525,7 +530,7 @@ footer nav a:hover {
     width: 142px;
   }
   h2 {
-    font-size: clamp(32px, 9vw, 54px);
+    font-size: calc(clamp(32px, 9vw, 54px) * var(--type-scale));
   }
   .topbar,
   .topbar.solid {
@@ -537,14 +542,14 @@ footer nav a:hover {
   }
   .topbar .nav-consult {
     min-height: 37px;
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale));
     padding: 8px 12px;
   }
   .circle {
     width: 42px;
   }
   .label {
-    font-size: 10px;
+    font-size: calc(10px * var(--type-scale));
   }
   .footer-head img {
     width: 150px;
@@ -614,8 +619,8 @@ footer nav a:hover {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(70px, 9vw, 200px) 5vw clamp(70px, 9vw, 200px) 56vw;
-  min-height: 48vw;
+  padding: 2vw 5vw 2vw 56vw;
+  min-height: calc(100vw / var(--cinema));
   text-align: left;
   align-items: start;
   justify-content: center;
@@ -626,10 +631,11 @@ footer nav a:hover {
   inset: 0;
   z-index: -2;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: var(--cinema);
   object-fit: cover;
-  object-position: 38% 38%;
-  transform: scale(1.055) translateY(calc((var(--travel, 0.5) - 0.5) * 5%));
+  transform-origin: 25% 34%;
+  transform: scale(calc(1.035 - 0.035 * var(--travel, 1)));
 }
 .closing:before {
   content: '';
@@ -642,7 +648,7 @@ footer nav a:hover {
   translate: 0 calc((1 - var(--rise, 1)) * 55px);
 }
 .closing h2 {
-  font-size: clamp(44px, 5.2vw, 94px);
+  font-size: calc(clamp(44px, 5.2vw, 94px) * var(--type-scale));
   letter-spacing: -0.065em;
   font-weight: 410;
 }
@@ -666,31 +672,27 @@ footer nav {
   .closing {
     padding-left: 52vw;
   }
-  .closing-photo {
-    object-position: 43% 35%;
-  }
 }
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .closing {
-    padding: calc(min(91vw, 460px) + 12px) var(--gutter) 62px;
+    padding: calc(100vw / var(--cinema) + 32px) var(--gutter) 62px;
     align-items: center;
     text-align: center;
   }
-  .closing-photo {
-    height: min(110vw, 560px);
-    object-position: 5% 36%;
-  }
   .closing:before {
-    background: linear-gradient(transparent min(53vw, 270px), #05192c min(106vw, 540px));
+    height: calc(100vw / var(--cinema));
+    background: linear-gradient(transparent 66%, #05192c);
   }
+}
+@media (max-width: 760px) {
   .closing h2 {
-    font-size: clamp(39px, 11vw, 60px);
+    font-size: calc(clamp(39px, 11vw, 60px) * var(--type-scale));
   }
   .closing p {
     margin-block: 18px 24px;
   }
   .closing > div {
-    font-size: 13px;
+    font-size: calc(13px * var(--type-scale));
   }
   .closing .label:after {
     display: block;
