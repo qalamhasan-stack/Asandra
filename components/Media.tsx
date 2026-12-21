@@ -89,18 +89,6 @@ export function Portrait() {
             loading="eager"
             fetchPriority="high"
           />
-          <video
-            className="portrait-motion"
-            data-wide={mediaURL('/motion/blue.mp4')}
-            data-mobile={mediaURL('/motion/center.mp4')}
-            aria-hidden="true"
-            tabIndex={-1}
-            muted
-            loop
-            playsInline
-            disablePictureInPicture
-            preload="none"
-          />
           <span className="portrait-light" aria-hidden="true" />
         </div>
       </div>

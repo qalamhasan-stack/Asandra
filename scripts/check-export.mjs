@@ -158,8 +158,7 @@ try {
   })
   context.on('request', (r) => {
     const pathname = new URL(r.url()).pathname
-    const ambient = /^\/Asandra\/media\/motion\/blue\.[a-f0-9]{16}\.mp4$/.test(pathname)
-    if (/\.(mp4|webm)$/i.test(pathname) && !ambient) errors.add('Unexpected video download ' + r.url())
+    if (/\.(mp4|webm)$/i.test(pathname)) errors.add('Unexpected video download ' + r.url())
   })
   await Promise.all([inspect(context), inspect(context), inspect(context)])
   // Include fonts and background images from media queries that did not match.
@@ -189,7 +188,7 @@ try {
       prefix +
       ' and ' +
       references.size +
-      ' unique URLs. No automatic film or interview downloads.',
+      ' unique URLs. No automatic video downloads.',
   )
 } finally {
   await browser?.close()

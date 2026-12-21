@@ -68,81 +68,24 @@ export function portraitScene(art: HTMLElement) {
   const frame = art.querySelector<HTMLElement>('.portrait-frame')!
   const plate = art.querySelector<HTMLElement>('.portrait-plate')!
   const light = art.querySelector<HTMLElement>('.portrait-light')!
-  const video = art.querySelector<HTMLVideoElement>('.portrait-motion')!
-  const photo = art.querySelector<HTMLImageElement>('.portrait')!
   const narrow = matchMedia('(width <= 760px)')
-  const connection = (
-    navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string }
-    }
-  ).connection
   let mobile = narrow.matches
   const mask: Matte = { image: matteImage(mobile), x: 0, y: 0, width: 0, height: 0, opacity: 0 }
-  let left = 0,
-    top = 0,
-    width = 0,
-    height = 0,
-    originX = 0,
-    originY = 0
-  let active = false,
-    ready = false,
-    lastLight = -1
-
-  function playback() {
-    const src = mobile ? video.dataset.mobile : video.dataset.wide
-    if (video.getAttribute('src') && src !== video.getAttribute('src')) {
-      video.pause()
-      video.removeAttribute('src')
-      video.removeAttribute('data-playing')
-      video.load()
-    }
-    if (
-      !ready ||
-      !active ||
-      !src ||
-      connection?.saveData ||
-      /^(slow-)?2g$/.test(connection?.effectiveType ?? '')
-    ) {
-      video.pause()
-      return
-    }
-    video.muted = true
-    if (!video.getAttribute('src')) video.src = src
-    video.play().catch(() => video.removeAttribute('data-playing'))
-  }
-  function show() {
-    if (active) video.dataset.playing = 'true'
-  }
-  function loaded() {
-    ready = true
-    playback()
-  }
-  // The still is the first paint and the fallback on autoplay rejection.
-  if (photo.complete && photo.naturalWidth) ready = true
-  photo.addEventListener('load', loaded)
-  video.addEventListener('playing', show)
+  let lastLight = -1
 
   return {
     plate,
     measure() {
-      left = frame.offsetLeft + plate.offsetLeft
-      top = frame.offsetTop + plate.offsetTop
-      width = plate.offsetWidth
-      height = plate.offsetHeight + (48 * width) / (narrow.matches ? centeredMatte.width : wideMatte.width)
-      ;[originX, originY] = getComputedStyle(art).transformOrigin.split(' ').map(parseFloat)
-      lastLight = -1
       if (mobile !== narrow.matches) {
         mobile = narrow.matches
         mask.image = matteImage(mobile)
-        playback()
       }
+      mask.x = frame.offsetLeft + plate.offsetLeft
+      mask.y = frame.offsetTop + plate.offsetTop
+      mask.width = plate.offsetWidth
+      mask.height = plate.offsetHeight + (48 * mask.width) / mask.image.width
+      lastLight = -1
       return mask.image
-    },
-    play(enabled: boolean) {
-      if (active === enabled) return
-      active = enabled
-      if (!enabled) video.removeAttribute('data-playing')
-      playback()
     },
     illuminate(x: number, y: number) {
       const edge = mobile ? narrowEdge : wideEdge
@@ -151,27 +94,17 @@ export function portraitScene(art: HTMLElement) {
       lastLight = pos
       const i = Math.floor(pos)
       const f = pos - i
-      const scale = width / mask.image.width
+      const scale = mask.width / mask.image.width
       const px = scale * (edge[i][0] + f * (edge[i + 1][0] - edge[i][0]))
       const py = scale * (edge[i][1] + f * (edge[i + 1][1] - edge[i][1]) - (mobile ? 0 : 1))
       light.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`
       light.style.opacity = String(0.8 + 0.15 * x - 0.045 * y)
     },
     matte(depart: number) {
-      const zoom = 1 + depart * 0.115
-      mask.x = originX + (left - originX) * zoom
-      mask.y = originY + (top - originY) * zoom
-      mask.width = width * zoom
-      mask.height = height * zoom
       // Hold the silhouette until the portrait is almost gone.
       const reveal = Math.max(0, (depart - 0.8) / 0.2)
       mask.opacity = 1 - reveal * reveal * (3 - 2 * reveal)
       return mask
-    },
-    dispose() {
-      photo.removeEventListener('load', loaded)
-      video.removeEventListener('playing', show)
-      video.pause()
     },
   }
 }

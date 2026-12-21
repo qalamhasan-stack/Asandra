@@ -170,7 +170,6 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       if (camera.depart !== depart) {
         camera.depart = depart
         art.style.opacity = String(1 - depart)
-        art.style.transform = depart ? 'scale(' + (1 + depart * 0.115) + ')' : ''
       }
       setIndex(p < 0.29 ? 0 : Math.max(1, Math.round(p)))
       const exit = ease((p - 0.015) / 0.42)

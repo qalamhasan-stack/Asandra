@@ -21,7 +21,6 @@ const sources = {
   covers: '/covers',
   press: '/assets/logos',
   video: '/assets/video',
-  motion: '/motion',
   brand: '/brand',
 }
 const version = '1'
@@ -43,7 +42,7 @@ for (const [group, prefix] of Object.entries(sources)) {
       keep.add(out)
       return out
     }
-    if (['press', 'video', 'motion'].includes(group) || file.endsWith('.svg')) {
+    if (['press', 'video'].includes(group) || file.endsWith('.svg')) {
       const out = publish(name + '.' + hash + extname(file))
       if (!existsSync(out)) copyFileSync(src, out)
       item.src = out.slice('public'.length)
@@ -94,7 +93,7 @@ await Promise.all(
   }),
 )
 // Collect stale renditions only in our generated tree, never source files.
-for (const group of [...Object.keys(sources), 'photos', 'art']) {
+for (const group of [...Object.keys(sources), 'photos', 'art', 'motion']) {
   if (!existsSync(join(root, group))) continue
   for (const file of readdirSync(join(root, group))) {
     const path = join(root, group, file)

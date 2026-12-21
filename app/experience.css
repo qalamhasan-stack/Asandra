@@ -29,7 +29,7 @@
   width: 100%;
   background: black;
 }
-/* The portrait and particle field share the same camera progress. */
+/* The portrait stays fixed as it fades into the particle scene. */
 .experience {
   position: relative;
   height: 370svh;
@@ -58,7 +58,6 @@
 .intro-art {
   overflow: hidden;
   background: linear-gradient(115deg, #07152c, #081f39 60%, #0b304b);
-  transform-origin: 69% 38%;
 }
 .portrait-frame {
   position: absolute;
@@ -82,22 +81,6 @@
   object-fit: cover;
   object-position: center top;
 }
-.portrait-motion {
-  position: absolute;
-  top: calc(-100% / 817);
-  left: calc(100% * 936 / 1921);
-  width: calc(100% * 816 / 1921);
-  aspect-ratio: 1;
-  opacity: 0;
-  transition: opacity 240ms ease;
-  mask-image:
-    linear-gradient(90deg, transparent, black 5%, black 95%, transparent),
-    linear-gradient(transparent, black 5%, black 96%, transparent);
-  mask-composite: intersect;
-}
-.portrait-motion[data-playing] {
-  opacity: 1;
-}
 .portrait-light {
   position: absolute;
   left: 0;
@@ -112,7 +95,6 @@
     radial-gradient(closest-side, #2692ff5c, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .portrait-motion,
   .portrait-light {
     display: none;
   }
@@ -569,16 +551,10 @@
   }
   .intro-art {
     background: linear-gradient(#07172d, #0a2947 48%, #05182f 85%);
-    transform-origin: 50% 27%;
   }
   .portrait-frame {
     top: max(66px, 29% - 50vw / var(--cinema));
     mask-image: linear-gradient(transparent, #000 5%, #000 76%, transparent);
-  }
-  .portrait-motion {
-    left: calc(100% * 476 / 1832);
-    width: calc(100% * 856 / 1832);
-    top: 0;
   }
   .intro-art:after {
     background: linear-gradient(transparent 38%, #08203e55 54%, transparent 72%);
@@ -875,9 +851,6 @@
 @media (max-width: 760px) and (max-aspect-ratio: 7/10) {
   .portrait-frame {
     top: calc(46% - 50vw / var(--cinema));
-  }
-  .intro-art {
-    transform-origin: 50% 46%;
   }
   .intro {
     position: relative;

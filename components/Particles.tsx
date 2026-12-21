@@ -64,7 +64,6 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
       const motion = !reduced.matches && !stopped.current
       const progress = reduced.matches ? 0 : camera.progress
       const depart = reduced.matches ? 0 : camera.depart
-      portrait.play(motion && depart < 1)
       if (!motion && progress === lastProgress) return
       const movingLight = depart < 1 && Math.abs(x - tx) + Math.abs(y - ty) > 0.0003
       const seconds = (now - last) * 0.001
@@ -105,7 +104,6 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
       if (!visible || document.hidden) {
         cancelAnimationFrame(frame)
         frame = 0
-        portrait.play(false)
       } else request()
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -147,7 +145,6 @@ export default function Particles({ camera, paused }: { camera: Camera; paused: 
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', restored)
       field?.dispose()
-      portrait.dispose()
     }
   }, [camera])
   return (
