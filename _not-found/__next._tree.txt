@@ -1,5 +1,5 @@
-:HL["/Asandra/_next/static/chunks/3l3ddg352w7fm.css","style"]
+:HL["/Asandra/_next/static/chunks/44pqh5fxz8at8.css","style"]
 :HL["/Asandra/media/brand/logo-white.942428f95932e79c.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
-0:{"b":"Meb5dUrIJeW62tOL-ynNT","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"SAp7znrdhYEvOdKIm8a4Z","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
