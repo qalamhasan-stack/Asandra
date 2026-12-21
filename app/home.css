@@ -260,12 +260,6 @@
 .review-stage .label {
   color: #abe0c6;
 }
-.review-stage .label:after {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: var(--sage);
-}
 .review-quotes {
   display: grid;
   align-items: center;
@@ -431,11 +425,6 @@
 }
 .page-index #how > div:nth-child(2) > div[data-current] span {
   translate: 8px 0;
-}
-.page-index #how > div:nth-child(2) span:first-child {
-  color: #396e62;
-  margin-bottom: 12px;
-  font-size: calc(14px * var(--type-scale));
 }
 .page-index #how > div:nth-child(2) span:nth-child(2) {
   margin-bottom: 12px;
@@ -682,9 +671,6 @@
   .page-index #how > div:nth-child(2) > div {
     padding: 24px 0 24px 26px;
     min-height: 22svh;
-  }
-  .page-index #how > div:nth-child(2) span:first-child {
-    margin-bottom: 5px;
   }
   .page-index #how > div:nth-child(2) span:nth-child(2) {
     margin-bottom: 7px;

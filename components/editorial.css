@@ -242,8 +242,7 @@ a:is(:hover, :focus-visible) .duration {
   font-weight: 385;
 }
 .features > * > span:first-of-type,
-.topics span:first-child,
-.section-how span:first-child {
+.topics span:first-child {
   font-size: calc(11px * var(--type-scale));
   text-transform: uppercase;
   letter-spacing: 0.13em;
@@ -384,11 +383,14 @@ a:is(:hover, :focus-visible) .duration {
   border-top: 1px solid var(--line);
   padding: 24px 0 8px;
 }
-.section-how span:first-child {
-  font-size: calc(14px * var(--type-scale));
-  letter-spacing: 0.02em;
-  display: block;
-  margin-bottom: 24px;
+/* Other topic lists start with descriptive labels instead of ordinals. */
+.section-how > div:nth-child(2) > div > span:first-child,
+:is(.page-dr-asandra, .page-men) .topics a > span:first-child {
+  display: none;
+}
+.section-how > div:nth-child(2) > div > span:nth-child(2),
+:is(.page-dr-asandra, .page-men) .topics a > span:nth-child(2) {
+  margin-top: 0;
 }
 .section-locations .image-crop {
   height: auto;
@@ -1027,19 +1029,6 @@ a:is(:hover, :focus-visible) .duration {
   .section-how > div:nth-child(2) {
     gap: 12px;
     margin-top: 32px;
-  }
-  .section-how span:first-child {
-    margin-bottom: 0;
-  }
-  .section-how > div:nth-child(2) > div {
-    display: grid;
-    grid-template-columns: 40px 1fr;
-  }
-  .section-how span:last-child {
-    grid-column: 2;
-  }
-  .section-how span:nth-child(2) {
-    margin-top: -5px;
   }
   .numbers {
     gap: 12px;

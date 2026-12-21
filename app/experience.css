@@ -319,12 +319,8 @@
   letter-spacing: 0.16em;
   color: #afe3c9;
 }
-.path-heading span + span::before {
-  content: '';
-  width: 44px;
-  height: 1px;
-  margin: 0 16px;
-  background: #aae0c1;
+.path-heading span + span {
+  margin-inline-start: 1.25em;
 }
 .path-heading p {
   max-width: 32em;
@@ -437,10 +433,6 @@
   }
   .film-button {
     gap: 8px;
-  }
-  .path-heading span + span::before {
-    width: 20px;
-    margin-inline: 8px;
   }
   .panels ul {
     gap: 4px 16px;
@@ -572,10 +564,6 @@
   .path-heading span {
     font-size: calc(10px * var(--type-scale));
     letter-spacing: 0.12em;
-  }
-  .path-heading span + span::before {
-    width: 20px;
-    margin: 0 11px;
   }
   .path-heading p {
     font-size: calc(13px * var(--type-scale));

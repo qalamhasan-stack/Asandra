@@ -178,13 +178,6 @@ html:has(dialog:modal) {
   line-height: 1.4;
   font-weight: 520;
 }
-.label::before {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: var(--sage);
-  flex: none;
-}
 .label + h2,
 .label + h3,
 .label + h1 {
@@ -381,12 +374,6 @@ html:has(dialog:modal) {
 }
 .closing .label {
   color: var(--sage);
-}
-.closing .label::after {
-  content: '';
-  height: 1px;
-  width: 28px;
-  background: currentColor;
 }
 .closing h2 em {
   color: var(--sage);
@@ -613,9 +600,6 @@ footer nav a:hover {
   font-weight: 310;
   display: block;
 }
-.closing .label:after {
-  display: none;
-}
 .closing p {
   max-width: 23em;
 }
@@ -647,8 +631,5 @@ footer nav {
   }
   .closing > div {
     font-size: calc(13px * var(--type-scale));
-  }
-  .closing .label:after {
-    display: block;
   }
 }
