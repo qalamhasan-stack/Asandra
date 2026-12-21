@@ -105,12 +105,6 @@ export default function JournalSearch() {
   return (
     <section className={styles.journal} aria-labelledby="journal-heading">
       <div className={styles.intro}>
-        <div className="label">The Journal</div>
-        <h1 id="journal-heading">
-          Straight answers,
-          <br />
-          <em>in plain words.</em>
-        </h1>
         <p>From the research and from Dr. Asandra. Every medical page is reviewed by him, with the date.</p>
       </div>
       <div className={styles.explore}>

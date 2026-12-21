@@ -11,17 +11,17 @@ export const metadata: Metadata = { title: 'Request a consultation' }
 export default function RequestPage() {
   return (
     <main id="main" className={styles.page}>
+      <header className="page-heading">
+        <div className="label">Request a consultation</div>
+        <h1>
+          Start with a <em>conversation.</em>
+        </h1>
+      </header>
       <div className={styles.columns}>
-        <div className={styles.intro}>
-          <p className={styles.eyebrow}>Request a consultation</p>
-          <h1>
-            Start with a<br /> <em>conversation.</em>
-          </h1>
-          <p>
-            Tell us where you’d like to be seen and how to reach you. Andy or Joe, our patient coordinators,
-            will be in touch personally as soon as they can.
-          </p>
-        </div>
+        <p className={styles.intro}>
+          Tell us where you’d like to be seen and how to reach you. Andy or Joe, our patient coordinators,
+          will be in touch personally as soon as they can.
+        </p>
         <ConsultationForm />
         <aside className={styles.offices} aria-label="Clinic contact information">
           <Photo src="/banners/recep.webp" alt="" sizes="(max-width:930px) 88vw, 35vw" />

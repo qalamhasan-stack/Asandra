@@ -11,7 +11,7 @@
 .places-intro {
   display: flex;
   align-items: center;
-  min-height: 119px;
+  min-height: var(--strip-height);
   padding-inline: clamp(20px, 5vw, 80px);
   border-bottom: 1px solid rgb(10 37 64 / 14%);
 }

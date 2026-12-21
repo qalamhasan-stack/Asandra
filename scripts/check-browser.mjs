@@ -52,9 +52,23 @@ async function inspect() {
             bar.left === 0 &&
             bar.right === document.documentElement.clientWidth &&
             Math.abs(bar.height - height) < 0.03
+          const banner = document.querySelector('main .page-heading')
+          const strip = banner ?? document.querySelector('#featured')
+          const rect = strip.getBoundingClientRect()
+          const title = banner?.querySelector('h1')
+          const stripFits =
+            rect.height === 119 &&
+            (!banner ||
+              (Math.abs(rect.top + scrollY - bar.bottom) < 0.05 &&
+                title.getBoundingClientRect().bottom <= rect.bottom &&
+                title.scrollWidth <= title.clientWidth + 1))
           const incorrectSizes = [...document.querySelectorAll(titles)]
             .filter((el) => {
               let size = expected
+              if (el.matches('.page-heading[data-long] h1')) {
+                const actual = parseFloat(getComputedStyle(el).fontSize)
+                return actual < 21 || actual > expected + 0.02
+              }
               if (el.closest('.page-index .feature-row')) size = Math.max(16, expected * 0.4)
               if (el.matches('.places-intro h2')) size = expected * 0.5
               if (
@@ -98,6 +112,7 @@ async function inspect() {
           })
           return {
             flush,
+            stripFits,
             total: document.body.scrollWidth,
             heading: document.querySelectorAll('h1').length,
             incorrectSizes,
@@ -111,6 +126,7 @@ async function inspect() {
       )
       if (
         !report.flush ||
+        !report.stripFits ||
         report.total > width + 1 ||
         report.heading !== 1 ||
         report.incorrectSizes.length ||

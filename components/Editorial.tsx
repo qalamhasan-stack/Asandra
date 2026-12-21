@@ -195,6 +195,35 @@ function LocationsIntro({ intro }: { intro: Block }) {
   )
 }
 
+function PageIntro({ chapter, body }: { chapter: boolean; body: Block[] }) {
+  const intro = chapter ? childrenOf(body[0]) : body
+  const heading = intro.findIndex((node) => typeof node !== 'string' && node.tag === 'h1')
+  const title = childrenOf(intro[heading]).map((part) =>
+    typeof part !== 'string' && part.tag === 'br' ? ' ' : part,
+  )
+  const text = title.map((part) => (typeof part === 'string' ? part : childrenOf(part).join(''))).join('')
+  const details = intro.slice(heading + 1).filter((node) => typeof node === 'string' || node.tag !== 'img')
+  const images = chapter
+    ? body.slice(1)
+    : body.filter((node) => typeof node !== 'string' && node.tag === 'img')
+  const summary = details.length > 0 && <div className="page-summary">{blocks(details)}</div>
+  return (
+    <>
+      <header
+        className="page-heading"
+        id={chapter ? 'chapter' : undefined}
+        data-long={text.length > 36 || undefined}
+      >
+        <div className="page-context">{blocks(intro.slice(0, heading))}</div>
+        <h1>{blocks(title)}</h1>
+      </header>
+      {chapter && summary}
+      {images.length > 0 && <div className="page-photo">{blocks(images, 'lead')}</div>}
+      {!chapter && summary}
+    </>
+  )
+}
+
 export default function Editorial({ slug }: { slug: string }) {
   const { sections, toc } = pages[slug]
   return (
@@ -246,17 +275,20 @@ export default function Editorial({ slug }: { slug: string }) {
           )
         }
         if (kind === 'featured') return <Featured key={kind} body={body} />
-        if (kind === 'search') return <JournalSearch key={kind} />
-        if (kind === 'heading') {
-          const title = body.filter((b) => typeof b === 'string' || b.tag !== 'img')
-          const image = body.filter((b) => typeof b !== 'string' && b.tag === 'img')
+        if (kind === 'search')
           return (
-            <section className="page-heading" key={kind}>
-              <div>{blocks(title)}</div>
-              {blocks(image, 'lead')}
-            </section>
+            <Fragment key={kind}>
+              <header className="page-heading">
+                <div className="label">The Journal</div>
+                <h1 id="journal-heading">
+                  Straight answers, <em>in plain words.</em>
+                </h1>
+              </header>
+              <JournalSearch />
+            </Fragment>
           )
-        }
+        if (kind === 'heading' || kind === 'chapter')
+          return <PageIntro key={kind} chapter={kind === 'chapter'} body={body} />
         if (kind === 'prose')
           return (
             <div className="reading" key={kind}>
@@ -264,12 +296,7 @@ export default function Editorial({ slug }: { slug: string }) {
               <article className="prose">{blocks(body)}</article>
             </div>
           )
-        const layout =
-          kind === 'chapter'
-            ? 'lead'
-            : ['doctor', 'byline', 'start', 'panorama'].includes(kind)
-              ? 'banner'
-              : 'card'
+        const layout = ['doctor', 'byline', 'start', 'panorama'].includes(kind) ? 'banner' : 'card'
         return (
           <section key={kind} className={'section section-' + kind} id={kind}>
             {blocks(body, layout)}

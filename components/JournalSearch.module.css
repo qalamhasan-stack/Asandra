@@ -1,6 +1,6 @@
 .journal {
   color: var(--paper);
-  padding: calc(var(--nav-h) + var(--gap)) var(--gutter) var(--gap);
+  padding: clamp(32px, 4vw, 68px) var(--gutter) var(--gap);
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: start;
@@ -18,15 +18,12 @@
     var(--ink);
 }
 
-.intro :global(.label),
-.intro em,
 .often > span,
 .search > svg {
   color: var(--sage);
 }
 
 .intro p {
-  margin-top: 28px;
   max-width: 43ch;
   font-size: calc(clamp(16px, 1.22vw, 20px) * var(--type-scale));
   font-weight: 350;
@@ -165,14 +162,12 @@
 @media (max-width: 980px) {
   .journal {
     grid-template-columns: 1fr;
-    padding-top: calc(var(--nav-h) + 60px);
   }
   .journal:has(.results:not([hidden])) .often {
     display: none;
   }
   .intro p {
     max-width: 52ch;
-    margin-top: 20px;
   }
   .search input {
     font-size: calc(clamp(20px, 4.5vw, 30px) * var(--type-scale));
@@ -190,7 +185,7 @@
 
 @media (max-width: 540px) {
   .journal {
-    padding-block: calc(var(--nav-h) + 42px) 52px;
+    padding-bottom: 52px;
     gap: 32px;
   }
   .intro p {

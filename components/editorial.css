@@ -4,13 +4,12 @@
   --columns-gap: clamp(18px, 2.3vw, 42px);
 }
 .section,
-.reading,
-.page-heading {
+.reading {
   padding: var(--gap) var(--gutter);
 }
 .section p,
 .reading p,
-.page-heading p {
+.page-summary p {
   font-size: calc(clamp(16px, 1.2vw, 20px) * var(--type-scale));
   color: var(--muted);
   line-height: 1.68;
@@ -407,77 +406,36 @@ a:is(:hover, :focus-visible) .duration {
   margin-top: 8px;
 }
 
-/* Chapter entrances and treatment overviews */
-.section-chapter,
-.page-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(32px, 4vw, 76px);
-  align-items: center;
-  background:
-    linear-gradient(110deg, #071d36ec 20%, #0a2540a1),
-    var(--gradient) center/cover;
-  color: var(--paper);
-  padding-top: calc(var(--nav-h) + 5.5vw);
-  padding-bottom: 6vw;
-}
-.section-chapter .label,
-.page-heading > div > a:first-child,
-.section-chapter em {
-  color: var(--sage);
-}
-.section-chapter p,
-.page-heading p {
-  color: #deebf5;
-  margin-top: 27px;
-  max-width: 510px;
-}
-.section-chapter:has(img),
-.page-heading:has(img) {
-  padding-bottom: 0;
-}
-.section-chapter > div:has(img),
-.page-heading picture {
-  margin-inline: calc(-1 * var(--gutter));
-}
-.page-heading picture {
+/* Keep the title strip independent of photography, bylines and chapter introductions. */
+.page-photo img {
   display: block;
-}
-.section-chapter img,
-.page-heading img {
   width: 100%;
   height: auto;
-  object-fit: cover;
   aspect-ratio: var(--cinema);
+  object-fit: cover;
 }
-@media (min-width: 761px) {
-  .section-chapter > div:first-child {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-    column-gap: 5vw;
-    justify-items: start;
-    align-items: start;
-  }
-  .section-chapter .label {
-    grid-column: 1/-1;
-  }
-  .section-chapter h1 {
-    grid-row: 2 / span 2;
-    margin-top: 20px;
-  }
-  .section-chapter p,
-  .section-chapter .pill {
-    grid-column: 2;
-  }
+.page-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 4vw;
+  padding: clamp(20px, 2.4vw, 40px) var(--gutter);
 }
-.section-chapter .pill {
-  margin-top: 36px;
+.page-summary p {
+  max-width: 78ch;
 }
-.section-chapter > div {
-  min-width: 0;
+.page-summary:has(.pill) p {
+  flex: 1 1 34em;
 }
-.section-chapter h1 em {
-  display: inline;
+.page-photo + .page-summary p {
+  font-size: calc(16px * var(--type-scale));
+}
+.page-summary + :is(.reading, .section-library) {
+  padding-top: clamp(18px, 2vw, 32px);
+}
+.page-summary + .section-recording {
+  background: transparent;
 }
 .section-doors .topics {
   margin: 0;
@@ -623,28 +581,6 @@ a:is(:hover, :focus-visible) .duration {
 }
 
 /* Long-form reading, reference tables and video library */
-.page-heading:not(:has(img)) {
-  grid-template-columns: 1fr;
-}
-.page-heading > div {
-  min-width: 0;
-}
-.page-heading > div > a {
-  display: inline-block;
-  margin-bottom: 26px;
-  font: 450 calc(15px * var(--type-scale)) var(--sans);
-}
-.page-heading > div > span {
-  margin-left: 28px;
-  font-size: calc(14px * var(--type-scale));
-  opacity: 0.85;
-}
-.page-heading h1 {
-  max-width: 1100px;
-}
-.page-heading p {
-  font-size: calc(16px * var(--type-scale));
-}
 .reading {
   --heading-width: max(770px, 9 * var(--title-size));
   display: grid;
@@ -932,7 +868,7 @@ a:is(:hover, :focus-visible) .duration {
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
-    .section:not(.section-chapter) h2 {
+    .section h2 {
       animation: arrive-copy linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 95%;
@@ -1004,8 +940,6 @@ a:is(:hover, :focus-visible) .duration {
   .reading {
     padding-block: 56px;
   }
-  .section-chapter,
-  .page-heading,
   .section-journal > div:first-child,
   .section-view > div,
   .section-story > div,
@@ -1061,11 +995,6 @@ a:is(:hover, :focus-visible) .duration {
   }
   .section-words blockquote {
     font-size: calc(23px * var(--type-scale));
-  }
-  .section-chapter,
-  .page-heading {
-    padding-top: calc(var(--nav-h) + 40px);
-    padding-bottom: 40px;
   }
   .symptom-links {
     gap: 0;
