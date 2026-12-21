@@ -1,3 +1,58 @@
+:root {
+  --button-width: 225px;
+  --button-height: 40px;
+}
+
+/* One footprint for actions, with a square of the same height for icon controls. */
+:is(button, [role='button'], .button, .pill, .text-link, .circle, .play-mark, [data-button]) {
+  width: var(--button-width);
+  max-width: 100%;
+  height: var(--button-height);
+  padding: 0 10px;
+  border-radius: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font: 550 11px/1.2 var(--sans);
+  letter-spacing: 0.125em;
+  text-transform: uppercase;
+}
+
+:where(button, [role='button'], .button, .pill, .text-link, .circle, .play-mark, [data-button]) {
+  display: inline-flex;
+}
+
+:is(.circle, .play-mark, .menu-toggle, .nav-group button, [data-icon-button]) {
+  width: var(--button-height);
+  padding: 0;
+  flex: none;
+}
+
+button,
+[role='button'],
+.button {
+  background: var(--navy);
+  color: white;
+  border: 0;
+}
+.pill {
+  --button-fill: var(--paper);
+  background: var(--sage);
+  color: var(--navy);
+}
+.circle,
+.text-link {
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+.pill svg,
+.text-link svg {
+  height: 17px;
+  width: 17px;
+}
+
 /* Shared by native controls, link buttons and button-like parts of larger controls. */
 :where(button, [role='button'], .button, .pill, .text-link, a.circle, .play-mark, [data-button]) {
   position: relative;
@@ -61,20 +116,4 @@
   pointer-events: none;
   border-radius: 50%;
   background: rgb(255 255 255 / 45%);
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--navy);
-  color: white;
-  border: 0;
-  border-radius: 0;
-  padding: 14px 22px;
-  /* Match the 181px reference label using the self-hosted brand font. */
-  font: 550 11px/12px var(--sans);
-  letter-spacing: 0.125em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }

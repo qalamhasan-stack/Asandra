@@ -117,7 +117,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
     const care = stage.querySelector<HTMLElement>('.paths')!
     const panels = stage.querySelectorAll<HTMLElement>('.panels article')
     const labels = stage.querySelectorAll<HTMLElement>('.specimen span')
-    const ring = stage.querySelector<SVGCircleElement>('.progress-ring circle')!
+    const progress = stage.querySelector<SVGRectElement>('.scene-progress rect')!
     const narrow = matchMedia('(width <= 760px)')
     const tall = matchMedia('(max-width: 760px) and (max-aspect-ratio: 7/10)')
     // The timeline covers entry through exit. Convert that percentage to the
@@ -183,7 +183,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       copy.style.transform = `translateY(${-exit}svh)`
       actions.style.transform = tall.matches ? `translateY(${-2 * exit}svh)` : ''
       shift(care, media.matches ? 0 : (narrow.matches ? 2 : 8) * (1 - ease((p - 0.23) / 0.45)))
-      ring.style.strokeDashoffset = String(1 - p / 3)
+      progress.style.strokeDashoffset = String(1 - p / 3)
       for (let i = 0; i < panels.length; i++) {
         const d = p - i - 1
         const move = media.matches ? 0 : Math.sign(d) * ease((Math.abs(d) - 0.23) / 0.5)
@@ -320,12 +320,10 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
                 index === 3 ? document.querySelector('#featured')?.scrollIntoView() : go(index + 1)
               }
             >
-              <span className="circle">
-                <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" className="progress-ring">
-                  <circle cx="22" cy="22" r="21" pathLength="1" />
-                </svg>
-                <ArrowDown size={18} />
-              </span>
+              <svg aria-hidden="true" className="scene-progress" fill="none">
+                <rect width="100%" height="100%" pathLength="1" />
+              </svg>
+              <ArrowDown size={18} />
               <span>{index === 3 ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
             </button>
           </div>

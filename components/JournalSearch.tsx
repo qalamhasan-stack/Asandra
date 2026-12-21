@@ -116,7 +116,6 @@ export default function JournalSearch() {
       <div className={styles.explore}>
         <form
           role="search"
-          className={styles.search}
           onSubmit={(event) => {
             event.preventDefault()
             setBrowse(!query.trim())
@@ -124,64 +123,66 @@ export default function JournalSearch() {
             requestAnimationFrame(() => results.current?.focus())
           }}
         >
-          <label htmlFor="jq" className="sr">
-            Ask a question
-          </label>
-          <Search size={22} aria-hidden />
-          <input
-            type="search"
-            id="jq"
-            ref={input}
-            value={query}
-            placeholder="Ask a question"
-            autoComplete="off"
-            maxLength={160}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setBrowse(false)
-              setLimit(pageSize)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault()
-                reset()
-              }
-            }}
-          />
-          {query && (
-            <button
-              className={styles.clear}
-              type="button"
-              aria-label="Clear question"
-              onClick={() => {
-                setQuery('')
+          <div className={styles.search}>
+            <label htmlFor="jq" className="sr">
+              Ask a question
+            </label>
+            <Search size={22} aria-hidden />
+            <input
+              type="search"
+              id="jq"
+              ref={input}
+              value={query}
+              placeholder="Ask a question"
+              autoComplete="off"
+              maxLength={160}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setBrowse(false)
                 setLimit(pageSize)
-                input.current?.focus()
               }}
-            >
-              <X size={18} />
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault()
+                  reset()
+                }
+              }}
+            />
+            {query && (
+              <button
+                data-icon-button=""
+                type="button"
+                aria-label="Clear question"
+                onClick={() => {
+                  setQuery('')
+                  setLimit(pageSize)
+                  input.current?.focus()
+                }}
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          <div className={styles.topics} role="group" aria-label="Topics">
+            <button className="pill" type="submit">
+              Search <ArrowRight aria-hidden />
             </button>
-          )}
-          <button className="pill" type="submit">
-            Search <ArrowRight aria-hidden />
-          </button>
+            {topics.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={topic === name}
+                onClick={() => {
+                  setTopic(name)
+                  setBrowse(name === 'All' && !query.trim())
+                  setLimit(pageSize)
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         </form>
-        <div className={styles.topics} role="group" aria-label="Topics">
-          {topics.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={topic === name}
-              onClick={() => {
-                setTopic(name)
-                setBrowse(name === 'All' && !query.trim())
-                setLimit(pageSize)
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
         <div className={styles.often}>
           <span>Often asked</span>
           {oftenAsked.map(([question, href]) => (

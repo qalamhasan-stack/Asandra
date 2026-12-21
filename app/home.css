@@ -656,7 +656,7 @@
     font-size: calc(6.5vw * var(--type-scale));
   }
   .steps-intro .text-link {
-    width: max-content;
+    grid-column: 1 / -1;
     margin: 0;
   }
   .page-index #how > div:nth-child(2) {
@@ -699,9 +699,6 @@
     padding-block: 14px 18px;
     background: white;
     box-shadow: 0 -12px 0 0 white;
-  }
-  .steps-intro .text-link {
-    font-size: calc(14px * var(--type-scale));
   }
 }
 @media (max-height: 620px) {

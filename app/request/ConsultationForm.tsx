@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check, CircleCheck, LockKeyhole, Phone } from 'lucide-react'
+import { Check, CircleCheck, LockKeyhole, Phone } from 'lucide-react'
 import { fields, offices, options, validate, type Errors } from './consultation'
 import styles from './request.module.css'
 
@@ -209,7 +209,7 @@ export default function ConsultationForm() {
           </div>
         </fieldset>
         <button type="submit" className={styles.submit} disabled={!ready || pending}>
-          {pending ? 'Sending' : 'Request a consultation'} <ArrowRight size={20} aria-hidden="true" />
+          {pending ? 'Sending' : 'Request a consultation'}
         </button>
         {(status === 'error' || status === 'unavailable') && (
           <div ref={message} tabIndex={-1} className={styles.message} role="alert">

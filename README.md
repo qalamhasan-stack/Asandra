@@ -16,9 +16,9 @@ Use Node.js 24 and npm. From a fresh checkout run `npm ci` and then `npm run dev
 
 The `main` branch holds source files. The `gh-pages` branch holds the complete contents of `out/` from the Pages build. A Pages release replaces that branch's file tree with the verified export. Git history remains available. Static builds offer phone contact and do not send or store form data. For online requests, deploy the Next.js server with the [consultation delivery settings](app/request/README.md). Static export is selected automatically in a Cloudflare Pages build.
 
-## Button motion
+## Button size and motion
 
-Native `<button>` elements and controls with `role="button"` inherit the hover fill, keyboard focus, press scale and ripple. Use `className="button"` on a link or button for the rectangular header style. The existing `pill`, `text-link` and circular buttons share the effect. For a custom control, put `data-button` on its visible surface and keep its native keyboard behavior.
+Native `<button>` elements and controls with `role="button"` use the header's square-cornered 225 × 40 px size, uppercase label, hover fill, keyboard focus, press scale and ripple. Use `className="button"` for links styled as actions. The existing `pill` and `text-link` variants share the same dimensions. Groups can narrow together to fit a small screen. Use `data-icon-button=""` on icon-only buttons for a 40 × 40 px square and supply an accessible name. For a custom control, put `data-button` on its visible surface and keep its native keyboard behavior.
 
 The styles live in `app/buttons.css`. Reserve `::before` for the fill and use `--button-fill` to adjust contrast on a colored surface. `components/ButtonMotion.tsx` handles ripples through one set of document listeners, including controls added after navigation. Reduced motion keeps the color feedback without the sweep, scale or ripple.
 

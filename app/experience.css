@@ -20,10 +20,6 @@
   justify-content: space-between;
   margin-bottom: 14px;
 }
-.film-modal button {
-  gap: 9px;
-  font-size: calc(14px * var(--type-scale));
-}
 .film-modal video {
   aspect-ratio: 16/9;
   width: 100%;
@@ -179,33 +175,29 @@
   align-items: center;
 }
 .intro-actions {
-  gap: 32px;
+  gap: 12px;
 }
 .intro-actions .pill {
   --button-fill: var(--sage);
-  color: var(--navy);
   background: white;
-  min-height: 56px;
-  padding: 13px 25px;
-  font-size: calc(15px * var(--type-scale));
+}
+.film-button,
+.film-modal button,
+.scroll-cue,
+.path-copy button {
+  background: transparent;
+  border: 1px solid var(--hair);
 }
 .film-button {
-  padding-right: 10px;
-  margin-right: -10px;
-  border-radius: 6px;
-  gap: 12px;
-  font-size: calc(15px * var(--type-scale));
-  font-weight: 530;
-  letter-spacing: -0.025em;
+  justify-content: start;
+  padding: 0;
+  gap: 14px;
 }
 .film-preview {
-  width: 106px;
-  aspect-ratio: var(--cinema);
+  width: 40%;
+  height: 100%;
   position: relative;
   overflow: hidden;
-  border-radius: 6px;
-  outline: 1px solid #ffffff60;
-  outline-offset: -1px;
   display: flex;
   align-items: center;
   background: var(--ink);
@@ -237,14 +229,11 @@
   justify-content: space-between;
 }
 .scene-steppers {
-  --step: 52px;
+  --step: calc(var(--button-height) + 8px);
   position: relative;
 }
 .scene-controls .motion-toggle {
-  width: 44px;
-  height: 44px;
   color: #e1edf6;
-  border-color: transparent;
   margin-left: auto;
   margin-right: clamp(12px, 1.8vw, 30px);
 }
@@ -268,34 +257,21 @@
 }
 .scroll-cue {
   --button-transform: 0.45s var(--ease);
-  border-radius: 100px;
-  padding: 2px 10px 2px 2px;
-  margin: -2px -10px -2px -2px;
-  gap: 14px;
-  font-size: calc(11px * var(--type-scale));
-  letter-spacing: 0.145em;
-  text-transform: uppercase;
-  font-weight: 550;
+  position: relative;
 }
 .scene-steppers > .circle + .scroll-cue {
   transform: translateX(var(--step));
 }
-.scene-steppers .circle {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
-  width: 42px;
-}
-.scroll-cue .circle {
-  position: relative;
-}
-.scroll-cue .progress-ring {
+.scroll-cue .scene-progress {
   position: absolute;
-  inset: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
-  transform: rotate(-90deg);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   stroke: #afe3c9;
+  stroke-width: 3px;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
+  pointer-events: none;
 }
 .scroll-cue .lucide-arrow-down {
   animation: point-down 3.3s var(--ease) infinite;
@@ -312,35 +288,14 @@
   }
 }
 .path-copy {
-  gap: clamp(18px, 2.3vw, 42px);
+  gap: 8px;
 }
 .path-copy button {
-  position: relative;
-  padding-inline: 6px;
-  margin-inline: -6px;
-  min-height: 42px;
-  font-size: calc(clamp(14px, 1.1vw, 18px) * var(--type-scale));
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.path-copy button::after {
-  content: '';
-  height: 1px;
-  position: absolute;
-  bottom: 0;
-  left: 6px;
-  right: 6px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.48s var(--ease);
-}
-.path-copy button:hover::after,
-.path-copy [aria-pressed='true']::after {
-  transform: scaleX(1);
+  width: min(var(--button-width), (86vw - 370px) / 3);
 }
 .path-copy [aria-pressed='true'] {
-  color: #b6e5cc;
+  color: var(--navy);
+  background: var(--paper);
 }
 .paths {
   position: absolute;
@@ -470,19 +425,21 @@
   .intro p {
     font-size: calc(1.68vw * var(--type-scale));
   }
-  .intro-actions .pill {
-    font-size: calc(14px * var(--type-scale));
-    min-height: 48px;
-    padding-inline: 20px;
-  }
   .intro-actions {
-    gap: 22px;
+    width: 44vw;
+  }
+  .intro-actions > :is(.pill, .film-button) {
+    width: min(var(--button-width), (100% - 12px) / 2);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .path-copy button {
+    padding-inline: 4px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
   .film-button {
-    font-size: calc(14px * var(--type-scale));
-  }
-  .film-preview {
-    width: 88px;
+    gap: 8px;
   }
   .path-heading span + span::before {
     width: 20px;
@@ -502,21 +459,12 @@
   .intro {
     top: 49%;
   }
-  .intro-actions {
-    gap: 14px;
-  }
   .intro p {
     max-width: 39vw;
     font-size: calc(clamp(16px, 2vw, 20px) * var(--type-scale));
   }
   .wide-break {
     display: none;
-  }
-  .intro-actions .pill {
-    padding-inline: 16px;
-  }
-  .film-button {
-    gap: 7px;
   }
 }
 @media (min-width: 761px) and (max-height: 770px) {
@@ -537,7 +485,6 @@
   }
   .panels .text-link {
     margin-top: 14px;
-    font-size: calc(14px * var(--type-scale));
   }
   .scene-controls {
     bottom: 3svh;
@@ -582,31 +529,18 @@
   }
   .intro-actions {
     justify-content: center;
-    gap: 22px;
   }
-  .intro-actions .pill {
-    font-size: calc(13px * var(--type-scale));
-    min-height: 45px;
-    padding-inline: 18px;
-  }
-  .film-button {
-    font-size: calc(13px * var(--type-scale));
-    gap: 9px;
-  }
-  .film-preview {
-    width: min(21vw, 84px);
-  }
-  .film-button svg {
-    width: 12px;
+  .intro-actions > :is(.pill, .film-button) {
+    width: min(var(--button-width), 44vw - 6px);
   }
   .scene-controls {
     bottom: 2.2svh;
-    left: 5vw;
-    right: 5vw;
-    gap: 5px;
+    left: 4vw;
+    right: 4vw;
+    gap: 6px;
   }
   .scene-steppers {
-    --step: 38px;
+    --step: calc(var(--button-height) + 6px);
   }
   .scene-controls .motion-toggle {
     margin: 0 auto 0 0;
@@ -615,25 +549,23 @@
     margin-right: var(--step);
   }
   .scroll-cue {
-    gap: 4px;
-    padding-right: 2px;
-    margin-right: -2px;
+    width: var(--button-height);
+    padding: 0;
   }
-  .scene-steppers .circle {
-    width: 34px;
-  }
-  .scene-steppers svg {
-    width: 16px;
-  }
-  .scroll-cue span + span {
+  .scroll-cue span {
     display: none;
   }
   .path-copy {
-    gap: clamp(12px, 4vw, 28px);
+    flex: 1;
+    max-width: calc(3 * var(--button-width) + 12px);
+    gap: 6px;
   }
   .path-copy button {
-    font-size: calc(clamp(12px, 3.35vw, 15px) * var(--type-scale));
-    min-height: 38px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
   .paths {
     top: 48%;
@@ -675,9 +607,7 @@
     min-height: 28px;
   }
   .panels .text-link {
-    font-size: calc(14px * var(--type-scale));
     margin-top: 1.5svh;
-    padding: 5px 0;
   }
   .specimen {
     transform: translate(-50%, -3.25svh);
@@ -686,6 +616,36 @@
   }
   .specimen span {
     font-size: calc(9px * var(--type-scale));
+  }
+}
+@media (max-width: 500px) {
+  .intro-actions > :is(.pill, .film-button) {
+    font-size: 10px;
+    letter-spacing: 0.065em;
+  }
+  .film-button {
+    gap: 7px;
+  }
+  .film-preview {
+    width: 35%;
+  }
+}
+@media (max-width: 400px) {
+  .scene-controls {
+    left: 2vw;
+    right: 2vw;
+    gap: 3px;
+  }
+  .scene-steppers {
+    --step: calc(var(--button-height) + 3px);
+  }
+  .path-copy {
+    gap: 3px;
+  }
+  .path-copy button {
+    padding-inline: 0;
+    font-size: 9px;
+    letter-spacing: 0;
   }
 }
 @media (max-width: 760px) and (max-height: 780px) {
@@ -706,7 +666,6 @@
   }
   .panels .text-link {
     margin-top: 9px;
-    font-size: calc(13px * var(--type-scale));
   }
   .panels li a {
     font-size: calc(12px * var(--type-scale));
@@ -742,18 +701,8 @@
   .panels h2 em {
     white-space: nowrap;
   }
-  .intro-actions .pill {
-    min-height: 41px;
-    padding-block: 9px;
-  }
-  .film-preview {
-    width: min(21vw, 75px);
-  }
   .scene-controls {
     bottom: 1.1svh;
-  }
-  .path-copy {
-    gap: 12px;
   }
 }
 @media (max-width: 760px) and (max-height: 645px) {
@@ -835,12 +784,6 @@
     width: 100%;
     padding-top: calc(0.51 * var(--hero-height));
     justify-content: center;
-  }
-  .intro-actions {
-    gap: 16px;
-  }
-  .intro .pill {
-    padding-inline: 12px;
   }
   .intro p {
     font-size: calc(min(3.75vw, 16px) * var(--type-scale));

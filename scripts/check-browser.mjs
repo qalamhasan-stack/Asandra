@@ -55,6 +55,25 @@ async function inspect() {
           const incorrectSizes = [...document.querySelectorAll(titles)]
             .filter((el) => Math.abs(parseFloat(getComputedStyle(el).fontSize) - expected) > 0.02)
             .map((el) => [el.textContent.slice(0, 40), getComputedStyle(el).fontSize])
+          const buttons = document.querySelectorAll(
+            'button, [role="button"], .button, .pill, .text-link, a.circle, .play-mark, [data-button]',
+          )
+          const incorrectButtons = [...buttons]
+            .filter((el) => {
+              if (!el.offsetWidth) return false
+              const icon = el.matches(
+                '.circle, .play-mark, .menu-toggle, .nav-group button, [data-icon-button]',
+              )
+              const width = icon ? 40 : innerWidth >= 1280 ? 225 : null
+              return (
+                getComputedStyle(el).borderRadius !== '0px' ||
+                el.offsetHeight !== 40 ||
+                el.offsetWidth > 225 ||
+                (width !== null && el.offsetWidth !== width) ||
+                el.scrollWidth > el.clientWidth + 1
+              )
+            })
+            .map((el) => [el.className, el.textContent.slice(0, 32), el.offsetWidth, el.offsetHeight])
           const els = [...document.querySelectorAll('header, main *, footer *')].filter((el) => {
             const rect = el.getBoundingClientRect()
             return (
@@ -69,6 +88,7 @@ async function inspect() {
             total: document.body.scrollWidth,
             heading: document.querySelectorAll('h1').length,
             incorrectSizes,
+            incorrectButtons,
             examples: els
               .slice(0, 3)
               .map((el) => el.tagName + ' ' + el.className + ' ' + el.textContent.slice(0, 25)),
@@ -76,7 +96,13 @@ async function inspect() {
         },
         { titles, expected },
       )
-      if (!report.flush || report.total > width + 1 || report.heading !== 1 || report.incorrectSizes.length)
+      if (
+        !report.flush ||
+        report.total > width + 1 ||
+        report.heading !== 1 ||
+        report.incorrectSizes.length ||
+        report.incorrectButtons.length
+      )
         failures.add(slug + ' ' + width + ' ' + JSON.stringify(report))
     }
   }
@@ -86,20 +112,20 @@ async function inspect() {
 async function checkButtonMotion(page) {
   await page.waitForSelector('.page-index[data-motion]', { state: 'attached' })
   const consult = await page.waitForSelector('.topbar .nav-consult')
-  const dimensions = await consult.evaluate((el) => {
-    const css = getComputedStyle(el)
-    return [el.offsetWidth, el.offsetHeight, css.borderRadius, css.textTransform]
-  })
-  assert.deepEqual(dimensions, [225, 40, '0px', 'uppercase'])
   await consult.evaluate((el) => el.addEventListener('click', (e) => e.preventDefault(), { once: true }))
   const probe = await page.evaluateHandle(() => {
     const button = document.createElement('button')
     button.type = 'button'
     button.textContent = 'New button'
-    button.style.cssText = 'position:fixed;top:100px;left:20px;z-index:100;padding:12px'
+    button.style.cssText = 'position:fixed;top:100px;left:20px;z-index:100'
     return document.body.appendChild(button)
   })
   for (const control of [consult, probe]) {
+    const dimensions = await control.evaluate((el) => {
+      const css = getComputedStyle(el)
+      return [el.offsetWidth, el.offsetHeight, css.borderRadius, css.textTransform]
+    })
+    assert.deepEqual(dimensions, [225, 40, '0px', 'uppercase'])
     const resting = await control.evaluate((el) => {
       const fill = getComputedStyle(el, '::before')
       return [fill.backgroundColor, fill.transitionDuration, new DOMMatrix(fill.transform).m42 > 0]

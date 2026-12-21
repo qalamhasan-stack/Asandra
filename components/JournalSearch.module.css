@@ -50,12 +50,6 @@
 .search:focus-within {
   border-color: var(--sage);
 }
-.search :global(.pill) {
-  min-height: 46px;
-  gap: 16px;
-  padding: 12px 19px;
-}
-
 .search input {
   flex: 1;
   min-width: 0;
@@ -75,29 +69,19 @@
 .search input::-webkit-search-cancel-button {
   display: none;
 }
-.clear {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 44px;
-  margin-inline: -10px;
-}
-
 .topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--button-width)));
+  gap: 8px;
   margin-top: 22px;
 }
-
-.topics button {
-  min-height: 44px;
-  padding: 8px clamp(13px, 1.3vw, 24px);
-  border-radius: 50px;
+.search button,
+.topics button[aria-pressed],
+.status button {
+  background: transparent;
+  color: inherit;
   border: 1px solid var(--hair);
-  font-size: calc(13px * var(--type-scale));
 }
-
 .topics button:hover {
   border-color: var(--sage);
 }
@@ -118,8 +102,7 @@
   letter-spacing: 0.16em;
 }
 .often a,
-.status,
-.status button {
+.status {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -148,7 +131,7 @@
   color: var(--sage);
 }
 .status button {
-  min-height: 44px;
+  max-width: 50%;
 }
 .results ul {
   list-style: none;
@@ -222,11 +205,6 @@
     gap: 5px;
     margin-top: 16px;
   }
-  .topics button {
-    flex: 1 0 auto;
-    font-size: calc(12px * var(--type-scale));
-    padding: 7px 8px;
-  }
   .search {
     gap: 8px;
     padding-bottom: 10px;
@@ -234,30 +212,10 @@
   .search > svg {
     width: 18px;
   }
-  .search :global(.pill) {
-    font-size: calc(13px * var(--type-scale));
-    padding: 11px 15px;
-    min-height: 44px;
-  }
-  .search :global(.pill) svg {
-    display: none;
-  }
-  .clear {
-    margin-inline: -6px;
-  }
   .often {
     margin-top: 30px;
   }
   .often a {
     font-size: calc(14px * var(--type-scale));
-  }
-}
-
-@media (max-width: 355px) {
-  .topics {
-    gap: 3px;
-  }
-  .topics button {
-    padding-inline: 5px;
   }
 }

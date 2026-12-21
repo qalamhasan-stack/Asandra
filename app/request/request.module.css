@@ -131,8 +131,8 @@
   outline-offset: 4px;
 }
 .choices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--button-width)), var(--button-width)));
   gap: 10px;
 }
 .choices label {
@@ -150,16 +150,11 @@
   cursor: inherit;
 }
 .choices span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   border: 1px solid var(--line);
-  min-height: 46px;
-  padding: 11px 17px;
-  border-radius: 40px;
-  color: var(--navy);
-  font-size: calc(14px * var(--type-scale));
-  line-height: 1.35;
+  gap: 8px;
+  justify-content: start;
+  text-align: left;
+  letter-spacing: 0.09em;
 }
 .choices svg {
   color: transparent;
@@ -167,7 +162,6 @@
   height: 16px;
   flex-shrink: 0;
   border: 1px solid #83909a;
-  border-radius: 50%;
 }
 .choices input:checked + span {
   border-color: var(--navy);
@@ -242,21 +236,7 @@
 }
 
 .submit {
-  display: inline-flex;
-  gap: 32px;
-  align-items: center;
-  justify-content: center;
-  min-height: 58px;
   margin-top: 30px;
-  padding: 16px 27px;
-  border: none;
-  border-radius: 40px;
-  color: white;
-  background: var(--navy);
-  font: inherit;
-  font-size: calc(15px * var(--type-scale));
-  font-weight: 500;
-  cursor: pointer;
 }
 .submit:disabled {
   cursor: wait;
@@ -276,14 +256,6 @@
 }
 .confirmation button {
   margin-top: 22px;
-  background: transparent;
-  border: none;
-  color: var(--navy);
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  min-height: 44px;
 }
 .message {
   margin-top: 28px;
@@ -321,10 +293,6 @@
   .intro > p:last-child {
     max-width: 54ch;
   }
-  .choices span {
-    font-size: calc(13px * var(--type-scale));
-    padding-inline: 13px;
-  }
 }
 @media (max-width: 540px) {
   .fields {
@@ -339,11 +307,6 @@
   }
   .addresses {
     grid-template-columns: 1fr;
-  }
-  .submit {
-    width: 100%;
-    padding-inline: 15px;
-    gap: 14px;
   }
 }
 @media (forced-colors: active) {
