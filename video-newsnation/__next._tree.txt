@@ -1,7 +1,7 @@
-:HL["/Asandra/_next/static/chunks/0rw126zt0slik.css","style"]
+:HL["/Asandra/_next/static/chunks/2d_y1nf0sxw5y.css","style"]
 :HL["/Asandra/_next/static/media/inter-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/Asandra/_next/static/chunks/1ihvsg6c2x_a8.css","style"]
 :HL["/Asandra/media/brand/logo-white.942428f95932e79c.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"video-newsnation","s":["api","request"]},"h":131136,"c":"$Q2"}]]
-0:{"b":"aJpfTYWcocrOCLQcPS_sa","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"19iVGhoNPTUiZ0Ttk8Z48","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
