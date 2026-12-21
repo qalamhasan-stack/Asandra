@@ -191,35 +191,6 @@ a:is(:hover, :focus-visible) .duration {
   letter-spacing: -0.06em;
   margin-bottom: 3px;
 }
-.featured {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3vw;
-  padding: 46px var(--gutter);
-  border-bottom: 1px solid var(--line);
-}
-.featured .label {
-  flex: none;
-}
-.featured a {
-  display: block;
-}
-.featured img {
-  width: auto;
-  height: auto;
-  max-height: 44px;
-  max-width: 11vw;
-  filter: grayscale(1) brightness(0.55);
-  opacity: 0.76;
-  transition:
-    filter 0.3s,
-    opacity 0.3s;
-}
-.featured a:hover img {
-  filter: none;
-  opacity: 1;
-}
 .features,
 .section-locations > div:nth-child(2),
 .team-grid,
@@ -1091,24 +1062,6 @@ a:is(:hover, :focus-visible) .duration {
   .section-how span:nth-child(2) {
     margin-top: -5px;
   }
-  .featured {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px 20px;
-    padding-block: 32px;
-    justify-items: center;
-  }
-  .featured img {
-    max-width: 100%;
-    max-height: 34px;
-  }
-  .featured .label {
-    font-size: calc(9px * var(--type-scale));
-    letter-spacing: 0.1em;
-  }
-  .featured .label::before {
-    display: none;
-  }
   .numbers {
     gap: 12px;
     padding-block: 22px;
@@ -1182,14 +1135,6 @@ a:is(:hover, :focus-visible) .duration {
   }
   .prose > .label:first-child {
     margin-top: 0;
-  }
-}
-.featured img[src$='.svg'] {
-  width: 11vw;
-}
-@media (max-width: 760px) {
-  .featured img[src$='.svg'] {
-    width: 100%;
   }
 }
 @media (max-width: 760px) {

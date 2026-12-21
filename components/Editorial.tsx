@@ -117,25 +117,38 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
 }
 
 const press = [
-  ['health-uncensored-with-dr-drew.png', 'drdrew'],
-  ['newsnation.svg', 'newsnation'],
-  ['the-doctors.png', 'thedoctors'],
-  ['daily-mail-tv.svg', 'dailymail'],
-  ['la-times-studios.svg', 'livingwell'],
-]
+  ['health-uncensored-with-dr-drew.png', 'drdrew', 626, 317],
+  ['newsnation.svg', 'newsnation', 1500, 269],
+  ['the-doctors.png', 'thedoctors', 320, 93],
+  ['daily-mail-tv.svg', 'dailymail', 1000, 158],
+  ['la-times-studios.svg', 'livingwell', 893, 112],
+] as const
 function Featured({ body }: { body: Block[] }) {
   return (
-    <section className="featured" id="featured">
-      <div className="label">{blocks(body.slice(0, 1))}</div>
-      {press.map(([img, slug], i) => (
-        <Link prefetch={false} key={slug} href={'/video-' + slug}>
-          <img
-            loading="lazy"
-            src={mediaURL('/assets/logos/' + img)}
-            alt={(body[i + 1] as Exclude<Block, string>).children?.join('')}
-          />
-        </Link>
-      ))}
+    <section className="featured" id="featured" aria-labelledby="press-label">
+      <div className="press-row">
+        <div id="press-label">{blocks(body.slice(0, 1))}</div>
+        <div className="press-logos">
+          <div className="press-track">
+            {/* A wide viewport shows slightly more than one complete set. */}
+            {[0, 1, 2].map((copy) => (
+              <div className="press-set" key={copy} aria-hidden={copy > 0 || undefined}>
+                {press.map(([img, slug, width, height], i) => (
+                  <Link key={slug} href={'/video-' + slug} prefetch={false} tabIndex={copy ? -1 : undefined}>
+                    <img
+                      loading="lazy"
+                      width={width}
+                      height={height}
+                      src={mediaURL('/assets/logos/' + img)}
+                      alt={copy ? '' : childrenOf(body[i + 1]).join('')}
+                    />
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

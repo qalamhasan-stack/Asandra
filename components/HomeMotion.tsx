@@ -15,6 +15,7 @@ export default function HomeMotion() {
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.querySelector<HTMLElement>('.page-index')!
+    const press = root.querySelector<HTMLElement>('#featured')!
     const steps = root.querySelector<HTMLElement>('#how')!
     const places = root.querySelector<HTMLElement>('#locations')!
     const rows = [...steps.querySelectorAll<HTMLElement>('#how > div:nth-child(2) > div')]
@@ -24,7 +25,6 @@ export default function HomeMotion() {
     const nodes = [
       ...document.querySelectorAll<HTMLElement>(
         [
-          '#featured a',
           '#doctor > div:first-child',
           '#doctor .numbers > div',
           '.page-index .features > a',
@@ -87,6 +87,18 @@ export default function HomeMotion() {
       { rootMargin: '50% 0px' },
     )
     nodes.forEach((node) => observer.observe(node))
+    const pressObserver = new IntersectionObserver(([entry]) => {
+      press.toggleAttribute('data-visible', entry.isIntersecting)
+      if (entry.isIntersecting) press.setAttribute('data-seen', '')
+    })
+    function revealLogo(event: FocusEvent) {
+      const link = event.target
+      if (link instanceof HTMLAnchorElement && link.matches(':focus-visible')) {
+        link.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+      }
+    }
+    press.addEventListener('focusin', revealLogo)
+    pressObserver.observe(press)
     const resize = new ResizeObserver(request)
     resize.observe(root)
     draw()
@@ -95,6 +107,8 @@ export default function HomeMotion() {
     media.addEventListener('change', request)
     return () => {
       observer.disconnect()
+      pressObserver.disconnect()
+      press.removeEventListener('focusin', revealLogo)
       resize.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', request)

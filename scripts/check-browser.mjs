@@ -98,6 +98,23 @@ async function checkMedia(width) {
   })
   assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
   assert.ok(portraits[0].includes(width === 390 ? 'portrait-center.' : 'portrait-blue.'))
+  const strip = page.locator('#featured')
+  await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForSelector('#featured[data-visible]')
+  assert.equal((await strip.boundingBox()).height, 119)
+  assert.equal(await strip.getByRole('link').count(), 5)
+  const track = strip.locator('.press-track')
+  const animation = await track.evaluate((el) => {
+    const style = getComputedStyle(el)
+    return [style.animationDuration, style.animationTimingFunction, style.animationPlayState]
+  })
+  assert.deepEqual(animation, ['38s', 'linear', 'running'])
+  await strip.locator('.press-logos').hover()
+  assert.equal(await track.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(await track.evaluate((el) => getComputedStyle(el).animationName), 'none')
+  assert.equal(await strip.locator('.press-set:visible').count(), 1)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/journal')
   for (const id of ['pam', 'antonio']) {
     const player = page
