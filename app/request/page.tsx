@@ -24,7 +24,7 @@ export default function RequestPage() {
         </div>
         <ConsultationForm />
         <aside className={styles.offices} aria-label="Clinic contact information">
-          <Photo src="/assets/img/recep.jpg" alt="" sizes="(max-width:930px) 88vw, 35vw" />
+          <Photo src="/banners/recep.webp" alt="" sizes="(max-width:930px) 88vw, 35vw" />
           <div className={styles.addresses}>
             {offices.map((office) => (
               <div key={office.name}>

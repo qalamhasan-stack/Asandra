@@ -18,10 +18,11 @@ The `main` branch holds source files. The `gh-pages` branch holds the complete c
 
 ## Media and caching
 
-- `media/art` holds the new portrait and illustration masters. The blue opening portrait was supplied directly. The other doctor portraits are AI interpretations of the supplied reference photos. `media/photos` and `media/video` hold the other photography and 12 films.
+- `media/banners` holds 59 AI-generated editorial images, including separate desktop and phone portraits of Dr. Asandra based on the supplied references. The staff portraits have expanded backgrounds. The clinic and consultation scenes are illustrative. `media/photos` and `media/art` retain the earlier source material outside the published site.
+- `media/covers` holds 13 illustrated covers featuring Dr. Asandra. The interviews, keynote, patient accounts and homepage film use the 12 original recordings in `media/video`. The cover scenes are promotional artwork.
 - `media/brand` holds Inter with its license, the supplied gradient, and wordmarks traced from the brand guide. The single variable Inter file is self-hosted through Next.js.
 - `scripts/prepare-media.mjs` generates AVIF and WebP sizes with Sharp. Only generated assets are served. The originals, generated catalog and published derivatives are kept separate. To replace a picture, replace its master, run `npm run media` and rebuild. The content and encoding settings determine the new URL.
-- Photographs use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Two close studio headshots have extended CSS backgrounds to keep faces visible. Video posters retain their original proportions.
+- Banners and video covers use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Videos retain their original proportions during playback. Portrait stories open in a tall player.
 - The shared `--type-scale` in `app/globals.css` applies the 15% reduction to fixed and fluid font sizes. Leave inherited sizes unscaled to avoid applying it twice.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Videos have fast-start metadata and use on-demand playback. No consultation data is cached.
 - The homepage prioritizes the portrait. Other photos load lazily, links do not download all their targets in advance, and the full-width particle wave runs only while its scene is visible. For reduced motion and short screens, the care paths are laid out vertically.
@@ -31,7 +32,7 @@ The `main` branch holds source files. The `gh-pages` branch holds the complete c
 
 Shared navigation is in `components/navigation.ts`. The homepage sequence lives in `components/Experience.tsx` and `components/HomeMotion.tsx`. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
 
-The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy, Joe and Ali have initials where the original media was unavailable. Footer policy labels remain text pending destinations.
+The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy and Joe have editorial images of their locations' desks because reference headshots were unavailable. Ali's story has a still cover without a play control because the original site supplied no recording. Footer policy labels remain text pending destinations.
 
 ## Verification
 

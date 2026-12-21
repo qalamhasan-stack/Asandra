@@ -187,18 +187,31 @@
   font-weight: 530;
   letter-spacing: -0.025em;
 }
-.film-button .circle {
-  border: 1px solid #ffffff78;
-  width: 50px;
-  padding-left: 2px;
-  background: #ffffff12;
+.film-preview {
+  width: 106px;
+  aspect-ratio: var(--cinema);
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  outline: 1px solid #ffffff60;
+  outline-offset: -1px;
+  display: flex;
+  align-items: center;
+  background: var(--ink);
 }
-.film-button:hover .circle {
-  background: white;
-  color: var(--navy);
-  transform: scale(1.08);
+.film-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.65s var(--ease);
+}
+.film-button:hover img {
+  scale: 1.025;
 }
 .film-button svg {
+  position: absolute;
+  left: 12%;
+  filter: drop-shadow(0 1px 5px #031428);
   width: 14px;
 }
 .film-modal button {
@@ -464,8 +477,8 @@
   .film-button {
     font-size: calc(14px * var(--type-scale));
   }
-  .film-button .circle {
-    width: 44px;
+  .film-preview {
+    width: 88px;
   }
   .path-heading h2::before {
     width: 20px;
@@ -540,6 +553,7 @@
   }
   .portrait {
     top: max(66px, 29% - 50vw / var(--cinema));
+    mask-image: linear-gradient(transparent, #000 5%, #000 76%, transparent);
   }
   .intro-art:after {
     background: linear-gradient(transparent 38%, #08203e55 54%, transparent 72%);
@@ -580,8 +594,8 @@
     font-size: calc(13px * var(--type-scale));
     gap: 9px;
   }
-  .film-button .circle {
-    width: 41px;
+  .film-preview {
+    width: min(21vw, 84px);
   }
   .film-button svg {
     width: 12px;
@@ -733,8 +747,8 @@
     min-height: 41px;
     padding-block: 9px;
   }
-  .film-button .circle {
-    width: 37px;
+  .film-preview {
+    width: min(21vw, 75px);
   }
   .scene-controls {
     bottom: 1.1svh;
@@ -853,7 +867,7 @@
     top: calc(46% - 50vw / var(--cinema));
   }
   .intro-art {
-    transform-origin: 69% 46%;
+    transform-origin: 50% 46%;
   }
   .intro {
     position: relative;

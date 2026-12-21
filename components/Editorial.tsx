@@ -2,7 +2,8 @@ import { createElement, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Play } from 'lucide-react'
 import JournalSearch from './JournalSearch'
-import { Photo, mediaURL, posterURL } from './Media'
+import { Photo, mediaURL } from './Media'
+import VideoPlayer from './VideoPlayer'
 import Contents from './Contents'
 import { CareDial, ReviewReel } from './HomeMotion'
 import content from '@/content/pages.json'
@@ -69,18 +70,23 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
       )
     }
     if (tag === 'br') return <br key={key} />
-    if (tag === 'video')
+    if (tag === 'video') {
+      const story = attrs.className === 'pvid'
       return (
-        <video
-          key={key}
-          {...attrs}
-          src={mediaURL(attrs.src)}
-          poster={attrs.poster ? posterURL(attrs.poster) : undefined}
-          controls
-          playsInline
-          preload="none"
-        />
+        <VideoPlayer key={key} src={mediaURL(attrs.src)} label={attrs['aria-label']} story={story}>
+          <Photo
+            src={attrs.poster}
+            alt=""
+            sizes={
+              story
+                ? '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(28vw, 480px)'
+                : 'min(88vw, 1130px)'
+            }
+            loading={story ? 'lazy' : 'eager'}
+          />
+        </VideoPlayer>
       )
+    }
     if (tag === 'a') {
       if (attrs.href.startsWith('https:'))
         return (
@@ -92,14 +98,6 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
         <Link key={key} {...attrs} href={attrs.href} prefetch={false}>
           {blocks(children, layout)}
         </Link>
-      )
-    }
-    if (attrs.className === 'slot') {
-      const title = String(children[0])
-      return (
-        <div key={key} role="img" aria-label={title} className="slot">
-          {title.split(': ')[1][0]}
-        </div>
       )
     }
     if (tag === 'figure' && JSON.stringify(children).includes('chosen from the review bank')) {

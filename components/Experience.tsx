@@ -32,7 +32,7 @@ const ease = (t: number) => {
   return p * p * (3 - 2 * p)
 }
 
-function Film({ url }: { url: string }) {
+function Film({ url, cover }: { url: string; cover: React.ReactNode }) {
   const modal = useRef<HTMLDialogElement>(null)
   const film = useRef<HTMLVideoElement>(null)
   const [muted, setMuted] = useState(false)
@@ -45,7 +45,8 @@ function Film({ url }: { url: string }) {
         }}
         className="film-button"
       >
-        <span className="circle">
+        <span className="film-preview">
+          {cover}
           <Play size={15} fill="currentColor" />
         </span>
         Watch film
@@ -92,7 +93,9 @@ const captions = [
 ]
 const stackedQuery =
   '(prefers-reduced-motion: reduce), (max-height: 599px), (max-width: 350px) and (max-height: 700px)'
-export default function Experience({ children, filmURL }: { children: React.ReactNode; filmURL: string }) {
+type ExperienceProps = { children: React.ReactNode; filmURL: string; filmCover: React.ReactNode }
+
+export default function Experience({ children, filmURL, filmCover }: ExperienceProps) {
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const progress = useRef(0)
@@ -194,7 +197,7 @@ export default function Experience({ children, filmURL }: { children: React.Reac
             <Link prefetch={false} href="/dr-asandra" className="pill">
               Meet Dr. Asandra
             </Link>
-            <Film url={filmURL} />
+            <Film url={filmURL} cover={filmCover} />
           </div>
         </div>
         <div id="paths" className="paths" inert={!stacked && index === 0}>

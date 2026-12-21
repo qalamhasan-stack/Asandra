@@ -17,8 +17,8 @@ const root = 'public/media'
 const focus = JSON.parse(readFileSync('content/photo-focus.json', 'utf8'))
 const aspect = 2.35
 const sources = {
-  art: '/images',
-  photos: '/assets/img',
+  banners: '/banners',
+  covers: '/covers',
   press: '/assets/logos',
   video: '/assets/video',
   brand: '/brand',
@@ -49,12 +49,9 @@ for (const [group, prefix] of Object.entries(sources)) {
       continue
     }
     const { width, height: originalHeight } = await sharp(src).metadata()
-    const hero = file === 'portrait-blue.png'
-    const closing = file === 'conversation.webp'
+    const hero = name === 'portrait-blue' || name === 'portrait-center'
     const gradient = group === 'brand'
-    // The two studio closeups use a wider CSS backdrop to retain the entire face.
-    const studio = name === 'team_dan' || name === 'team_shimon'
-    const height = gradient || studio ? originalHeight : Math.min(originalHeight, Math.round(width / aspect))
+    const height = gradient ? originalHeight : Math.min(originalHeight, Math.round(width / aspect))
     const crop =
       height === originalHeight
         ? undefined
@@ -65,23 +62,9 @@ for (const [group, prefix] of Object.entries(sources)) {
             height,
           }
     Object.assign(item, { width, height, avif: {}, webp: {} })
-    if (studio) item.focus = focus[name]
-    // A movie poster also appears as a wide card. Keep playback uncropped.
-    if (group === 'photos' && existsSync(join('media/video', name + '.mp4'))) {
-      const id = digest(JSON.stringify({ hash, version, poster: true, sharp: sharp.versions.sharp }))
-      const out = publish(name + '-poster.' + id + '.webp')
-      item.poster = out.slice('public'.length)
-      if (!existsSync(out))
-        jobs.push(async () => {
-          await sharp(src).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 82 }).toFile(out)
-        })
-    }
     const widths = gradient
       ? [1920]
-      : [
-          ...(hero ? [768, 960, 1280] : closing ? [800, 1280] : [480, 800]).filter((w) => w < width * 0.91),
-          width,
-        ]
+      : [...(hero ? [480, 768, 960, 1280] : [480, 800, 1280]).filter((w) => w < width * 0.91), width]
     for (const type of gradient ? ['webp'] : ['avif', 'webp']) {
       const options =
         type === 'avif'
@@ -110,7 +93,8 @@ await Promise.all(
   }),
 )
 // Collect stale renditions only in our generated tree, never source files.
-for (const group of Object.keys(sources)) {
+for (const group of [...Object.keys(sources), 'photos', 'art']) {
+  if (!existsSync(join(root, group))) continue
   for (const file of readdirSync(join(root, group))) {
     const path = join(root, group, file)
     if (!keep.has(path) && /\.[\da-f]{16}\./.test(file)) unlinkSync(path)

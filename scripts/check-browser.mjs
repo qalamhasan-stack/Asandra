@@ -52,9 +52,54 @@ async function inspect() {
   }
   await page.close()
 }
+
+async function checkMedia(width) {
+  const page = await context.newPage()
+  listen(page)
+  page.setDefaultTimeout(8000)
+  await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+  await page.goto('/')
+  const portraits = await page.evaluate(async () => {
+    await document.querySelector('.portrait').decode()
+    return performance
+      .getEntriesByType('resource')
+      .map((r) => r.name)
+      .filter((name) => /portrait-(center|blue)\./.test(name))
+  })
+  assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
+  assert.ok(portraits[0].includes(width === 390 ? 'portrait-center.' : 'portrait-blue.'))
+  await page.goto('/journal')
+  for (const id of ['pam', 'antonio']) {
+    const player = page
+      .locator('.recording-player')
+      .filter({ has: page.locator('video[src*="/' + id + '."]') })
+    await player.locator('.recording-cover').click()
+    await page.waitForFunction(() => document.querySelector('dialog[open] video')?.currentTime > 0)
+    await player.getByRole('button', { name: 'Close video' }).click()
+    await page.waitForFunction(() => [...document.querySelectorAll('dialog video')].every((v) => v.paused))
+  }
+  for (const slug of Object.keys(pages).filter((key) => key.startsWith('video-'))) {
+    await page.goto('/' + slug)
+    const cover = page.locator('.section-recording .recording-cover')
+    await cover.locator('img').evaluate((img) => img.decode())
+    const rect = await cover.boundingBox()
+    assert.ok(Math.abs(rect.width / rect.height - 2.35) < 0.02)
+    await cover.click()
+    await page.waitForFunction(() => document.querySelector('.section-recording video')?.currentTime > 0)
+    assert.equal(
+      await page.locator('.section-recording video').evaluate((v) => getComputedStyle(v).objectFit),
+      'contain',
+    )
+  }
+  console.log(width, 'responsive portrait, video covers, portrait stories and recordings passed')
+  await page.close()
+}
+
 try {
   await Promise.all([inspect(), inspect(), inspect()])
   console.log('Checked 52 pages at four viewport sizes', [...failures])
+  await checkMedia(390)
+  await checkMedia(1440)
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   listen(page)

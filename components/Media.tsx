@@ -9,17 +9,12 @@ type Asset = {
   height?: number
   avif?: Renditions
   webp?: Renditions
-  poster?: string
-  focus?: number
 }
 const files: Record<string, Asset> = manifest
 const base = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 export function mediaURL(path: string) {
   return base + files[path].src
-}
-export function posterURL(path: string) {
-  return base + (files[path].poster || files[path].src)
 }
 
 function candidates(set: Renditions = {}) {
@@ -28,11 +23,24 @@ function candidates(set: Renditions = {}) {
     .join(', ')
 }
 
-type PhotoProps = ImgHTMLAttributes<HTMLImageElement> & { src: string; alt: string; sizes: string }
-export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProps) {
+type PhotoProps = ImgHTMLAttributes<HTMLImageElement> & {
+  src: string
+  mobileSrc?: string
+  alt: string
+  sizes: string
+}
+const narrow = '(width <= 760px)'
+export function Photo({ src, mobileSrc, sizes, alt, loading = 'lazy', ...props }: PhotoProps) {
   const asset = files[src]
+  const mobile = mobileSrc && files[mobileSrc]
   return (
     <picture>
+      {mobile && (
+        <>
+          <source media={narrow} type="image/avif" srcSet={candidates(mobile.avif)} sizes={sizes} />
+          <source media={narrow} type="image/webp" srcSet={candidates(mobile.webp)} sizes={sizes} />
+        </>
+      )}
       <source type="image/avif" srcSet={candidates(asset.avif)} sizes={sizes} />
       <img
         src={mediaURL(src)}
@@ -40,7 +48,6 @@ export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProp
         sizes={sizes}
         width={asset.width}
         height={asset.height}
-        style={asset.focus === undefined ? undefined : { objectPosition: 'center ' + asset.focus + '%' }}
         loading={loading}
         decoding={loading === 'eager' ? 'sync' : 'async'}
         alt={alt}
@@ -50,19 +57,22 @@ export function Photo({ src, sizes, alt, loading = 'lazy', ...props }: PhotoProp
   )
 }
 
-const portrait = '/images/portrait-blue.png'
+const portrait = '/banners/portrait-blue.webp'
+const mobilePortrait = '/banners/portrait-center.webp'
 const portraitSize = '100vw'
 export function PortraitPreload() {
-  return (
+  return [mobilePortrait, portrait].map((src) => (
     <link
+      key={src}
       rel="preload"
       as="image"
       type="image/avif"
+      media={src === mobilePortrait ? narrow : '(width > 760px)'}
       fetchPriority="high"
-      imageSrcSet={candidates(files[portrait].avif)}
+      imageSrcSet={candidates(files[src].avif)}
       imageSizes={portraitSize}
     />
-  )
+  ))
 }
 
 export function Portrait() {
@@ -71,6 +81,7 @@ export function Portrait() {
       <Photo
         className="portrait"
         src={portrait}
+        mobileSrc={mobilePortrait}
         sizes={portraitSize}
         alt=""
         loading="eager"

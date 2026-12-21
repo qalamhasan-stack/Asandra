@@ -5,11 +5,22 @@
  */
 import { load } from 'cheerio'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, parse } from 'node:path'
 
 const folder = process.argv[2] || 'scratch/original'
 const chapters = ['women', 'men', 'longevity', 'dr-asandra']
 const pages = {}
+// Preserve the current art direction and its descriptions during a copy re-import.
+const descriptions = new Map()
+JSON.parse(readFileSync('content/pages.json', 'utf8'), (_, node) => {
+  if (node?.tag === 'img') descriptions.set(node.attrs.src, node.attrs.alt)
+  return node
+})
+const slotImages = {
+  'Portrait: Andy': '/banners/beverly-desk.webp',
+  'Portrait: Joe': '/banners/newport-desk.webp',
+  'Video: Ali': '/covers/ali.webp',
+}
 const tags = new Set(
   'a div h1 h2 h3 h4 p ul ol li span em br strong img video figure blockquote figcaption table thead tr th tbody td details summary'.split(
     ' ',
@@ -81,20 +92,24 @@ for (const file of readdirSync(folder).filter((f) => f.endsWith('.html') && f !=
       '#doctor > div > div:first-child > div:last-child > div:not(.label), #numbers > div > div:first-child',
     )
     .addClass('numbers')
-  const photos = {
-    women: 'A woman in an ivory knit sweater in coastal sunlight',
-    men: 'A man in a navy polo on a sunlit terrace',
-    longevity: 'A couple jogging on a coastal path above the ocean',
-  }
-  if (photos[slug])
+  if (['women', 'men', 'longevity'].includes(slug))
     root
       .find('img')
       .first()
-      .attr({ src: '/images/' + slug + '.webp', alt: photos[slug] })
-  root
-    .find('#doctor img')
-    .first()
-    .attr({ src: '/images/bio.webp', alt: 'Dr. Christopher Asandra in conversation' })
+      .attr('src', slug + '.webp')
+  root.find('#doctor img').first().attr('src', 'bio.webp')
+  root.find('img').each((_, el) => {
+    const name = parse($(el).attr('src')).name
+    const src = ($(el).is('[data-vhref]') ? '/covers/' : '/banners/') + name + '.webp'
+    $(el).attr({ src, alt: descriptions.get(src) ?? '' })
+  })
+  root.find('.slot').each((_, el) => {
+    const src = slotImages[$(el).text().trim()]
+    if (src) $(el).replaceWith($('<img>').attr({ src, alt: descriptions.get(src) ?? '' }))
+  })
+  root.find('video').each((_, el) => {
+    $(el).attr('poster', '/covers/' + parse($(el).attr('src')).name + '.webp')
+  })
   root.find('#doctor > div > div:first-child h2').html('Treat the patient,<br><em>not the number.</em>')
   root.find('#journal,#doctor,#press').find('.features').addClass('feature-row')
   root.find('#stories > div > div:nth-child(2)').addClass('features')

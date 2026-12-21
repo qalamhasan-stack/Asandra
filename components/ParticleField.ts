@@ -308,8 +308,8 @@ void main(){
   // edge of the cloud passes behind the care text during the first turn.
   if (phase<.76) {
     vec2 uv=.5+position/viewport*vec2(1.,-1.);
-    vec2 face=(uv-mix(vec2(.705,.46),vec2(.695,.29+.17*tall),mobile))
-      /mix(vec2(.15,.23),vec2(.15,.14-.045*tall),mobile);
+    vec2 face=(uv-mix(vec2(.705,.46),vec2(.5,.29+.17*tall),mobile))
+      /mix(vec2(.15,.23),vec2(.16,.15-.05*tall),mobile);
     float reveal=smoothstep(.28,.42,phase);
     ink.a*=mix(smoothstep(.84,1.14,length(face)),1.,reveal);
     float behindText=(1.-mobile)*(1.-smoothstep(.37,.53,uv.x));

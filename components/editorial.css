@@ -46,22 +46,31 @@
 .image-crop img {
   transition: scale 0.8s var(--ease);
 }
-a:hover > .image-crop img {
-  scale: 1.04;
+:is(a:hover > .image-crop, a.recording-cover:hover) img {
+  scale: 1.022;
 }
 .duration {
   display: flex;
   align-items: center;
   gap: 8px;
   color: white;
-  background: #061932ba;
+  background: #031428a8;
+  border: 1px solid #ffffff45;
   backdrop-filter: blur(10px);
   font-size: calc(12px * var(--type-scale));
   position: absolute;
   bottom: 14px;
   right: 14px;
-  padding: 6px 11px;
-  border-radius: 6px;
+  padding: 7px 12px;
+  border-radius: 24px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+a:is(:hover, :focus-visible) .duration {
+  background: var(--paper);
+  color: var(--navy);
 }
 .section a:not(:has(span, .image-crop), .pill) {
   display: inline-flex;
@@ -224,18 +233,11 @@ a:hover > .image-crop img {
 .features:has(> :nth-child(4):last-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.features .image-crop,
-.features .slot,
-.features video {
+.features .image-crop {
   aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 20px;
   border-radius: 10px;
-}
-.features video {
-  aspect-ratio: 16/9;
-  object-fit: contain;
-  background: var(--ink);
 }
 .features > * > span,
 .topics span,
@@ -604,38 +606,16 @@ a:hover > .image-crop img {
 .section-evidence .label {
   margin-bottom: 14px;
 }
-.team-grid .image-crop,
-.team-grid .slot {
+.team-grid .image-crop {
   aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 24px;
-}
-/* Extend the two close studio portraits with a matching backdrop. */
-.team-grid .image-crop:has(img[src*='/team_dan.']) {
-  background: linear-gradient(105deg, #e1dfdf, #b9b5ba);
-}
-.team-grid .image-crop:has(img[src*='/team_shimon.']) {
-  background: linear-gradient(105deg, #948988, #b7afaf);
-}
-.team-grid img:is([src*='/team_dan.'], [src*='/team_shimon.']) {
-  padding-inline: 21%;
-  mask-image: linear-gradient(90deg, transparent 21%, #000 31%, #000 69%, transparent 79%);
 }
 .team-grid h3 {
   font-size: calc(clamp(23px, 1.8vw, 36px) * var(--type-scale));
 }
 .team-grid p {
   margin-top: 10px !important;
-}
-.slot {
-  background:
-    linear-gradient(#071a3873, #071a38bf),
-    var(--gradient) center/cover;
-  color: var(--sage);
-  display: grid;
-  place-items: center;
-  font: 250 calc(74px * var(--type-scale)) var(--sans);
-  border-radius: 10px;
 }
 .section-stories,
 .section-byline,
@@ -898,8 +878,66 @@ a:hover > .image-crop img {
   padding-block: 0;
   background: linear-gradient(var(--ink) 50%, transparent 50%);
 }
-.section-recording video {
+.section-recording .recording-player {
   width: min(100%, 1130px);
+  margin-inline: auto;
+}
+.recording-cover {
+  display: block;
+  height: auto;
+  aspect-ratio: var(--cinema);
+  background: var(--ink);
+}
+.play-mark {
+  width: 42px;
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  padding-left: 2px;
+  position: absolute;
+  left: 5%;
+  bottom: 10%;
+  border-radius: 50%;
+  border: 1px solid #ffffff85;
+  color: white;
+  background: #03142877;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+.section-recording .play-mark {
+  width: clamp(45px, 6vw, 78px);
+}
+.recording-cover:is(:hover, :focus-visible) .play-mark {
+  color: var(--navy);
+  background: var(--paper);
+}
+.story-player {
+  margin: auto;
+  width: min(90vw, 45svh);
+  border: 0;
+  background: transparent;
+  color: white;
+}
+.story-player::backdrop {
+  background: #031428ee;
+  backdrop-filter: blur(10px);
+}
+.story-player .circle {
+  display: flex;
+  margin: 0 0 12px auto;
+}
+.story-player video {
+  height: auto;
+  max-height: 77svh;
+  aspect-ratio: 9/16;
+  object-fit: contain;
+  background: black;
+  border-radius: 10px;
+}
+.section-recording video {
+  height: auto;
   aspect-ratio: 16/9;
   object-fit: contain;
   display: block;
@@ -912,7 +950,9 @@ a:hover > .image-crop img {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.section-doctor, .section-start, .section-panorama, .section-byline) .image-crop img {
+    :is(.section-doctor, .section-start, .section-panorama, .section-byline)
+      .image-crop:not(:has(.duration))
+      img {
       animation: drift-photo linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
@@ -926,10 +966,10 @@ a:hover > .image-crop img {
 }
 @keyframes drift-photo {
   from {
-    transform: scale(1.035) translateY(-1.5%);
+    transform: scale(1.02) translateY(-0.8%);
   }
   to {
-    transform: scale(1.035) translateY(1.5%);
+    transform: scale(1.02) translateY(0.8%);
   }
 }
 @keyframes arrive-copy {

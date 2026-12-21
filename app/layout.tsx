@@ -35,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <section className="closing">
           <Photo
-            src="/images/conversation.webp"
+            src="/banners/conversation.webp"
             alt=""
             sizes="100vw"
             className="closing-photo"
