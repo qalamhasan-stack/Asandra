@@ -230,14 +230,38 @@ a:is(:hover, :focus-visible) .duration {
   gap: 48px var(--columns-gap);
   margin-top: clamp(30px, 3.5vw, 60px);
 }
-.features:has(> :nth-child(4):last-child) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .features .image-crop {
   aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 20px;
   border-radius: 10px;
+}
+@media (min-width: 761px) {
+  /* Give long article and film titles a half-width column. An unpaired
+     lead story uses the same image width, with its title alongside it. */
+  .features:has(> a) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .features > a:first-child:nth-last-child(odd) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-content: center;
+  }
+  .features > a:first-child:nth-last-child(odd) .image-crop {
+    grid-row: 1 / span 4;
+    align-self: center;
+    margin-bottom: 0;
+  }
+  .features > a:first-child:nth-last-child(odd) > span {
+    grid-column: 2;
+  }
+  .topics {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  }
+  .topics a span:nth-child(2) {
+    overflow-wrap: break-word;
+  }
 }
 .features > * > span,
 .topics span,
@@ -261,8 +285,10 @@ a:is(:hover, :focus-visible) .duration {
 .features > * > span:nth-of-type(2),
 .section-how span:nth-child(2),
 .topics span:nth-child(2) {
-  font: 360 calc(clamp(22px, 2vw, 36px) * var(--type-scale))/1.18 var(--sans);
-  letter-spacing: -0.04em;
+  font: 360 var(--title-size)/1.06 var(--sans);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   margin: 9px 0 11px;
   color: var(--navy);
 }
@@ -282,6 +308,7 @@ a:is(:hover, :focus-visible) .duration {
 }
 .section-journal > div:first-child {
   align-items: start;
+  grid-template-columns: 0.8fr 1.2fr;
 }
 .section-journal .features {
   margin-top: calc(var(--gap) * 0.72);
@@ -304,8 +331,10 @@ a:is(:hover, :focus-visible) .duration {
 .section-journal a:not(:has(.image-crop)) span:first-child,
 .symptom-links a span:first-child,
 .prose > a span:first-child {
-  font: 375 calc(clamp(19px, 1.55vw, 28px) * var(--type-scale))/1.3 var(--sans);
-  letter-spacing: -0.032em;
+  font: 375 var(--title-size)/1.06 var(--sans);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .section-journal a:not(:has(.image-crop)) span:last-child,
 .symptom-links a span:last-child,
@@ -427,10 +456,6 @@ a:is(:hover, :focus-visible) .duration {
 .section-chapter em {
   color: var(--sage);
 }
-.section-chapter h1,
-.page-heading h1 {
-  font-size: calc(clamp(44px, 4.85vw, 86px) * var(--type-scale));
-}
 .section-chapter p,
 .page-heading p {
   color: #deebf5;
@@ -496,7 +521,6 @@ a:is(:hover, :focus-visible) .duration {
   border-color: var(--green);
 }
 .topics span:nth-child(2) {
-  font-size: calc(clamp(23px, 2.25vw, 42px) * var(--type-scale));
   margin-top: 20px;
 }
 .topics span:nth-child(3) {
@@ -557,8 +581,10 @@ a:is(:hover, :focus-visible) .duration {
 }
 .section-next a > span > span {
   display: block;
-  font: 340 calc(clamp(28px, 3.2vw, 56px) * var(--type-scale))/1.15 var(--sans);
-  letter-spacing: -0.045em;
+  font: 340 var(--title-size)/1.06 var(--sans);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   margin-top: 22px;
 }
 .section-next a > span + span {
@@ -584,8 +610,10 @@ a:is(:hover, :focus-visible) .duration {
 }
 .section-approach span:first-child {
   color: var(--paper);
-  font: 360 calc(24px * var(--type-scale))/1.3 var(--sans);
-  letter-spacing: -0.035em;
+  font: 360 var(--title-size)/1.06 var(--sans);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   margin-bottom: 6px;
 }
 .section-approach .label + div > div {
@@ -610,9 +638,6 @@ a:is(:hover, :focus-visible) .duration {
   aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 24px;
-}
-.team-grid h3 {
-  font-size: calc(clamp(23px, 1.8vw, 36px) * var(--type-scale));
 }
 .team-grid p {
   margin-top: 10px !important;
@@ -645,16 +670,15 @@ a:is(:hover, :focus-visible) .duration {
   opacity: 0.85;
 }
 .page-heading h1 {
-  overflow-wrap: anywhere;
-  font-size: calc(clamp(38px, 4.55vw, 82px) * var(--type-scale));
   max-width: 1100px;
 }
 .page-heading p {
   font-size: calc(16px * var(--type-scale));
 }
 .reading {
+  --heading-width: max(770px, 9 * var(--title-size));
   display: grid;
-  grid-template-columns: minmax(200px, 285px) minmax(0, 770px);
+  grid-template-columns: minmax(200px, 285px) minmax(0, var(--heading-width));
   justify-content: center;
   align-items: start;
   gap: clamp(40px, 7vw, 160px);
@@ -697,9 +721,12 @@ a:is(:hover, :focus-visible) .duration {
   font-weight: 560;
 }
 .prose {
-  max-width: 770px;
+  max-width: var(--heading-width);
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.prose > :not(h2, h3, a) {
+  max-width: 770px;
 }
 .prose > p,
 .prose li,
@@ -715,12 +742,8 @@ a:is(:hover, :focus-visible) .duration {
 .prose h2,
 .prose h3 {
   margin-top: clamp(48px, 4.2vw, 72px);
-  font-size: calc(clamp(29px, 2.7vw, 48px) * var(--type-scale));
   letter-spacing: -0.045em;
   line-height: 1.18;
-}
-.prose h3 {
-  font-size: calc(clamp(24px, 2.15vw, 41px) * var(--type-scale));
 }
 .prose > .label {
   margin-top: 64px;
@@ -988,10 +1011,6 @@ a:is(:hover, :focus-visible) .duration {
   .section-how > div:nth-child(2) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .section-chapter h1,
-  .page-heading h1 {
-    font-size: calc(clamp(36px, 4.65vw, 52px) * var(--type-scale));
-  }
   .section-journal > div:first-child,
   .section-view > div,
   .section-story > div,
@@ -1042,7 +1061,6 @@ a:is(:hover, :focus-visible) .duration {
   .section-evidence > div:first-child,
   .section-locations > div:nth-child(2),
   .features,
-  .features:has(> :nth-child(4):last-child),
   .topics,
   .section-evidence > div:nth-child(2),
   .symptom-links,
@@ -1127,10 +1145,6 @@ a:is(:hover, :focus-visible) .duration {
   .page-heading {
     padding-top: calc(var(--nav-h) + 40px);
     padding-bottom: 40px;
-  }
-  .section-chapter h1,
-  .page-heading h1 {
-    font-size: calc(clamp(31px, 9.8vw, 64px) * var(--type-scale));
   }
   .symptom-links {
     gap: 0;

@@ -9,7 +9,7 @@
 
 .columns {
   display: grid;
-  max-width: 1390px;
+  max-width: max(1390px, 18 * var(--title-size));
   margin-inline: auto;
   grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
   grid-template-rows: auto 1fr;
@@ -38,7 +38,6 @@
 }
 .intro h1 {
   margin: 30px 0 26px;
-  font-size: calc(clamp(43px, 5.15vw, 79px) * var(--type-scale));
 }
 .intro h1 em {
   color: var(--accent);
@@ -67,7 +66,7 @@
 }
 .addresses {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(7 * var(--title-size), 100%), 1fr));
   gap: 18px;
   padding: 30px 0 18px;
   border-bottom: 1px solid var(--line);
@@ -75,7 +74,6 @@
 .addresses h2 {
   color: var(--navy);
   margin-bottom: 10px;
-  font-size: calc(clamp(21px, 1.6vw, 26px) * var(--type-scale));
   letter-spacing: -0.04em;
   font-weight: 400;
 }
@@ -275,7 +273,6 @@
 }
 .confirmation h2 {
   margin: 22px 0 18px;
-  font-size: calc(clamp(32px, 3.6vw, 54px) * var(--type-scale));
 }
 .confirmation button {
   margin-top: 22px;
@@ -337,7 +334,6 @@
     gap: 42px;
   }
   .intro h1 {
-    font-size: calc(clamp(42px, 13.25vw, 84px) * var(--type-scale));
     margin: 23px 0;
   }
   .intro > p:last-child {

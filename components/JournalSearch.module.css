@@ -25,10 +25,6 @@
   color: var(--sage);
 }
 
-.intro h1 {
-  font-size: calc(clamp(44px, 4.8vw, 78px) * var(--type-scale));
-}
-
 .intro p {
   margin-top: 28px;
   max-width: 43ch;
@@ -180,8 +176,10 @@
   font-size: calc(14px * var(--type-scale));
 }
 .results a span:nth-child(2) {
-  font: 360 calc(clamp(20px, 1.75vw, 31px) * var(--type-scale))/1.28 var(--sans);
-  letter-spacing: -0.032em;
+  font: 360 var(--title-size)/1.06 var(--sans);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .results > button {
   margin-top: 18px;
@@ -205,9 +203,6 @@
   .journal:has(.results:not([hidden])) .often {
     display: none;
   }
-  .intro h1 {
-    font-size: calc(clamp(42px, 10.4vw, 78px) * var(--type-scale));
-  }
   .intro p {
     max-width: 52ch;
     margin-top: 20px;
@@ -230,9 +225,6 @@
   .journal {
     padding-block: calc(var(--nav-h) + 42px) 52px;
     gap: 32px;
-  }
-  .intro h1 {
-    font-size: calc(10.4vw * var(--type-scale));
   }
   .intro p {
     font-size: calc(15px * var(--type-scale));

@@ -256,13 +256,13 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
         <div id="paths" className="paths" inert={!stacked && index === 0}>
           <div className="path-heading">
             <span>Three paths</span>
-            <h2>One focus: you.</h2>
+            <span>One focus: you.</span>
             <p>Choose where you are. Each path starts with a conversation and bloodwork.</p>
           </div>
           <div className="panels">
             {paths.map(({ name, intro, links }, i) => (
               <article key={name} id={'care-' + (i + 1)} inert={!stacked && index !== i + 1}>
-                <h3>
+                <h2>
                   {i < 2 ? (
                     <>
                       {'Hormone therapy'}
@@ -276,7 +276,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
                       <em>medicine.</em>
                     </>
                   )}
-                </h3>
+                </h2>
                 <p>{intro}</p>
                 <ul>
                   {links.map(([title, href]) => (

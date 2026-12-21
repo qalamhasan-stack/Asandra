@@ -14,6 +14,18 @@ function listen(page) {
   })
 }
 const queue = Object.keys(pages).concat(['request'])
+// Some editorial titles use spans inside links.
+const titles = [
+  'h1, h2, h3, h4, h5, h6',
+  '.features > * > span:nth-of-type(2)',
+  '.topics span:nth-child(2)',
+  '.section-how span:nth-child(2)',
+  '.section-approach span:first-child',
+  '.section-next a > span > span',
+  '.section-journal a:not(:has(.image-crop)) span:first-child',
+  '.symptom-links a span:first-child',
+  '.prose > a span:first-child',
+].join(', ')
 async function inspect() {
   const page = await context.newPage()
   listen(page)
@@ -21,32 +33,40 @@ async function inspect() {
     const slug = queue.shift()
     await page.goto(slug === 'index' ? '/' : '/' + slug)
     await page.evaluate(() => document.fonts.ready)
-    for (const [width, height] of [
-      [1440, 900],
-      [820, 955],
-      [390, 844],
-      [320, 675],
+    // Expected CSS pixels from the original "Hormone therapy for men." panel.
+    for (const [width, height, expected] of [
+      [1440, 900, 65.025],
+      [820, 955, 37.2895],
+      [390, 844, 35.139],
+      [320, 675, 27.2],
     ]) {
       await page.setViewportSize({ width, height })
-      const report = await page.evaluate(() => {
-        const els = [...document.querySelectorAll('header, main *, footer *')].filter((el) => {
-          const rect = el.getBoundingClientRect()
-          return (
-            rect.width &&
-            rect.height &&
-            (rect.left < -2 || rect.right > innerWidth + 2) &&
-            !el.closest('table,.stage,.mobile-menu,dialog')
-          )
-        })
-        return {
-          total: document.body.scrollWidth,
-          heading: document.querySelectorAll('h1').length,
-          examples: els
-            .slice(0, 3)
-            .map((el) => el.tagName + ' ' + el.className + ' ' + el.textContent.slice(0, 25)),
-        }
-      })
-      if (report.total > width + 1 || report.heading !== 1)
+      const report = await page.evaluate(
+        ({ titles, expected }) => {
+          const incorrectSizes = [...document.querySelectorAll(titles)]
+            .filter((el) => Math.abs(parseFloat(getComputedStyle(el).fontSize) - expected) > 0.02)
+            .map((el) => [el.textContent.slice(0, 40), getComputedStyle(el).fontSize])
+          const els = [...document.querySelectorAll('header, main *, footer *')].filter((el) => {
+            const rect = el.getBoundingClientRect()
+            return (
+              rect.width &&
+              rect.height &&
+              (rect.left < -2 || rect.right > innerWidth + 2) &&
+              !el.closest('table,.stage,.mobile-menu,dialog')
+            )
+          })
+          return {
+            total: document.body.scrollWidth,
+            heading: document.querySelectorAll('h1').length,
+            incorrectSizes,
+            examples: els
+              .slice(0, 3)
+              .map((el) => el.tagName + ' ' + el.className + ' ' + el.textContent.slice(0, 25)),
+          }
+        },
+        { titles, expected },
+      )
+      if (report.total > width + 1 || report.heading !== 1 || report.incorrectSizes.length)
         failures.add(slug + ' ' + width + ' ' + JSON.stringify(report))
     }
   }
@@ -136,7 +156,15 @@ try {
   assert.equal(await page.locator('.prose details[open]').count(), 1)
   await page.goto('/journal')
   await page.locator('#jq').fill('normal labs')
-  await page.locator('a[href="/longevity-diagnostics#faq-2"]').first().click()
+  const result = page
+    .getByRole('region', { name: 'Search results' })
+    .locator('a[href="/longevity-diagnostics#faq-2"]')
+    .first()
+  assert.equal(
+    await result.locator('span:nth-child(2)').evaluate((el) => getComputedStyle(el).fontSize),
+    await page.locator('h1').evaluate((el) => getComputedStyle(el).fontSize),
+  )
+  await result.click()
   await page.waitForSelector('#faq-2[open]')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByLabel('Open menu').click()

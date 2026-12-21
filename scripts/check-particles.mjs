@@ -108,12 +108,15 @@ async function check([width, height], mode) {
       assert.equal(result.loops, 0, 'reduced motion has animation loops')
       assert.equal(await video.getAttribute('src'), null, 'reduced motion fetched the portrait loop')
       const shown = await page.locator(selector).isVisible()
-      if (shown)
+      if (shown) {
+        // A visible canvas may still be empty before its first static frame.
+        await page.waitForSelector(selector + '[data-ready="true"]')
         assert.equal(
           (await measure(page, width, 'reduced')).moving,
           false,
           'reduced motion particles still moving',
         )
+      }
       console.log(name + ' unpinned, 3 accessible care paths, particles ' + (shown ? 'still' : 'hidden'))
       return
     }
