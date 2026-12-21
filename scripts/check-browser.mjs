@@ -83,6 +83,56 @@ async function inspect() {
   await page.close()
 }
 
+async function checkButtonMotion(page) {
+  await page.waitForSelector('.page-index[data-motion]', { state: 'attached' })
+  const consult = await page.waitForSelector('.topbar .nav-consult')
+  const dimensions = await consult.evaluate((el) => {
+    const css = getComputedStyle(el)
+    return [el.offsetWidth, el.offsetHeight, css.borderRadius, css.textTransform]
+  })
+  assert.deepEqual(dimensions, [225, 40, '0px', 'uppercase'])
+  await consult.evaluate((el) => el.addEventListener('click', (e) => e.preventDefault(), { once: true }))
+  const probe = await page.evaluateHandle(() => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = 'New button'
+    button.style.cssText = 'position:fixed;top:100px;left:20px;z-index:100;padding:12px'
+    return document.body.appendChild(button)
+  })
+  for (const control of [consult, probe]) {
+    const resting = await control.evaluate((el) => {
+      const fill = getComputedStyle(el, '::before')
+      return [fill.backgroundColor, fill.transitionDuration, new DOMMatrix(fill.transform).m42 > 0]
+    })
+    assert.deepEqual(resting, ['rgb(143, 191, 163)', '0.55s', true])
+    await control.hover()
+    await page.waitForFunction((el) => {
+      const transform = getComputedStyle(el, '::before').transform
+      return transform === 'none' || new DOMMatrix(transform).m42 === 0
+    }, control)
+    await page.mouse.down()
+    assert.equal(await control.evaluate((el) => !!el.querySelector('.button-ripple')), true)
+    await page.waitForFunction((el) => parseFloat(getComputedStyle(el).scale) === 0.975, control)
+    await page.mouse.up()
+  }
+  await page.waitForFunction((el) => !el.querySelector('.button-ripple'), probe)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mouse.down()
+  assert.ok(
+    await probe.evaluate((el) => {
+      const duration = getComputedStyle(el, '::before').transitionDuration
+      return (
+        parseFloat(duration) < 0.001 &&
+        ['none', '1'].includes(getComputedStyle(el).scale) &&
+        !el.querySelector('.button-ripple')
+      )
+    }),
+  )
+  await page.mouse.up()
+  await probe.evaluate((el) => el.remove())
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+}
+
 async function checkMedia(width) {
   const page = await context.newPage()
   listen(page)
@@ -98,6 +148,7 @@ async function checkMedia(width) {
   })
   assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
   assert.ok(portraits[0].includes(width === 390 ? 'portrait-center.' : 'portrait-blue.'))
+  if (width === 1440) await checkButtonMotion(page)
   const strip = page.locator('#featured')
   await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForSelector('#featured[data-visible]')

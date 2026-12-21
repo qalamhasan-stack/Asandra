@@ -72,7 +72,7 @@ a:is(:hover, :focus-visible) .duration {
   background: var(--paper);
   color: var(--navy);
 }
-.section a:not(:has(span, .image-crop), .pill) {
+.section a:not(:has(span, .image-crop), .button, .pill, .text-link, [role='button'], [data-button]) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -82,7 +82,7 @@ a:is(:hover, :focus-visible) .duration {
     color 0.3s,
     border-color 0.3s;
 }
-.section a:not(:has(span, .image-crop), .pill):hover {
+.section a:not(:has(span, .image-crop), .button, .pill, .text-link, [role='button'], [data-button]):hover {
   color: var(--green);
   border-color: currentColor;
 }
@@ -90,9 +90,6 @@ a:is(:hover, :focus-visible) .duration {
 .section .features + a,
 .section-how > a {
   margin-top: 28px;
-}
-.section .pill:hover {
-  color: var(--navy);
 }
 .section :is(blockquote, .draft) {
   font: 330 calc(clamp(23px, 1.85vw, 34px) * var(--type-scale))/1.36 var(--sans);
@@ -860,13 +857,10 @@ a:is(:hover, :focus-visible) .duration {
   margin-top: 26px;
 }
 .prose .pill {
+  --button-fill: var(--sage);
   margin-top: 24px;
   background: var(--navy);
   color: var(--paper);
-}
-.prose .pill:hover {
-  background: var(--sage);
-  color: var(--ink);
 }
 .section-recording {
   padding-block: 0;
@@ -896,16 +890,9 @@ a:is(:hover, :focus-visible) .duration {
   color: white;
   background: #03142877;
   backdrop-filter: blur(10px);
-  transition:
-    background-color 0.35s,
-    color 0.35s;
 }
 .section-recording .play-mark {
   width: clamp(45px, 6vw, 78px);
-}
-.recording-cover:is(:hover, :focus-visible) .play-mark {
-  color: var(--navy);
-  background: var(--paper);
 }
 .story-player {
   margin: auto;

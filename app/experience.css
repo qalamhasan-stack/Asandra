@@ -182,16 +182,17 @@
   gap: 32px;
 }
 .intro-actions .pill {
+  --button-fill: var(--sage);
   color: var(--navy);
   background: white;
   min-height: 56px;
   padding: 13px 25px;
   font-size: calc(15px * var(--type-scale));
 }
-.intro-actions .pill:hover {
-  background: #afe3c9;
-}
 .film-button {
+  padding-right: 10px;
+  margin-right: -10px;
+  border-radius: 6px;
   gap: 12px;
   font-size: calc(15px * var(--type-scale));
   font-weight: 530;
@@ -219,6 +220,7 @@
   scale: 1.025;
 }
 .film-button svg {
+  color: white;
   position: absolute;
   left: 12%;
   filter: drop-shadow(0 1px 5px #031428);
@@ -246,9 +248,6 @@
   margin-left: auto;
   margin-right: clamp(12px, 1.8vw, 30px);
 }
-.scene-controls .motion-toggle:hover {
-  background: #ffffff1f;
-}
 .stage[data-paused] .scroll-cue .lucide-arrow-down {
   animation-play-state: paused;
 }
@@ -268,12 +267,15 @@
   }
 }
 .scroll-cue {
+  --button-transform: 0.45s var(--ease);
+  border-radius: 100px;
+  padding: 2px 10px 2px 2px;
+  margin: -2px -10px -2px -2px;
   gap: 14px;
   font-size: calc(11px * var(--type-scale));
   letter-spacing: 0.145em;
   text-transform: uppercase;
   font-weight: 550;
-  transition: transform 0.45s var(--ease);
 }
 .scene-steppers > .circle + .scroll-cue {
   transform: translateX(var(--step));
@@ -281,11 +283,6 @@
 .scene-steppers .circle {
   border-color: color-mix(in srgb, currentColor 35%, transparent);
   width: 42px;
-}
-.scene-steppers button:hover .circle,
-.scene-steppers button.circle:hover {
-  background: white;
-  color: var(--navy);
 }
 .scroll-cue .circle {
   position: relative;
@@ -319,6 +316,8 @@
 }
 .path-copy button {
   position: relative;
+  padding-inline: 6px;
+  margin-inline: -6px;
   min-height: 42px;
   font-size: calc(clamp(14px, 1.1vw, 18px) * var(--type-scale));
   font-weight: 500;
@@ -329,8 +328,8 @@
   height: 1px;
   position: absolute;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 6px;
+  right: 6px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
@@ -617,6 +616,8 @@
   }
   .scroll-cue {
     gap: 4px;
+    padding-right: 2px;
+    margin-right: -2px;
   }
   .scene-steppers .circle {
     width: 34px;

@@ -104,7 +104,7 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
             </Link>
           ))}
         </nav>
-        <Link prefetch={false} className="pill nav-consult" href="/request">
+        <Link prefetch={false} className="button nav-consult" href="/request">
           <span>Request a consultation</span>
           <span className="nav-short" aria-hidden="true">
             Consultation
@@ -150,7 +150,7 @@ export default function Header({ logo, darkLogo }: { logo: string; darkLogo: str
             </details>
           ))}
         </nav>
-        <Link prefetch={false} className="pill" href="/request">
+        <Link prefetch={false} className="button" href="/request">
           Request a consultation
         </Link>
         <a className="menu-call" href="tel:+14245428881">

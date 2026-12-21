@@ -303,24 +303,6 @@
   .choices label:hover span {
     border-color: var(--navy);
   }
-  .submit:not(:disabled):hover {
-    background: var(--accent);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .choices span,
-  .submit {
-    transition:
-      background-color 0.2s,
-      color 0.2s,
-      border-color 0.2s;
-  }
-  .submit svg {
-    transition: transform 0.2s;
-  }
-  .submit:hover svg {
-    transform: translateX(4px);
-  }
 }
 @media (max-width: 930px) {
   .page {

@@ -5,8 +5,10 @@ import { mediaURL, Photo } from '@/components/Media'
 import Link from 'next/link'
 import { ArrowUp, Phone } from 'lucide-react'
 import Header from '@/components/Header'
+import ButtonMotion from '@/components/ButtonMotion'
 import { chapters } from '@/components/navigation'
 import './globals.css'
+import './buttons.css'
 
 const inter = localFont({
   src: '../media/brand/inter.woff2',
@@ -28,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth" className={inter.variable} style={theme}>
       <body id="top">
+        <ButtonMotion />
         <a href="#main" className="skip">
           Skip to content
         </a>

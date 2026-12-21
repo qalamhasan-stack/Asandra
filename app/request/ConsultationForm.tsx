@@ -118,7 +118,7 @@ export default function ConsultationForm() {
                 aria-invalid={!!errors[name]}
                 aria-describedby={errors[name] ? name + '-error' : undefined}
               />
-              <span>
+              <span data-button="">
                 <Check size={14} strokeWidth={2.2} aria-hidden="true" />
                 {option}
               </span>

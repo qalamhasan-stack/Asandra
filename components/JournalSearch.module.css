@@ -55,9 +55,6 @@
   gap: 16px;
   padding: 12px 19px;
 }
-.search :global(.pill):hover svg {
-  transform: translateX(3px);
-}
 
 .search input {
   flex: 1;
@@ -99,10 +96,6 @@
   border-radius: 50px;
   border: 1px solid var(--hair);
   font-size: calc(13px * var(--type-scale));
-  transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s;
 }
 
 .topics button:hover {
@@ -184,14 +177,10 @@
 .results > button {
   margin-top: 18px;
 }
-.journal a,
-.status button,
-.clear {
+.journal a {
   transition: color 0.25s;
 }
-.journal a:hover,
-.status button:hover,
-.clear:hover {
+.journal a:hover {
   color: var(--sage);
 }
 

@@ -147,6 +147,10 @@ async function check([width, height], mode) {
     }
     await page.getByRole('button', { name: 'Pause background motion' }).click()
     await page.waitForSelector('.stage[data-paused]')
+    // The click ripple and fill finish independently of the paused particle field.
+    await page.waitForFunction(
+      () => !document.querySelector('.motion-toggle').getAnimations({ subtree: true }).length,
+    )
     assert.equal((await measure(page, width, 'paused')).moving, false, 'particles still moving on pause')
     await page.getByRole('button', { name: 'Resume background motion' }).click()
     const before = await measure(page, width, 'open')
