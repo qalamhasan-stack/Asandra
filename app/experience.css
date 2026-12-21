@@ -38,23 +38,13 @@
   --edge: clamp(25px, 7.05vw, 175px);
 }
 .stage {
-  --depart: 0;
-  --intro-out: 0;
-  --sweep: 0;
-  --enter: 0;
-  --fade1: 0;
-  --fade2: 0;
-  --fade3: 0;
-  --move1: 0;
-  --move2: 0;
-  --move3: 0;
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at calc(58% + var(--sweep) * 24%) 50%, #14405a99 0%, transparent 48%),
+    radial-gradient(ellipse at 74% 50%, #14405a99 0%, transparent 48%),
     linear-gradient(100deg, #04182efc 20%, #071e37b8 67%, #051b31df),
     var(--gradient) center/cover;
 }
@@ -68,20 +58,64 @@
 .intro-art {
   overflow: hidden;
   background: linear-gradient(115deg, #07152c, #081f39 60%, #0b304b);
-  opacity: calc(1 - var(--depart));
   transform-origin: 69% 38%;
-  transform: scale(calc(1 + var(--depart) * 0.115));
 }
-.portrait {
+.portrait-frame {
   position: absolute;
   inset-inline: 0;
   top: max(64px, 48% - 50vw / var(--cinema));
   width: 100%;
-  height: auto;
   aspect-ratio: var(--cinema);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 8%, #000 76%, transparent);
+}
+.portrait-plate {
+  position: absolute;
+  inset-inline: var(--inset, 0px);
+  top: 0;
+  aspect-ratio: var(--cinema);
+  overflow: hidden;
+}
+.portrait {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center top;
-  mask-image: linear-gradient(transparent, #000 8%, #000 76%, transparent);
+}
+.portrait-motion {
+  position: absolute;
+  top: calc(-100% / 817);
+  left: calc(100% * 936 / 1921);
+  width: calc(100% * 816 / 1921);
+  aspect-ratio: 1;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  mask-image:
+    linear-gradient(90deg, transparent, black 5%, black 95%, transparent),
+    linear-gradient(transparent, black 5%, black 96%, transparent);
+  mask-composite: intersect;
+}
+.portrait-motion[data-playing] {
+  opacity: 1;
+}
+.portrait-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13%;
+  aspect-ratio: 1;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 5% 11%, #eeffffed, #64f8ff87 35%, transparent),
+    radial-gradient(ellipse 20% 28%, #19eafaad, #00bdff40 45%, transparent),
+    radial-gradient(closest-side, #2692ff5c, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-motion,
+  .portrait-light {
+    display: none;
+  }
 }
 .intro-art:after {
   content: '';
@@ -91,10 +125,8 @@
 }
 @media (min-aspect-ratio: 19/10) and (min-width: 761px) {
   /* Preserve the face above the controls on ultrawide displays. */
-  .portrait {
+  .portrait-frame {
     --inset: max(0px, 50vw - max(92svh, 500px));
-    padding-inline: var(--inset);
-    padding-bottom: calc(2 * var(--inset) / var(--cinema));
     mask-image:
       linear-gradient(
         transparent,
@@ -116,7 +148,7 @@
   position: absolute;
   top: 48%;
   left: var(--edge);
-  transform: translateY(calc(-46% - 3svh * var(--intro-out)));
+  transform: translateY(-46%);
   opacity: 1;
   transition: opacity 0.33s 0.19s;
 }
@@ -131,14 +163,12 @@
   line-height: 0.99;
   letter-spacing: -0.071em;
   margin-left: -0.05em;
-  transform: translateY(calc(-4svh * var(--intro-out)));
 }
 .intro em {
   display: inline-block;
   font-weight: 310;
   letter-spacing: -0.075em;
   color: #afe3c9;
-  transform: translateY(calc(1.5svh * var(--intro-out)));
 }
 .intro p {
   letter-spacing: -0.023em;
@@ -147,7 +177,6 @@
   font-weight: 390;
   line-height: 1.53;
   color: #e1edf6;
-  transform: translateY(calc(-1svh * var(--intro-out)));
 }
 .intro p a {
   color: white;
@@ -228,6 +257,20 @@
   --step: 52px;
   position: relative;
 }
+.scene-controls .motion-toggle {
+  width: 44px;
+  height: 44px;
+  color: #e1edf6;
+  border-color: transparent;
+  margin-left: auto;
+  margin-right: clamp(12px, 1.8vw, 30px);
+}
+.scene-controls .motion-toggle:hover {
+  background: #ffffff1f;
+}
+.stage[data-paused] .scroll-cue .lucide-arrow-down {
+  animation-play-state: paused;
+}
 .scene-steppers > .circle {
   position: absolute;
   left: 0;
@@ -274,7 +317,7 @@
   transform: rotate(-90deg);
   stroke: #afe3c9;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--sweep));
+  stroke-dashoffset: 1;
 }
 .scroll-cue .lucide-arrow-down {
   animation: point-down 3.3s var(--ease) infinite;
@@ -325,7 +368,7 @@
   left: var(--edge);
   width: 46%;
   top: 51.5%;
-  transform: translateY(calc(-47% + 8svh * (1 - var(--enter))));
+  transform: translateY(-47%);
   opacity: 1;
   transition: opacity 0.34s 0.2s;
 }
@@ -369,26 +412,10 @@
   grid-area: 1/1;
   opacity: 1;
   transition: opacity 0.32s 0.16s;
-  transform: translate3d(0, calc(var(--move) * -3svh), 0);
 }
 .panels article[inert] {
   opacity: 0;
   transition: opacity 0.16s;
-}
-.panels article:nth-child(1),
-.specimen span:nth-child(1) {
-  --fade: var(--fade1);
-  --move: var(--move1);
-}
-.panels article:nth-child(2),
-.specimen span:nth-child(2) {
-  --fade: var(--fade2);
-  --move: var(--move2);
-}
-.panels article:nth-child(3),
-.specimen span:nth-child(3) {
-  --fade: var(--fade3);
-  --move: var(--move3);
 }
 .panels h3 {
   font-weight: 420;
@@ -454,8 +481,7 @@
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #c4dfec;
-  opacity: var(--fade);
-  transform: translateY(calc(-18px * var(--move)));
+  opacity: 0;
 }
 .specimen i {
   width: 32px;
@@ -551,16 +577,21 @@
     background: linear-gradient(#07172d, #0a2947 48%, #05182f 85%);
     transform-origin: 50% 27%;
   }
-  .portrait {
+  .portrait-frame {
     top: max(66px, 29% - 50vw / var(--cinema));
     mask-image: linear-gradient(transparent, #000 5%, #000 76%, transparent);
+  }
+  .portrait-motion {
+    left: calc(100% * 476 / 1832);
+    width: calc(100% * 856 / 1832);
+    top: 0;
   }
   .intro-art:after {
     background: linear-gradient(transparent 38%, #08203e55 54%, transparent 72%);
   }
   .intro {
     top: 53.5%;
-    transform: translateY(calc(-4% - 2svh * var(--intro-out)));
+    transform: translateY(-4%);
     left: 0;
     width: 100%;
     text-align: center;
@@ -604,10 +635,16 @@
     bottom: 2.2svh;
     left: 5vw;
     right: 5vw;
-    gap: 14px;
+    gap: 5px;
   }
   .scene-steppers {
     --step: 38px;
+  }
+  .scene-controls .motion-toggle {
+    margin: 0 auto 0 0;
+  }
+  .stage:not([data-scene='0']) .scene-steppers {
+    margin-right: var(--step);
   }
   .scroll-cue {
     gap: 4px;
@@ -631,7 +668,7 @@
   .paths {
     top: 48%;
     width: 88vw;
-    transform: translateY(calc(2svh * (1 - var(--enter))));
+    transform: none;
   }
   .path-heading span,
   .path-heading h2 {
@@ -863,7 +900,7 @@
 
 /* Tall phones have room for the title above the wide portrait. */
 @media (max-width: 760px) and (max-aspect-ratio: 7/10) {
-  .portrait {
+  .portrait-frame {
     top: calc(46% - 50vw / var(--cinema));
   }
   .intro-art {
@@ -898,6 +935,5 @@
   }
   .intro-actions {
     top: 78%;
-    transform: translateY(calc(-2svh * var(--intro-out)));
   }
 }

@@ -78,15 +78,32 @@ export function PortraitPreload() {
 export function Portrait() {
   return (
     <div className="intro-art" role="img" aria-label="Dr. Christopher Asandra in a white coat">
-      <Photo
-        className="portrait"
-        src={portrait}
-        mobileSrc={mobilePortrait}
-        sizes={portraitSize}
-        alt=""
-        loading="eager"
-        fetchPriority="high"
-      />
+      <div className="portrait-frame">
+        <div className="portrait-plate">
+          <Photo
+            className="portrait"
+            src={portrait}
+            mobileSrc={mobilePortrait}
+            sizes={portraitSize}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+          />
+          <video
+            className="portrait-motion"
+            data-wide={mediaURL('/motion/blue.mp4')}
+            data-mobile={mediaURL('/motion/center.mp4')}
+            aria-hidden="true"
+            tabIndex={-1}
+            muted
+            loop
+            playsInline
+            disablePictureInPicture
+            preload="none"
+          />
+          <span className="portrait-light" aria-hidden="true" />
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import type { Matte } from './portraitScene'
+
 // First 3D conformers, heavy atoms only, rounded to 0.001 angstroms. Both
 // oxygens precede carbon atoms. Each connection is one illustrative bond.
 // https://pubchem.ncbi.nlm.nih.gov/compound/5757
@@ -217,11 +219,12 @@ void main(){
   float v=(y-.5)*2.;
   float narrow=1.-smoothstep(.95,1.55,viewport.x/viewport.y);
   float wave=u*11.1-.86+.29*sin(.78*t);
-  float arc=.74+.096*sin(wave)-.155*smoothstep(.84,1.07,u);
+  float arc=.74+.096*sin(wave)-.14*smoothstep(.52,.8,u);
+  arc-=.116*narrow*smoothstep(.38,.63,u);
   float belowCopy=smoothstep(-.065,.14,u)*(1.-smoothstep(.295,.47,u-.105*narrow));
   arc=mix(arc,.782+.055*sin(9.*u-.27+.25*sin(t)),belowCopy);
   float tall=1.-step(.70001,viewport.x/viewport.y);
-  float line=mix(arc,.465+.131*tall+.021*sin(6.7*u-1.+.6*sin(t)),mobile);
+  float line=mix(arc,.405+.094*tall+.021*sin(6.7*u-1.+.6*sin(t)),mobile);
   float angle=9.8*u-.88*sin(t*.82)+.91*v;
   float depth=v*sin(angle)+.32*cos(wave+t);
   float fog=smoothstep(.74,.98,w);
@@ -304,14 +307,9 @@ void main(){
   ink=vec4(mix(silk,color,arrive),mix(silkyAlpha,alpha,arrive));
   ink=mix(ink,vec4(mix(tint,vec3(1.),z),.78),loose*.85);
   ink.a*=1.-.8*focus;
-  // Release the space around the face as the portrait fades. The left
-  // edge of the cloud passes behind the care text during the first turn.
-  if (phase<.76) {
+  // The left edge passes behind the care text during the first turn.
+  if (phase>.26 && phase<.76) {
     vec2 uv=.5+position/viewport*vec2(1.,-1.);
-    vec2 face=(uv-mix(vec2(.705,.46),vec2(.5,.29+.17*tall),mobile))
-      /mix(vec2(.15,.23),vec2(.16,.15-.05*tall),mobile);
-    float reveal=smoothstep(.28,.42,phase);
-    ink.a*=mix(smoothstep(.84,1.14,length(face)),1.,reveal);
     float behindText=(1.-mobile)*(1.-smoothstep(.37,.53,uv.x));
     ink.a*=1.-.87*behindText*smoothstep(.26,.36,phase)*(1.-smoothstep(.57,.76,phase));
   }
@@ -327,6 +325,9 @@ void main(){
 
 const fragment = /* glsl */ `
 precision mediump float;
+uniform sampler2D portrait;
+uniform vec4 bounds;
+uniform float cover;
 varying mediump vec4 ink;
 varying mediump float focus;
 void main(){
@@ -334,7 +335,12 @@ void main(){
   float dist=dot(point,point);
   float strength=1.-smoothstep(.06,1.,dist);
   float softness=exp(-dist*4.);
-  gl_FragColor=vec4(ink.rgb,ink.a*mix(strength,softness,focus));
+  float alpha = ink.a*mix(strength,softness,focus);
+  if (cover>0.) {
+    vec2 uv=(gl_FragCoord.xy-bounds.xy)*bounds.zw;
+    alpha *= 1. - cover * texture2D(portrait,uv).a;
+  }
+  gl_FragColor=vec4(ink.rgb,alpha);
 }
 `
 
@@ -376,6 +382,16 @@ export function createField(canvas: HTMLCanvasElement) {
     offset += size
   }
   const uniform = (name: string) => gl.getUniformLocation(prog, name)
+  const texture = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.uniform1i(uniform('portrait'), 0)
+  const bounds = uniform('bounds'),
+    cover = uniform('cover')
+  let uploaded: HTMLCanvasElement | undefined
+  let pixelRatio = 1
   const viewport = uniform('viewport'),
     phase = uniform('phase'),
     cursor = uniform('cursor'),
@@ -387,15 +403,31 @@ export function createField(canvas: HTMLCanvasElement) {
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   let quantity = count
   return {
-    resize(width: number, height: number, scale: number) {
+    resize(width: number, height: number, scale: number, image: HTMLCanvasElement) {
+      pixelRatio = scale
+      if (uploaded !== image) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+        uploaded = image
+      }
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform2f(viewport, width, height)
       gl.uniform1f(mobile, width <= 760 ? 1 : 0)
       gl.uniform1f(dpi, scale)
       quantity = width <= 760 ? 15800 : count
     },
-    draw(progress: number, seconds: number, x: number, y: number) {
+    draw(progress: number, seconds: number, x: number, y: number, mask: Matte) {
       gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform1f(cover, mask.opacity)
+      if (mask.opacity > 0) {
+        // The texture's origin is at the top, WebGL fragment coordinates start at the bottom.
+        gl.uniform4f(
+          bounds,
+          mask.x * pixelRatio,
+          canvas.height - mask.y * pixelRatio,
+          1 / (mask.width * pixelRatio),
+          -1 / (mask.height * pixelRatio),
+        )
+      }
       gl.uniform1f(phase, progress)
       gl.uniform1f(time, seconds)
       gl.uniform2f(cursor, x, -y)
@@ -407,6 +439,7 @@ export function createField(canvas: HTMLCanvasElement) {
       gl.drawArrays(gl.POINTS, 0, quantity)
     },
     dispose() {
+      gl.deleteTexture(texture)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(prog)
     },
@@ -433,12 +466,15 @@ function softwareField(canvas: HTMLCanvasElement) {
     if (phase === 0) {
       const x = data[i] * 1.16 - 0.08 + 0.026 * Math.sin(t + data[i + 2] * tau)
       const y = 2 * data[i + 1] - 1
-      let line = (width / height <= 0.7 ? 0.596 : 0.465) + 0.021 * Math.sin(6.7 * x - 1 + 0.6 * Math.sin(t))
+      if (data[i + 3] < 0.026)
+        return [width * x, height * (data[i + 1] + 0.037 * Math.cos(t + data[i + 2] * tau))]
+      let line = (width / height <= 0.7 ? 0.499 : 0.405) + 0.021 * Math.sin(6.7 * x - 1 + 0.6 * Math.sin(t))
       let spread = 0.36
       if (!mobile) {
         const wave = x * 11.1 - 0.86 + 0.29 * Math.sin(0.78 * t)
         const belowCopy = smoothstep(-0.065, 0.14, x) * (1 - smoothstep(0.295, 0.47, x - 0.105 * narrow))
-        line = 0.74 + 0.096 * Math.sin(wave) - 0.155 * smoothstep(0.84, 1.07, x)
+        line = 0.74 + 0.096 * Math.sin(wave) - 0.14 * smoothstep(0.52, 0.8, x)
+        line -= 0.116 * narrow * smoothstep(0.38, 0.63, x)
         line += belowCopy * (0.782 + 0.055 * Math.sin(9 * x - 0.27 + 0.25 * Math.sin(t)) - line)
         spread = 1 - 0.53 * belowCopy
       }
@@ -465,7 +501,7 @@ function softwareField(canvas: HTMLCanvasElement) {
       last = -1
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     },
-    draw(progress: number, seconds: number) {
+    draw(progress: number, seconds: number, _x: number, _y: number, mask: Matte) {
       const tick = progress < 0.9 ? Math.floor(seconds * 24) : 0
       if (Math.round(progress * 90) === last && tick === lastTime) return
       last = Math.round(progress * 90)
@@ -494,6 +530,12 @@ function softwareField(canvas: HTMLCanvasElement) {
               ? '#eaf6ff'
               : '#87cbff'
         ctx.fillRect(ax + mix * (bx - ax), ay + mix * (by - ay), size, size)
+      }
+      if (mask.opacity > 0) {
+        ctx.globalAlpha = mask.opacity
+        ctx.globalCompositeOperation = 'destination-out'
+        ctx.drawImage(mask.image, mask.x, mask.y, mask.width, mask.height)
+        ctx.globalCompositeOperation = 'source-over'
       }
     },
     dispose() {},

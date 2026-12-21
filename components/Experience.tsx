@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, ArrowRight, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import Particles from './Particles'
+import Particles, { type Camera } from './Particles'
 import { chapters } from './navigation'
 
 const paths = [
@@ -98,67 +98,120 @@ type ExperienceProps = { children: React.ReactNode; filmURL: string; filmCover: 
 export default function Experience({ children, filmURL, filmCover }: ExperienceProps) {
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const progress = useRef(0)
+  const [camera] = useState<Camera>(() => ({ progress: 0, depart: 0 }))
+  const [paused, setPaused] = useState(false)
   const [index, setIndex] = useState(0)
   const [stacked, setStacked] = useState(false)
 
   useEffect(() => {
     const track = reel.current!
     const stage = frame.current!
+    const art = stage.querySelector<HTMLElement>('.intro-art')!
     const media = matchMedia(stackedQuery)
-    let scheduled = 0
-    let last = -1
-    let target = 0
-    let previousFrame = 0
-    let measure = true
-    const draw = (now: number) => {
-      scheduled = 0
-      if (measure) {
-        const top = -track.getBoundingClientRect().top
-        const duration = track.offsetHeight - stage.offsetHeight
-        target = media.matches || !duration ? 0 : clamp(top / duration) * 3
-        measure = false
-        setStacked(media.matches)
+
+    const intro = stage.querySelector<HTMLElement>('.intro')!
+    const title = intro.querySelector('h1')!
+    const emphasis = intro.querySelector('em')!
+    const copy = intro.querySelector('p')!
+    const actions = intro.querySelector<HTMLElement>('.intro-actions')!
+    const care = stage.querySelector<HTMLElement>('.paths')!
+    const panels = stage.querySelectorAll<HTMLElement>('.panels article')
+    const labels = stage.querySelectorAll<HTMLElement>('.specimen span')
+    const ring = stage.querySelector<SVGCircleElement>('.progress-ring circle')!
+    const narrow = matchMedia('(width <= 760px)')
+    const tall = matchMedia('(max-width: 760px) and (max-aspect-ratio: 7/10)')
+    // The timeline covers entry through exit. Convert that percentage to the
+    // sticky interval, accounting for the difference between svh and the viewport.
+    const Timeline = (
+      window as Window & {
+        ViewTimeline?: new (options: { subject: Element; inset: string }) => {
+          currentTime: { value: number } | null
+        }
       }
-      // Native scrolling owns the destination. Smooth the camera, copy and
-      // particles together, with no queued tweens to unwind on reversal.
+    ).ViewTimeline
+    const timeline = Timeline && new Timeline({ subject: track, inset: '0px' })
+    let last = -1,
+      previousFrame = 0,
+      viewport = 0,
+      extent = 0,
+      duration = 0
+    let dirty = true
+    const measure = () => {
+      viewport = document.documentElement.clientHeight
+      extent = track.offsetHeight
+      duration = extent - stage.offsetHeight
+      setStacked(media.matches)
+      dirty = true
+      camera.refresh?.()
+    }
+    let target = 0
+    // Browsers without view timelines retain native scroll and the same damped camera.
+    const fallback = () => {
+      target = !duration || media.matches ? 0 : clamp(-track.getBoundingClientRect().top / duration) * 3
+      camera.refresh?.()
+    }
+    camera.advance = (now) => {
+      if (media.matches || !duration) target = 0
+      else if (timeline) {
+        const percent = timeline.currentTime?.value
+        if (percent != null) target = 3 * clamp((((extent + viewport) * percent) / 100 - viewport) / duration)
+      }
       const delta = target - last
       const dt = Math.min(50, now - previousFrame)
       previousFrame = now
       const follow = last >= 0 && !media.matches && Math.abs(delta) < 1.25 && Math.abs(delta) > 0.0004
       const p = follow ? last + delta * (1 - Math.exp(-dt / 74)) : target
-      if (follow) scheduled = requestAnimationFrame(draw)
-      if (last === p) return
+      const sampleAgain = !media.matches && (!!timeline || follow)
+      if (!dirty && last === p) return sampleAgain
+      dirty = false
       last = p
-      progress.current = p
-      setIndex(p < 0.29 ? 0 : Math.max(1, Math.round(p)))
-      const set = (key: string, value: number) => stage.style.setProperty('--' + key, value.toFixed(4))
-      set('intro-out', ease((p - 0.015) / 0.42))
-      set('depart', ease((p - 0.025) / 0.42))
-      set('enter', ease((p - 0.23) / 0.45))
-      set('sweep', p / 3)
-      for (let i = 1; i <= 3; i++) {
-        const d = p - i
-        set('fade' + i, 1 - ease((Math.abs(d) - 0.13) / 0.2))
-        set('move' + i, Math.sign(d) * ease((Math.abs(d) - 0.23) / 0.5))
+      const depart = ease((p - 0.025) / 0.42)
+      camera.progress = p
+      if (camera.depart !== depart) {
+        camera.depart = depart
+        art.style.opacity = String(1 - depart)
+        art.style.transform = depart ? 'scale(' + (1 + depart * 0.115) + ')' : ''
       }
+      setIndex(p < 0.29 ? 0 : Math.max(1, Math.round(p)))
+      const exit = ease((p - 0.015) / 0.42)
+      const shift = (node: HTMLElement, amount: number) => {
+        node.style.translate = amount ? '0 ' + amount.toFixed(3) + 'svh' : ''
+      }
+      shift(intro, tall.matches ? 0 : -(narrow.matches ? 2 : 3) * exit)
+      title.style.transform = `translateY(${-4 * exit}svh)`
+      shift(emphasis, 1.5 * exit)
+      // Tall phones use CSS translate to center the headline, copy and controls.
+      copy.style.transform = `translateY(${-exit}svh)`
+      actions.style.transform = tall.matches ? `translateY(${-2 * exit}svh)` : ''
+      shift(care, media.matches ? 0 : (narrow.matches ? 2 : 8) * (1 - ease((p - 0.23) / 0.45)))
+      ring.style.strokeDashoffset = String(1 - p / 3)
+      for (let i = 0; i < panels.length; i++) {
+        const d = p - i - 1
+        const move = media.matches ? 0 : Math.sign(d) * ease((Math.abs(d) - 0.23) / 0.5)
+        shift(panels[i], -3 * move)
+        labels[i].style.opacity = String(1 - ease((Math.abs(d) - 0.13) / 0.2))
+        labels[i].style.transform = 'translateY(' + -18 * move + 'px)'
+      }
+      return sampleAgain
     }
-    const request = () => {
-      measure = true
-      if (!scheduled) scheduled = requestAnimationFrame(draw)
+    function resize() {
+      measure()
+      if (!timeline) fallback()
     }
-    draw(performance.now())
-    const observer = new ResizeObserver(request)
+    resize()
+    const observer = new ResizeObserver(resize)
     observer.observe(track)
-    window.addEventListener('scroll', request, { passive: true })
-    media.addEventListener('change', request)
+    window.addEventListener('resize', resize)
+    if (!timeline) window.addEventListener('scroll', fallback, { passive: true })
+    media.addEventListener('change', resize)
     return () => {
-      cancelAnimationFrame(scheduled)
-      window.removeEventListener('scroll', request)
-      media.removeEventListener('change', request)
+      delete camera.advance
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('scroll', fallback)
+      media.removeEventListener('change', resize)
       observer.disconnect()
     }
-  }, [])
+  }, [camera])
 
   function go(i: number) {
     if (stacked) {
@@ -175,10 +228,10 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
 
   return (
     <section className="experience" ref={reel} aria-label="AsandraMD and care paths">
-      <div className="stage" ref={frame} data-scene={index}>
+      <div className="stage" ref={frame} data-scene={index} data-paused={paused || undefined}>
         {children}
         <div className="model">
-          <Particles progress={progress} />
+          <Particles camera={camera} paused={paused} />
         </div>
         <div className="intro" inert={index > 0}>
           <h1>
@@ -277,6 +330,13 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
               <span>{index === 3 ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
             </button>
           </div>
+          <button
+            className="motion-toggle circle"
+            aria-label={paused ? 'Resume background motion' : 'Pause background motion'}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
           <nav className="path-copy" aria-label="Care paths">
             {paths.map(({ name }, i) => (
               <button key={name} onClick={() => go(i + 1)} aria-pressed={index === i + 1}>

@@ -2,68 +2,115 @@
 
 import { useEffect, useRef } from 'react'
 import { createField } from './ParticleField'
+import { portraitScene } from './portraitScene'
 
-export default function Particles({ progress }: { progress: { current: number } }) {
+export type Camera = {
+  progress: number
+  depart: number
+  refresh?: () => void
+  advance?: (now: number) => boolean
+}
+
+export default function Particles({ camera, paused }: { camera: Camera; paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const stopped = useRef(paused)
+  useEffect(() => {
+    stopped.current = paused
+    camera.refresh?.()
+  }, [camera, paused])
+
   useEffect(() => {
     const canvas = ref.current!
+    const stage = canvas.closest('.stage')!
+    const portrait = portraitScene(stage.querySelector<HTMLElement>('.intro-art')!)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let field: ReturnType<typeof createField> = null
     let frame = 0,
       last = 0,
       lastProgress = -1,
-      time = 0,
-      x = 0,
+      time = 0
+    let x = 0,
       y = 0,
       tx = 0,
       ty = 0
+    let width = 1,
+      height = 1
     let visible = false,
-      sleeping = false
+      sleeping = false,
+      resizing = true
     function request() {
-      if (!frame && visible && !document.hidden && !sleeping) frame = requestAnimationFrame(draw)
+      if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw)
     }
     function draw(now: number) {
       frame = 0
-      if (!visible || document.hidden || sleeping) return
-      if (!field) {
-        field = createField(canvas)
-        if (!field) return
-        resize()
+      if (!visible || document.hidden) return
+      if (resizing) {
+        // Batch geometry reads. No DOM measurement during pointer or camera motion.
+        width = canvas.clientWidth
+        height = canvas.clientHeight
+        if (!width || !height) return
+        const mask = portrait.measure()
+        const scale = Math.min(2, devicePixelRatio, Math.sqrt(2900000 / (width * height)))
+        if (!sleeping) {
+          field ??= createField(canvas)
+          canvas.width = Math.round(width * scale)
+          canvas.height = Math.round(height * scale)
+          field?.resize(width, height, scale, mask)
+        }
+        resizing = false
+        lastProgress = -1
       }
+      if (camera.advance?.(now)) request()
+      const motion = !reduced.matches && !stopped.current
+      const progress = reduced.matches ? 0 : camera.progress
+      const depart = reduced.matches ? 0 : camera.depart
+      portrait.play(motion && depart < 1)
+      if (!motion && progress === lastProgress) return
+      const movingLight = depart < 1 && Math.abs(x - tx) + Math.abs(y - ty) > 0.0003
       const seconds = (now - last) * 0.001
-      if (!reduced.matches) {
-        request()
-        // Stable at rest with a full refresh rate while scrubbing.
-        if (seconds < (progress.current === lastProgress ? 0.032 : 0.014)) return
+      if (motion) {
+        if (field || movingLight) request()
+        // Idle particles at 30fps. Pointer and camera changes get a full frame rate.
+        if (seconds < (progress === lastProgress && !movingLight ? 0.032 : 0.014)) return
+        const dt = Math.min(0.05, seconds)
+        time += dt
+        const ease = 1 - Math.exp(-6 * dt)
+        x += (tx - x) * ease
+        y += (ty - y) * ease
+        if (depart < 1) portrait.illuminate(x, y)
       }
-      const dt = Math.min(0.05, seconds)
+      lastProgress = progress
       last = now
-      time += dt
-      x += (tx - x) * (1 - Math.exp(-5 * dt))
-      y += (ty - y) * (1 - Math.exp(-5 * dt))
-      lastProgress = progress.current
-      if (reduced.matches) field.draw(0, 0, 0, 0)
-      else field.draw(progress.current, time, x, y)
+      if (!field) return
+      const mask = portrait.matte(depart)
+      if (reduced.matches) field.draw(0, 0, 0, 0, mask)
+      else field.draw(progress, time, x, y, mask)
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
     }
     function resize() {
-      const width = canvas.clientWidth,
-        height = canvas.clientHeight
-      if (!field || !width || !height) return
-      const scale = Math.min(2, devicePixelRatio, Math.sqrt(2900000 / (width * height)))
-      canvas.width = Math.round(width * scale)
-      canvas.height = Math.round(height * scale)
-      field.resize(width, height, scale)
+      resizing = true
       request()
     }
     function pointer(e: PointerEvent) {
-      if (!visible || e.pointerType !== 'mouse' || reduced.matches) return
-      tx = (2 * e.clientX) / innerWidth - 1
-      ty = (2 * e.clientY) / innerHeight - 1
+      if (!visible || stopped.current || reduced.matches || e.pointerType === 'touch') return
+      tx = Math.min(1, Math.max(-1, (2 * e.clientX) / width - 1))
+      ty = Math.min(1, Math.max(-1, (2 * e.clientY) / height - 1))
+      request()
+    }
+    function reset() {
+      tx = ty = 0
+      request()
+    }
+    function visibility() {
+      if (!visible || document.hidden) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        portrait.play(false)
+      } else request()
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      request()
+      visibility()
     })
     const size = new ResizeObserver(resize)
     function lost(event: Event) {
@@ -74,27 +121,35 @@ export default function Particles({ progress }: { progress: { current: number } 
     }
     function restored() {
       sleeping = false
-      request()
+      resize()
     }
+    camera.refresh = request
     observer.observe(canvas)
     size.observe(canvas)
+    size.observe(portrait.plate)
     window.addEventListener('pointermove', pointer, { passive: true })
-    document.addEventListener('visibilitychange', request)
-    reduced.addEventListener('change', request)
+    document.documentElement.addEventListener('pointerleave', reset)
+    window.addEventListener('blur', reset)
+    document.addEventListener('visibilitychange', visibility)
+    reduced.addEventListener('change', resize)
     canvas.addEventListener('webglcontextlost', lost)
     canvas.addEventListener('webglcontextrestored', restored)
     return () => {
+      delete camera.refresh
       cancelAnimationFrame(frame)
       observer.disconnect()
       size.disconnect()
       window.removeEventListener('pointermove', pointer)
-      document.removeEventListener('visibilitychange', request)
-      reduced.removeEventListener('change', request)
+      document.documentElement.removeEventListener('pointerleave', reset)
+      window.removeEventListener('blur', reset)
+      document.removeEventListener('visibilitychange', visibility)
+      reduced.removeEventListener('change', resize)
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', restored)
       field?.dispose()
+      portrait.dispose()
     }
-  }, [progress])
+  }, [camera])
   return (
     <canvas
       className="particle-field"

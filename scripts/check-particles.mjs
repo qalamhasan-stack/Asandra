@@ -20,7 +20,9 @@ function delta(a, b, i) {
 async function measure(page, width, phase) {
   // Two control frames suppress unrelated motion such as the scroll cue.
   const frame = async (hidden = false) => {
-    const style = hidden ? selector + ' { opacity: 0 !important; }' : ''
+    const style =
+      '.portrait-motion { visibility: hidden !important; }' +
+      (hidden ? selector + ' { visibility: hidden !important; }' : '')
     const png = await page.screenshot({ type: 'png', scale: 'css', style })
     return sharp(png).removeAlpha().raw().toBuffer()
   }
@@ -31,16 +33,36 @@ async function measure(page, width, phase) {
   const end = await frame(true)
   const bins = Array(8).fill(0)
   const edges = [0, 0]
-  let motion = 0
+  let motion = 0,
+    overlap = 0
+  const rect = await page.locator('.portrait-plate').boundingBox()
+  // Test regions well inside the face, neck and jacket independently of the
+  // path used by the renderer. Compare with two stills with the canvas hidden.
+  const regions =
+    width <= 760
+      ? [
+          [0.42, 0.21, 0.57, 0.55],
+          [0.44, 0.55, 0.54, 0.73],
+          [0.34, 0.88, 0.61, 0.978],
+        ]
+      : [
+          [0.64, 0.2, 0.76, 0.47],
+          [0.65, 0.47, 0.74, 0.76],
+          [0.56, 0.82, 0.78, 0.978],
+        ]
   for (let i = 0; i < a.length; i += 3) {
     if (delta(control, end, i) > 3) continue
     if (Math.max(delta(control, a, i), delta(control, b, i)) < 10) continue
     const x = ((i / 3) % width) / width
+    const u = (x * width - rect.x) / rect.width
+    const v = (Math.floor(i / 3 / width) - rect.y) / rect.height
+    if (regions.some(([l, t, r, b]) => u >= l && u <= r && v >= t && v <= b)) overlap++
     bins[Math.floor(x * 8)]++
     if (x < 0.04) edges[0]++
     if (x >= 0.96) edges[1]++
     if (delta(a, b, i) >= 8) motion++
   }
+  assert.equal(overlap, 0, phase + ' particles visible inside the portrait')
   const report = phase + ' bins=' + bins.join(',') + ' edges=' + edges.join('/') + ' moving=' + motion
   return { report, covered: bins.every((n) => n >= 8) && edges.every((n) => n >= 3), moving: motion >= 40 }
 }
@@ -71,6 +93,7 @@ async function check([width, height], mode) {
       await Promise.all([document.fonts.ready, document.querySelector('.portrait').decode()])
     })
     const stage = page.locator('.stage')
+    const video = page.locator('.portrait-motion')
     if (mode === 'reduce') {
       await page.waitForFunction(
         () => document.querySelectorAll('.paths:not([inert]) article:not([inert])').length === 3,
@@ -83,6 +106,7 @@ async function check([width, height], mode) {
       }))
       assert.equal(result.pinned, false, 'reduced motion still pinned')
       assert.equal(result.loops, 0, 'reduced motion has animation loops')
+      assert.equal(await video.getAttribute('src'), null, 'reduced motion fetched the portrait loop')
       const shown = await page.locator(selector).isVisible()
       if (shown)
         assert.equal(
@@ -102,13 +126,31 @@ async function check([width, height], mode) {
     assert.ok(distance > 0)
     await page.waitForTimeout(230)
     assert.equal(await page.evaluate(() => scrollY), 0)
+    await page.waitForSelector('.portrait-motion[data-playing]')
+    assert.ok((await video.getAttribute('src')).includes(mobile ? '/motion/center.' : '/motion/blue.'))
+    if (!mobile) {
+      const light = page.locator('.portrait-light')
+      await page.mouse.move(4, height - 4)
+      await page.waitForTimeout(600)
+      const low = await light.boundingBox()
+      await page.mouse.move(width - 4, 4)
+      await page.waitForTimeout(650)
+      const high = await light.boundingBox()
+      assert.ok(low.y - high.y > 95 && high.x - low.x > 34, 'rim light did not travel up the hairline')
+    }
+    await page.getByRole('button', { name: 'Pause background motion' }).click()
+    await page.waitForFunction(() => document.querySelector('.portrait-motion').paused)
+    await page.getByRole('button', { name: 'Resume background motion' }).click()
+    await page.waitForSelector('.portrait-motion[data-playing]')
     const before = await measure(page, width, 'open')
     await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), distance)
     await page.waitForSelector('.stage[data-scene="1"]')
     await page.waitForTimeout(360)
+    assert.ok(await video.evaluate((el) => el.paused), 'portrait playing behind the next chapter')
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await page.waitForSelector('.stage[data-scene="0"]')
     await page.waitForTimeout(620)
+    assert.ok(await video.evaluate((el) => !el.paused), 'portrait did not resume after reversing')
     const after = await measure(page, width, 'return')
     console.log(name + ' ' + before.report + ' | ' + after.report)
     for (const m of [before, after]) {
