@@ -1,187 +1,176 @@
-import shots from '@/content/sequence.json'
+import journey from '@/content/journey.json'
 
 export const stops = ['Dr. Asandra', 'The visit', 'Women', 'Men', 'Longevity']
-// One timeline for the scroll position, the range input and chapter jumps.
-// A short overlap lets the camera keep moving through each cut.
-const cuts = [0.055, 0.21, 0.48, 0.75]
-const handles = [0.055, 0.026, 0.026, 0.026]
-export const destinations = [0, 0.14, 0.315, 0.585, 0.855]
+export const destinations = [0, 0.21, 0.47, 0.705, 1]
+// The gaps are reading holds. Every input uses this same absolute timeline.
+const moves = [
+  [0.012, 0.175],
+  [0.245, 0.435],
+  [0.505, 0.67],
+  [0.74, 0.966],
+]
 export const clamp = (n: number) => Math.min(1, Math.max(0, n))
-function ease(t: number) {
-  const x = clamp(t)
-  return x * x * (3 - 2 * x)
-}
+const ease = (t: number) => t * t * (3 - 2 * t)
 export function sample(progress: number) {
   let scene = 0
-  let opacity = 1
-  let lift = 0
-  const frames = shots.map(({ count }, i) => {
-    const start = cuts[i] - handles[i]
-    const end = i < cuts.length - 1 ? cuts[i + 1] + handles[i + 1] : 1
-    const blend = ease((progress - start) / (2 * handles[i]))
-    if (progress >= cuts[i]) scene = i + 1
-    if (blend > 0 && blend < 1) {
-      opacity = Math.abs(2 * blend - 1)
-      lift = (blend >= 0.5 ? 1 : -1) * (1 - opacity)
+  for (const [i, [a, b]] of moves.entries()) {
+    if (progress < a) break
+    if (progress >= b) {
+      scene = i + 1
+      continue
     }
-    return {
-      alpha: progress >= end && i < shots.length - 1 ? 0 : blend,
-      frame: Math.round(clamp((progress - start) / (end - start)) * (count - 1)),
-    }
-  })
-  return { scene, frames, opacity, lift }
+    const t = (progress - a) / (b - a)
+    const start = journey.stops[i]
+    const distance = journey.stops[i + 1] - start
+    const frame = Math.round(start + distance * (0.64 * t + 0.36 * ease(t)))
+    const arriving = progress >= (a + b) / 2
+    const opacity = ease(clamp((Math.abs(2 * t - 1) - 0.16) / 0.67))
+    return { scene: arriving ? i + 1 : i, frame, opacity, lift: (arriving ? 1 : -1) * (1 - opacity) }
+  }
+  return { scene, frame: journey.stops[scene], opacity: 1, lift: 0 }
 }
 
-const root = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/sequence/'
-export function poster(index: number) {
-  return root + shots[index].stem + '.png'
+const base = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/journey/' + journey.stem
+export const poster = (index: number) => base + '-stop-' + index + '.png'
+const tile = (width: number, group: number) => base + '-' + width + '-' + group + '.webp'
+// Each preview sheet has 4 × 4 cells, one sample per eight full frames.
+const overview = (sample: number) => base + '-overview-' + Math.floor(sample / 16) + '.webp'
+const previews = Array.from({ length: Math.ceil(journey.count / 128) }, (_, i) => overview(i * 16))
+export function thumbnail(index: number) {
+  const cell = Math.round(journey.stops[index] / 8)
+  return {
+    backgroundImage: 'url(' + overview(cell) + ')',
+    backgroundPosition: ((cell % 4) * 100) / 3 + '% ' + ((Math.floor(cell / 4) % 4) * 100) / 3 + '%',
+  }
 }
 
-// Keep a small window of decoded tiles. When the user jumps or reverses,
-// request the new playhead first and discard old speculative requests.
+// There is only one visible frame. A completed download always repaints the
+// current playhead, even if its request began before a reversal or chapter jump.
 export function camera(stage: HTMLElement) {
-  const canvases = Array.from(stage.querySelectorAll('canvas'))
-  const tiles = new Map<string, HTMLImageElement>()
+  const canvas = stage.querySelector('canvas')!
+  // The film only draws. Keep the same rendering path even if a test samples its pixels.
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: false })
+  const small = matchMedia('(max-width: 760px)')
+  const cache = new Map<string, HTMLImageElement>()
   const pending = new Set<string>()
   const failed = new Set<string>()
-  const small = matchMedia('(max-width: 760px)')
-  let previous = -1
+  let wanted: string[] = []
+  let target = -1
   let direction = 1
-  let disposed = false
-  let paused = false
-  let desired: string[] = []
-  type Target = { index: number; frame: number; width: number }
-  let targets: Target[] = []
   let slow = 0
   let settle = 0
-  function url(index: number, width: number, tile: number) {
-    return root + shots[index].stem + '-' + width + '-' + tile + '.webp'
-  }
-  // While moving on a slower connection, use the lighter frames. Resolve to
-  // the exact desktop frame when the reader stops, even after a large jump.
-  function refine() {
-    if (disposed || paused || small.matches || slow < 2) return
-    for (const target of targets) {
-      const width = shots[target.index].width
-      desired.unshift(url(target.index, width, Math.floor(target.frame / 4)))
-      target.width = width
+  let disposed = false
+  let painted = -1
+
+  function show(image: HTMLImageElement, frame: number, across: number, cell: number) {
+    const width = image.naturalWidth / across
+    const height = image.naturalHeight / across
+    if (!ctx || (painted === frame && canvas.width === width)) return
+    if (canvas.width !== width) {
+      canvas.width = width
+      canvas.height = height
     }
-    paint()
-    fetchNear()
+    ctx.drawImage(
+      image,
+      (cell % across) * width,
+      Math.floor(cell / across) * height,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height,
+    )
+    painted = frame
+    canvas.dataset.frame = String(frame)
   }
 
   function paint() {
-    for (const target of targets) {
-      const { index, width: resolution } = target
-      let frame = target.frame
-      const tile = Math.floor(frame / 4)
-      let image = tiles.get(url(index, resolution, tile))
-      if (!image) {
-        // Show the nearest frame already decoded while the exact tile arrives.
-        for (const offset of [-1, 1, -2, 2]) {
-          const near = tile + offset * direction
-          image = tiles.get(url(index, resolution, near))
-          if (!image) continue
-          frame = near * 4 + (near < tile ? 3 : 0)
-          break
+    if (target < 0) return
+    // Prefer a nearby sharp frame to a more distant preview on a cold load.
+    const widths = small.matches ? [752] : [1504, 752]
+    for (let d = 0; d <= 4; d++) {
+      for (const frame of d ? [target - direction * d, target + direction * d] : [target]) {
+        if (frame < 0 || frame >= journey.count) continue
+        for (const width of widths) {
+          const image = cache.get(tile(width, Math.floor(frame / 4)))
+          if (image) return show(image, frame, 2, frame % 4)
         }
       }
-      if (!image) continue
-      const canvas = canvases[index]
-      const width = image.naturalWidth / 2
-      const height = image.naturalHeight / 2
-      const cell = frame % 4
-      if (canvas.width === width && canvas.dataset.frame === String(frame)) continue
-      if (canvas.width !== width) {
-        canvas.width = width
-        canvas.height = height
-      }
-      const ctx = canvas.getContext('2d', { alpha: false })
-      if (!ctx) continue
-      ctx.drawImage(image, (cell % 2) * width, (cell >> 1) * height, width, height, 0, 0, width, height)
-      canvas.dataset.frame = String(frame)
     }
+    const nearest = Math.round(target / 8)
+    const preview = cache.get(overview(nearest))
+    if (preview && (target !== 0 || painted > 0)) show(preview, nearest * 8, 4, nearest % 16)
   }
-  function fetchNear() {
-    if (disposed || paused) return
-    for (const key of desired) {
+
+  function load() {
+    if (disposed) return
+    for (const key of wanted) {
       if (pending.size >= 4) break
-      if (tiles.has(key) || pending.has(key) || failed.has(key)) continue
+      if (pending.has(key) || cache.has(key) || failed.has(key)) continue
       pending.add(key)
-      const img = new Image()
+      const image = new Image()
       const started = performance.now()
-      img.decoding = 'async'
-      img.src = key
-      img
+      image.decoding = 'async'
+      image.fetchPriority = key === wanted[0] ? 'high' : 'low'
+      image.src = key
+      image
         .decode()
         .then(() => {
           if (disposed) return
-          if (img.naturalWidth > 1504 && performance.now() - started > 220) slow++
-          if (!desired.includes(key)) return
-          tiles.set(key, img)
+          if (image.naturalWidth === 3008 && performance.now() - started > 220) slow++
+          if (!wanted.includes(key)) return
+          cache.set(key, image)
           paint()
         })
         .catch(() => failed.add(key))
         .finally(() => {
           pending.delete(key)
-          fetchNear()
+          load()
         })
     }
   }
+
   return {
-    draw(progress: number, frames: ReturnType<typeof sample>['frames'], skip: boolean) {
-      if (progress !== previous) direction = progress > previous ? 1 : -1
-      previous = progress
-      paused = skip
-      targets = []
-      desired = []
-      frames.forEach(({ alpha, frame }, index) => {
-        const canvas = canvases[index]
-        const layer = canvas.parentElement!
-        // A soft moving edge keeps faces distinct when a visitor stops mid-cut.
-        layer.style.opacity = alpha ? '1' : '0'
-        const cut = alpha > 0 && alpha < 1
-        layer.toggleAttribute('data-cut', cut)
-        if (cut) layer.style.setProperty('--cut', 100 - 114 * alpha + '%')
-        if (!alpha && !(progress === 0 && index === 0)) {
-          if (canvas.dataset.frame) {
-            delete canvas.dataset.frame
-            canvas.width = 0
-          }
-          return
-        }
-        if (paused) return
-        const compact = small.matches || slow >= 2
-        const width = compact ? 752 : shots[index].width
-        const tile = Math.floor(frame / 4)
-        targets.push({ index, frame, width })
-        desired.unshift(url(index, width, tile))
-        const lookahead = compact ? [1, 2, -1, 3, 4, 5, -2, 6] : [1, 2, -1, 3, -2]
-        const count = shots[index].count / 4
-        for (const k of lookahead) {
-          const next = tile + k * direction
-          if (next >= 0 && next < count) desired.push(url(index, width, next))
-        }
-        // Prime the adjacent take before its leading edge enters the frame.
-        const adjacent = index + direction
-        const shot = shots[adjacent]
-        if (shot && (direction === 1 ? tile >= count - 5 : tile < 5)) {
-          for (let j = 0; j < (compact ? 4 : 2); j++) {
-            const n = direction === 1 ? j : shot.count / 4 - 1 - j
-            desired.push(url(adjacent, compact ? 752 : shot.width, n))
-          }
-        }
-      })
+    draw(frame: number, skip: boolean) {
       clearTimeout(settle)
-      if (!skip && !small.matches && slow >= 2) settle = window.setTimeout(refine, 260)
-      for (const key of tiles.keys()) if (!desired.includes(key)) tiles.delete(key)
+      if (skip) {
+        target = -1
+        wanted = []
+        cache.clear()
+        return
+      }
+      if (frame !== target) direction = frame > target ? 1 : -1
+      target = frame
+      canvas.dataset.target = String(frame)
+      const group = Math.floor(frame / 4)
+      const width = small.matches || slow >= 2 ? 752 : 1504
+      wanted = [tile(width, group), overview(Math.round(frame / 8))]
+      const offsets = small.matches ? [1, -1, 2, 3] : [1, -1, 2, 3, -2, 4]
+      for (const offset of offsets) {
+        const next = group + offset * direction
+        if (next >= 0 && next * 4 < journey.count) wanted.push(tile(width, next))
+      }
+      wanted.push(...previews)
+      // On a slow connection travel at phone resolution, then resolve the
+      // actual stopped frame at desktop resolution without advancing time.
+      if (width === 752 && !small.matches) {
+        const full = tile(1504, group)
+        if (cache.has(full)) wanted.push(full)
+        else
+          settle = window.setTimeout(() => {
+            wanted.unshift(full)
+            load()
+          }, 240)
+      }
+      for (const key of cache.keys()) if (!wanted.includes(key)) cache.delete(key)
       paint()
-      fetchNear()
+      load()
     },
     dispose() {
-      clearTimeout(settle)
       disposed = true
-      tiles.clear()
+      clearTimeout(settle)
+      cache.clear()
     },
   }
 }

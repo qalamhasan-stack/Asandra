@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { ArrowDown, ArrowLeft, ArrowRight, Play, Plus, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { camera, clamp, destinations, poster, sample, stops } from './sequence'
+import { camera, clamp, destinations, poster, sample, stops, thumbnail } from './sequence'
 import { chapters } from './navigation'
 
 const paths = [
@@ -122,7 +122,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       const p = media.matches || length <= 0 ? 0 : clamp(-track.getBoundingClientRect().top / length)
       if (p === prev) return
       prev = p
-      const { scene, frames, lift, opacity } = sample(p)
+      const { scene, frame, lift, opacity } = sample(p)
       if (current !== scene) {
         current = scene
         setScene(scene)
@@ -130,10 +130,10 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       }
       slider.valueAsNumber = p
       slider.style.setProperty('--progress', p * 100 + '%')
-      // Position, never elapsed time, determines both the camera and the cut.
-      stage.style.setProperty('--lift', lift * 12 + 'px')
-      stage.style.setProperty('--caption', String(0.8 + opacity * 0.2))
-      player.draw(p, frames, paused || media.matches)
+      stage.style.setProperty('--lift', paused ? '0px' : lift * 12 + 'px')
+      stage.style.setProperty('--caption', paused ? '1' : String(opacity))
+      stage.toggleAttribute('data-travel', !paused && opacity < 0.25)
+      player.draw(frame, paused || media.matches)
     }
     function schedule() {
       if (!raf) raf = requestAnimationFrame(draw)
@@ -187,12 +187,8 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
           <div className="intro-art" aria-hidden={scene !== 0}>
             {children}
           </div>
-          {stops.slice(1).map((label, i) => (
-            <div className="shot" key={label} aria-hidden="true">
-              <img alt="" width="940" height="400" src={poster(i)} decoding="async" fetchPriority="low" />
-              <canvas width="0" height="0" />
-            </div>
-          ))}
+          <canvas width="0" height="0" aria-hidden="true" />
+          {paused && !stacked && scene !== 0 && <img src={poster(scene)} alt="" />}
         </div>
         <div className="scenes">
           <div className="intro scene" inert={!stacked && scene !== 0}>
@@ -218,7 +214,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
           <div id="visit" className="scene" inert={!stacked && scene !== 1}>
             {stacked && (
               <div className="path-still">
-                <img loading="lazy" alt="" src={poster(0)} />
+                <img loading="lazy" alt="" src={poster(1)} />
               </div>
             )}
             <div className="beat">Inside the practice</div>
@@ -244,7 +240,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
                 >
                   {stacked && (
                     <div className="path-still">
-                      <img alt="" loading="lazy" src={poster(i + 1)} />
+                      <img alt="" loading="lazy" src={poster(i + 2)} />
                     </div>
                   )}
                   <div className="beat">
@@ -306,6 +302,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
                 onClick={() => seek(destinations[i])}
               >
                 <span aria-hidden>0{i + 1}</span>
+                <span className="chapter-still" aria-hidden style={thumbnail(i)} />
                 <span>{name}</span>
               </button>
             ))}

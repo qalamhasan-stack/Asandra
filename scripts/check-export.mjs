@@ -14,7 +14,9 @@ import { once } from 'node:events'
 const root = resolve(process.argv[2] ?? 'out')
 const prefix = '/Asandra/'
 const pages = JSON.parse(await readFile(new URL('../content/pages.json', import.meta.url), 'utf8'))
-const shots = JSON.parse(await readFile(new URL('../content/sequence.json', import.meta.url), 'utf8'))
+const { stem, count, stops } = JSON.parse(
+  await readFile(new URL('../content/journey.json', import.meta.url), 'utf8'),
+)
 const routes = Object.keys(pages)
   .concat('request')
   .map((slug) => prefix + (slug === 'index' ? '' : slug))
@@ -51,13 +53,11 @@ function fileFor(pathname) {
 for (const path of routes) assert(fileFor(path), 'Missing exported page ' + path)
 // Tiles are requested by the client as the camera moves, so the HTML crawl
 // alone would miss a broken group of frames or a missing mobile rendition.
-for (const { stem, width, count } of shots) {
-  assert.ok(fileFor(prefix + 'sequence/' + stem + '.png'), 'Missing poster for ' + stem)
-  for (const size of [752, width]) {
-    for (let i = 0; i < Math.ceil(count / 4); i++) {
-      const tile = prefix + 'sequence/' + stem + '-' + size + '-' + i + '.webp'
-      assert.ok(fileFor(tile), 'Missing camera tile ' + tile)
-    }
+const journey = prefix + 'journey/'
+for (const size of [752, 1504]) {
+  for (let i = 0; i < Math.ceil(count / 4); i++) {
+    const tile = journey + stem + '-' + size + '-' + i + '.webp'
+    assert.ok(fileFor(tile), 'Missing camera tile ' + tile)
   }
 }
 
@@ -132,23 +132,18 @@ async function interact(context) {
   const tiles = []
   page.on('response', (response) => {
     const path = new URL(response.url()).pathname
-    if (/\/sequence\/.*\.webp$/.test(path)) tiles.push(path)
+    if (/\/journey\/.*\.webp$/.test(path)) tiles.push(path)
   })
   await page.goto(prefix)
   await page.waitForSelector('.page-index[data-motion]')
   const wheel = Math.round(page.viewportSize().height * 0.85)
   await page.mouse.wheel(0, wheel)
   await page.waitForSelector('.stage[data-scene="1"] #visit:not([inert])')
-  const current = page.locator('.cinemascope .shot').first()
-  await current.locator('canvas[data-frame]:not([data-frame="0"])').waitFor()
-  const image = await current.locator('img').evaluate(async (img) => {
-    await img.decode()
-    return new URL(img.currentSrc).pathname
-  })
-  assert.equal(image, prefix + 'sequence/' + shots[0].stem + '.png')
-  assert.ok(tiles.length && tiles.every((path) => path.startsWith(prefix)), 'Load frames under ' + prefix)
+  await page.locator('.cinemascope canvas[data-frame="' + stops[1] + '"]').waitFor()
+  assert.ok(tiles.length && tiles.every((path) => path.startsWith(journey)), 'Load frames under ' + journey)
   await page.mouse.wheel(0, -wheel)
   await page.waitForSelector('.intro:not([inert])')
+  await page.locator('.cinemascope canvas[data-frame="0"]').waitFor()
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page
     .getByRole('navigation', { name: 'Main menu' })
@@ -159,7 +154,25 @@ async function interact(context) {
   await page.getByRole('region', { name: 'Search results' }).locator('a[href$="#faq-2"]').first().click()
   await page.waitForURL(/\/Asandra\/longevity-diagnostics\/?#faq-2$/)
   await page.waitForSelector('#faq-2[open]')
-  console.log('Treatment sequence scroll and reversal, navigation and Journal FAQ passed.')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(prefix)
+  const stills = page.locator('.stage[data-stacked] .path-still img')
+  await stills.first().waitFor()
+  const paths = await stills.evaluateAll((images) =>
+    Promise.all(
+      images.map(async (img) => {
+        img.loading = 'eager'
+        await img.decode()
+        return new URL(img.currentSrc).pathname
+      }),
+    ),
+  )
+  assert.equal(new Set(paths).size, stops.length - 1)
+  for (const path of paths) {
+    assert.ok(path.startsWith(journey) && path.endsWith('.png') && fileFor(path), 'Missing still ' + path)
+  }
+  await page.close()
+  console.log('Camera travel, reverse scroll, reduced-motion stills, navigation and Journal FAQ passed.')
 }
 let browser
 try {

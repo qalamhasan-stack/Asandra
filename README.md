@@ -26,16 +26,28 @@ The styles live in `app/buttons.css`. Reserve `::before` for the fill and use `-
 
 - `media/banners` holds 68 AI-generated editorial images. These include separate desktop and mobile compositions for Dr. Asandra and the three lifestyle scenes. The portraits and clinic views use project references. Low viewpoints, high angles and reflections frame the subjects throughout the site. Review likenesses and locations before publishing. The lifestyle scenes illustrate personal goals and do not document patient outcomes. `media/photos` and `media/art` retain the earlier source material outside the published site.
 - `media/covers` holds 13 wide cover images. Each playable recording has a high-resolution AI interpretation of an extracted frame from the matching original in `media/video`. The covers change the camera angle and simplify the background. Ali’s card uses an editorial image from the existing still because there is no source recording. The 12 original videos play unchanged.
-- The homepage opens with the terrace portrait and moves into the treatment room from the original practice film. The women’s, men’s and longevity shots use silent Kling 2.5 footage created in Magnific from the site’s editorial stills. Only the trimmed PNG and WebP derivatives are used for scrolling. The source clips and earlier portrait loops in `media/motion` remain outside the published site.
+- The camera pulls back from Dr. Asandra’s portrait to reveal a framed print in an illustrated consultation room rendered in Blender. It travels through a desk lens into the coastal footage. Two silent Kling 2.5 shots created in Magnific connect the cliff, running path and beach using matched endpoints. The master clips in `media/motion` stay outside the published site. The room and lifestyle scenes are illustrative.
 - `media/brand` holds Inter with its license, the new navy background, and wordmarks traced from the brand guide. The single variable Inter file is self-hosted through Next.js.
 - `scripts/prepare-media.mjs` generates AVIF and WebP sizes with Sharp. Only generated assets are served. The originals, generated catalog and published derivatives are kept separate. To replace a picture, replace its master, run `npm run media` and rebuild. The content and encoding settings determine the new URL.
 - Banners and video covers use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Videos retain their original proportions during playback. Portrait stories open in a tall player.
 - The shared `--type-scale` in `app/globals.css` applies the 15% reduction to fixed and fluid font sizes. Leave inherited sizes unscaled to avoid applying it twice.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Films and interviews have fast-start metadata and use on-demand playback. No consultation data is cached.
 - The opening portrait has priority. The film strip follows scroll position, including on reverse. The five chapter controls jump to the doctor, the visit, women, men and longevity. Drag the line or use its arrow keys for finer movement. Short screens and reduced motion show the sections in reading order.
-- The 364-frame sequence is ready to serve from `public/sequence`. The website loads groups of four frames at either phone or desktop resolution, with a PNG still per shot as fallback. The player in `components/sequence.ts` decodes a moving window around the current frame. Timing and masks are independent of elapsed time.
-- To edit the shots, install FFmpeg, change the inputs in `scripts/prepare-sequence.mjs`, then run `node scripts/prepare-sequence.mjs` from the project root. This writes full-resolution frames to the ignored `Homepage PNG sequence/` directory and generates the web assets and `content/sequence.json`. Review any obsolete files in `public/sequence` when replacing clips. Routine builds use the checked-in web assets.
+- The 401 frames in `public/journey` share five reading holds at frames 0, 64, 144, 256 and 400. The browser draws a single canvas from WebP sheets of four frames at 752 × 320 or 1504 × 640. Lightweight preview sheets contain every eighth frame for quick jumps. The player keeps nearby sheets and releases distant ones. The still layout uses the portrait and four chapter PNGs. Standard builds use the checked-in assets and `content/journey.json`.
 - The six photographs in How it works follow the reading position of the timeline. Keyboard users can pause the moving press logos using the first motion control on the homepage.
+
+## Rebuilding the camera sequence
+
+Run these commands from the project root after changing the source materials. The render uses Blender 5.2 with Cycles and Metal on macOS. The first step requires FFmpeg.
+
+```sh
+node scripts/prepare-sequence.mjs
+blender --background --factory-startup --python scripts/render-gallery.py -- 0:132 1504 18
+node scripts/prepare-sequence.mjs --edit
+node scripts/pack-journey.mjs scratch/journey-edit.json
+```
+
+The lens uses the opening 43 frames of the clifftop footage. The edit weights both elapsed time and changes in luminance, includes each shared endpoint once and writes the selected masters to the ignored `Homepage PNG sequence/journey/` folder. The web encoder fingerprints the resulting sheets and posters. Review obsolete files in `public/journey` before publishing a new edit.
 
 ## Content
 
@@ -48,5 +60,5 @@ The previous site included pending reviews, planned article labels, items awaiti
 - `npm run typecheck` checks TypeScript.
 - `npm run audit:content` after a standard build compares rendered content, citations, incoming links and anchors against [the original site](https://asandramd-website.pages.dev/) or saved HTML in `scratch/original`. Use `node scripts/audit-content.mjs out` for a static build.
 - `npm run test:browser -- http://127.0.0.1:3000` checks the running production server in installed Google Chrome at four viewport sizes. It covers forward and reverse scrolling, video playback, menus, search, form validation and reduced motion.
-- `node scripts/check-treatment.mjs http://127.0.0.1:3000/` compares 24 desktop and phone frames in both directions, checks the aspect ratio and exercises dragging, keyboard controls and the static reduced-motion layout.
+- `node scripts/check-treatment.mjs http://127.0.0.1:3000/` compares the pixels at 25 scroll positions on desktop and phone in both directions, checks the aspect ratio and exercises dragging, keyboard controls and the static reduced-motion layout.
 - `npm run test:pages` after a Pages build serves the local export under its subpath and checks each page, image candidates, links, rendering, and the absence of automatic film or interview downloads.

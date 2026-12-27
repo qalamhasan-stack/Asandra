@@ -31,10 +31,11 @@
   --rail: clamp(104px, 15svh, 164px);
   --film-width: min(100%, (100svh - var(--nav-h) - var(--rail)) * var(--cinema));
   height: 580svh;
+  height: round(down, 580svh, 1px);
   background: var(--paper);
   color: var(--navy);
   position: relative;
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px var(--line);
 }
 .stage {
   position: sticky;
@@ -62,8 +63,6 @@
   pointer-events: none;
 }
 .intro-art,
-.shot,
-.shot::after,
 .cinemascope::after,
 .cinemascope :is(canvas, img) {
   position: absolute;
@@ -75,27 +74,21 @@
 .cinemascope::after {
   content: '';
   background: linear-gradient(90deg, rgb(250 249 245 / 0.58), rgb(250 249 245 / 0.36) 33%, transparent 62%);
+  opacity: var(--caption, 1);
 }
-.shot {
-  opacity: 0;
-}
-.shot canvas:not([data-frame]) {
+.cinemascope canvas:not([data-frame]),
+.stage[data-paused] canvas {
   visibility: hidden;
 }
 .stage:not([data-scene='0']) .cinemascope::after {
   background: linear-gradient(90deg, rgb(5 18 32 / 0.9), rgb(5 18 32 / 0.74) 34%, transparent 65%);
 }
-/* A foreground shadow crosses the lens as the next take comes into view. */
-.shot[data-cut] {
-  mask-image: linear-gradient(98deg, transparent var(--cut), black calc(var(--cut) + 4%));
+.stage[data-travel] .scene {
+  pointer-events: none;
 }
-.shot[data-cut]::after {
-  content: '';
-  background: linear-gradient(
-    98deg,
-    var(--midnight) calc(var(--cut) + 7%),
-    transparent calc(var(--cut) + 14%)
-  );
+.stage:has(.scene :focus-visible) .cinemascope::after,
+.scene:has(:focus-visible) {
+  opacity: 1;
 }
 .scenes {
   padding-inline: var(--edge);
@@ -277,6 +270,30 @@
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
+.chapter-still {
+  display: none;
+}
+@media (min-width: 1150px) and (min-height: 700px) and (min-aspect-ratio: 1/1),
+  (min-width: 355px) and (min-height: 790px) and (max-aspect-ratio: 1/1) {
+  .path-copy button span:first-child {
+    display: none;
+  }
+  .chapter-still {
+    display: block;
+    width: clamp(54px, 5.1vw, 88px);
+    aspect-ratio: var(--cinema);
+    background-size: 400% 400%;
+    filter: grayscale(0.65);
+    opacity: 0.72;
+    transition:
+      filter 0.25s,
+      opacity 0.25s;
+  }
+  .path-copy button:is([aria-pressed='true'], :hover, :focus-visible) .chapter-still {
+    filter: none;
+    opacity: 1;
+  }
+}
 .path-copy button[aria-pressed='true'] {
   color: var(--navy);
   font-weight: 720;
@@ -417,6 +434,12 @@
   .scenes {
     grid-area: 2/1;
   }
+  /* The phone copy sits below the picture, leaving the moving frame clear. */
+  .stage .scene {
+    opacity: calc(0.8 + 0.2 * var(--caption, 1));
+    transform: none;
+    pointer-events: auto;
+  }
   .scene {
     width: 100%;
     max-width: 32rem;
@@ -469,6 +492,19 @@
   }
   .scene-steppers .circle {
     justify-content: start;
+  }
+}
+@media (min-width: 355px) and (min-height: 790px) and (max-aspect-ratio: 1/1) {
+  .path-copy {
+    padding-block: 14px;
+  }
+  .path-copy button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .chapter-still {
+    width: clamp(52px, 14vw, 57px);
   }
 }
 @media (max-width: 500px) {
@@ -561,7 +597,7 @@
     color: var(--paper);
   }
   .scene-controls,
-  .stage .shot,
+  .stage canvas,
   .motion-toggle,
   .cinemascope::after {
     display: none;
