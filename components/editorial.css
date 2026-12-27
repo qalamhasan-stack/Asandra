@@ -1,6 +1,5 @@
 /* Shared editorial rhythm, feature photography, and section introductions */
 .editorial {
-  --green: #326550;
   --columns-gap: clamp(18px, 2.3vw, 42px);
 }
 .section,
@@ -13,7 +12,7 @@
   font-size: calc(clamp(16px, 1.2vw, 20px) * var(--type-scale));
   color: var(--muted);
   line-height: 1.68;
-  font-weight: 375;
+  font-weight: 405;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -53,9 +52,7 @@
   align-items: center;
   gap: 8px;
   color: white;
-  background: #031428a8;
-  border: 1px solid #ffffff45;
-  backdrop-filter: blur(10px);
+  background: #081523df;
   font-size: calc(12px * var(--type-scale));
   position: absolute;
   bottom: 14px;
@@ -434,8 +431,13 @@ a:is(:hover, :focus-visible) .duration {
 .page-summary + :is(.reading, .section-library) {
   padding-top: clamp(18px, 2vw, 32px);
 }
-.page-summary + .section-recording {
-  background: transparent;
+.page-heading + .page-summary {
+  padding-top: clamp(4px, 0.9vw, 18px);
+}
+.page-summary .pill {
+  color: white;
+  background: var(--midnight);
+  --button-fill: var(--sage);
 }
 .section-doors .topics {
   margin: 0;
@@ -615,14 +617,15 @@ a:is(:hover, :focus-visible) .duration {
 }
 .contents a {
   display: block;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  padding: 12px 14px;
+  border-inline-start: 1px solid var(--line);
   font-size: calc(14px * var(--type-scale));
   line-height: 1.4;
   color: var(--muted);
 }
 .contents a[aria-current],
 .contents a:hover {
+  border-color: var(--green);
   color: var(--green);
   font-weight: 560;
 }
@@ -802,7 +805,6 @@ a:is(:hover, :focus-visible) .duration {
 }
 .section-recording {
   padding-block: 0;
-  background: linear-gradient(var(--ink) 50%, transparent 50%);
 }
 .section-recording .recording-player {
   width: min(100%, 1130px);
@@ -819,10 +821,8 @@ a:is(:hover, :focus-visible) .duration {
   position: absolute;
   left: 5%;
   bottom: 10%;
-  border: 1px solid #ffffff85;
-  color: white;
-  background: #03142877;
-  backdrop-filter: blur(10px);
+  color: var(--midnight);
+  background: var(--paper);
 }
 .story-player {
   margin: auto;

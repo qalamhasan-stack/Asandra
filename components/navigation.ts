@@ -65,31 +65,26 @@ export const chapters = [
 const [doctor, women, men, longevity, journal] = chapters
 export const menuChapters = [
   {
-    number: 'I',
     title: doctor[0],
     lead: 'The physician behind the standard.',
     links: [...doctor[2], ['Locations', '/locations']],
   },
   {
-    number: 'II',
     title: women[0],
     lead: 'You’re not imagining it.',
     links: [["Women's health", women[1]], ...women[2]],
   },
   {
-    number: 'III',
     title: men[0],
     lead: 'Not quite yourself lately?',
     links: [["Men's health", men[1]], ...men[2]],
   },
   {
-    number: 'IV',
     title: longevity[0],
     lead: 'More good years.',
     links: [['Longevity medicine', longevity[1]], ...longevity[2]],
   },
   {
-    number: 'V',
     title: 'How It Works',
     lead: 'Six steps. No surprises.',
     links: [
@@ -98,7 +93,6 @@ export const menuChapters = [
     ],
   },
   {
-    number: 'VI',
     title: journal[0],
     lead: 'Written by Dr. Asandra, for his patients.',
     links: [

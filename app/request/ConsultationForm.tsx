@@ -164,7 +164,8 @@ export default function ConsultationForm() {
         <fieldset className={styles.fields} disabled={!ready || pending}>
           {choices('location', 'Where would you like to be seen?')}
           {choices('topic', 'What brings you in?')}
-          <div className={styles.contact}>
+          <fieldset className={styles.contact}>
+            <legend>How can we reach you?</legend>
             {fields.map(({ name, label, type, autocomplete, max }) => (
               <label key={name}>
                 {label}
@@ -184,7 +185,7 @@ export default function ConsultationForm() {
                 )}
               </label>
             ))}
-          </div>
+          </fieldset>
           {choices('time', 'Best time to reach you')}
           <div className={styles.agreement}>
             <label>

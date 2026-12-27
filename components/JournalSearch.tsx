@@ -106,8 +106,7 @@ export default function JournalSearch() {
     <section className={styles.journal} aria-labelledby="journal-heading">
       <div className={styles.intro}>
         <p>From the research and from Dr. Asandra. Every medical page is reviewed by him, with the date.</p>
-      </div>
-      <div className={styles.explore}>
+
         <form
           role="search"
           onSubmit={(event) => {
@@ -121,7 +120,6 @@ export default function JournalSearch() {
             <label htmlFor="jq" className="sr">
               Ask a question
             </label>
-            <Search size={22} aria-hidden />
             <input
               type="search"
               id="jq"
@@ -156,35 +154,43 @@ export default function JournalSearch() {
                 <X size={18} />
               </button>
             )}
-          </div>
-          <div className={styles.topics} role="group" aria-label="Topics">
-            <button className="pill" type="submit">
-              Search <ArrowRight aria-hidden />
+            <button className={styles.submit} data-icon-button="" type="submit" aria-label="Search">
+              <Search size={20} aria-hidden />
             </button>
-            {topics.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={topic === name}
-                onClick={() => {
-                  setTopic(name)
-                  setBrowse(name === 'All' && !query.trim())
-                  setLimit(pageSize)
-                }}
-              >
-                {name}
-              </button>
-            ))}
           </div>
+          <fieldset className={styles.topics}>
+            <legend className="sr">Topics</legend>
+            {topics.map((name) => (
+              <label key={name}>
+                <input
+                  type="radio"
+                  className="sr"
+                  name="topic"
+                  value={name}
+                  checked={topic === name}
+                  onClick={() => {
+                    if (name === 'All' && !query.trim()) setBrowse(true)
+                  }}
+                  onChange={() => {
+                    setTopic(name)
+                    setBrowse(name === 'All' && !query.trim())
+                    setLimit(pageSize)
+                  }}
+                />
+                <span>{name}</span>
+              </label>
+            ))}
+          </fieldset>
         </form>
-        <div className={styles.often}>
-          <span>Often asked</span>
-          {oftenAsked.map(([question, href]) => (
-            <Link prefetch={false} href={href} key={href}>
-              {question}
-            </Link>
-          ))}
-        </div>
+      </div>
+      <div className={styles.often}>
+        <span>Often asked</span>
+        {oftenAsked.map(([question, href]) => (
+          <Link prefetch={false} href={href} key={href}>
+            {question}
+            <ArrowRight size={15} aria-hidden />
+          </Link>
+        ))}
       </div>
       <div
         className={styles.results}

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, ArrowRight, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, Play, Plus, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { chapters } from './navigation'
 
@@ -108,6 +108,7 @@ export default function Experience({ children, filmURL, filmCover, stories }: Ex
   const frame = useRef<HTMLDivElement>(null)
   const [paused, setPaused] = useState(false)
   const [shot, setShot] = useState(0)
+  const [topics, setTopics] = useState(false)
   const index = Math.ceil(shot / beats.length)
   const [stacked, setStacked] = useState(false)
 
@@ -121,6 +122,7 @@ export default function Experience({ children, filmURL, filmCover, stories }: Ex
     const strip = stage.querySelector<HTMLElement>('.cinemascope')!
     let raf = 0
     let last = -1
+    let previousChapter = 0
 
     // Integer positions are the portrait, then three shots per chapter. Sample
     // the sticky distance directly so reversing never queues a second animation.
@@ -131,7 +133,10 @@ export default function Experience({ children, filmURL, filmCover, stories }: Ex
         media.matches || distance <= 0 ? 0 : frameCount * clamp(-track.getBoundingClientRect().top / distance)
       if (p === last) return
       const current = Math.round(p)
+      const chapter = Math.ceil(current / beats.length)
       if (current !== Math.round(last)) setShot(current)
+      if (chapter !== previousChapter) setTopics(false)
+      previousChapter = chapter
       last = p
       const enter = ease((p - 0.08) / 0.84)
       strip.style.setProperty('--entrance', String(enter))
@@ -160,7 +165,6 @@ export default function Experience({ children, filmURL, filmCover, stories }: Ex
         layer.style.setProperty('--cover', String(ease((offset - 0.2) / 0.6)))
         layer.style.setProperty('--zoom', String(1 + zoom * (beat === 1 ? 0.095 : 0.054)))
       })
-      const chapter = Math.ceil(current / beats.length)
       const rise = ease((p - (chapter - 1) * beats.length - 0.5) / 0.22)
       const leave = ease((p - chapter * beats.length - 0.28) / 0.22)
       stage.style.setProperty('--lift', (1 - rise - leave) * 8 + 'px')
@@ -277,7 +281,23 @@ export default function Experience({ children, filmURL, filmCover, stories }: Ex
                     </span>
                   ))}
                 </p>
-                <ul>
+                <div className="care-actions">
+                  <Link prefetch={false} className="pill" href={'/' + name.toLowerCase()}>
+                    <span className="sr">Enter this chapter </span>
+                    {i === 2 ? 'Longevity care' : name + '’s health'} <ArrowRight aria-hidden />
+                  </Link>
+                  {!stacked && (
+                    <button
+                      type="button"
+                      aria-expanded={topics && index === i + 1}
+                      aria-controls={'topics-' + i}
+                      onClick={() => setTopics(!topics)}
+                    >
+                      Topics <Plus aria-hidden size={16} />
+                    </button>
+                  )}
+                </div>
+                <ul id={'topics-' + i} hidden={!stacked && !(topics && index === i + 1)}>
                   {links.map(([title, href]) => (
                     <li key={title}>
                       <Link prefetch={false} href={href}>
@@ -286,9 +306,6 @@ export default function Experience({ children, filmURL, filmCover, stories }: Ex
                     </li>
                   ))}
                 </ul>
-                <Link prefetch={false} className="text-link" href={'/' + name.toLowerCase()}>
-                  Enter this chapter <ArrowRight />
-                </Link>
               </article>
             ))}
           </div>

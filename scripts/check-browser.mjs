@@ -80,6 +80,17 @@ async function inspect() {
               return Math.abs(parseFloat(getComputedStyle(el).fontSize) - size) > 0.02
             })
             .map((el) => [el.textContent.slice(0, 40), getComputedStyle(el).fontSize])
+          const font = getComputedStyle(document.body).fontFamily
+          const mixedFonts = [...document.querySelectorAll('main *, header *, footer *, #site-menu *')]
+            .filter(
+              (el) =>
+                el.matches('button, input, textarea, summary') ||
+                [...el.childNodes].some(
+                  (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+                ),
+            )
+            .filter((el) => getComputedStyle(el).fontFamily !== font)
+            .map((el) => el.tagName + ' ' + el.className)
           const buttons = document.querySelectorAll(
             'button, [role="button"], .button, .pill, .text-link, a.circle, .play-mark, [data-button]',
           )
@@ -115,6 +126,8 @@ async function inspect() {
             stripFits,
             total: document.body.scrollWidth,
             heading: document.querySelectorAll('h1').length,
+            usesInter: /inter/i.test(font) && font.includes('sans-serif'),
+            mixedFonts,
             incorrectSizes,
             incorrectButtons,
             examples: els
@@ -129,6 +142,8 @@ async function inspect() {
         !report.stripFits ||
         report.total > width + 1 ||
         report.heading !== 1 ||
+        !report.usesInter ||
+        report.mixedFonts.length ||
         report.incorrectSizes.length ||
         report.incorrectButtons.length
       )
@@ -419,12 +434,19 @@ try {
   await checkPath('Longevity')
   await page.getByLabel('Previous scene').click()
   await checkPath('For men')
-  await page.locator('.panels article:not([inert]) a').first().click()
+  const men = page.locator('.panels article:not([inert])')
+  const topics = men.getByRole('button', { name: 'Topics' })
+  assert.equal(await topics.getAttribute('aria-expanded'), 'false')
+  await topics.click()
+  assert.equal(await topics.getAttribute('aria-expanded'), 'true')
+  await men.getByRole('link', { name: 'Andropause' }).click()
   await page.waitForURL('**/men-andropause')
   const openMenu = page.getByLabel('Open menu')
   const menu = page.locator('#site-menu')
   const desktop = menu.locator('.desktop-menu')
   await openMenu.click()
+  await desktop.locator('a[href="/men-andropause"][aria-current="page"]').waitFor()
+  await desktop.locator(':scope > li > a[href="/dr-asandra"]').hover()
   await desktop.locator('a[href="/care-team"]').waitFor()
   assert.equal(await desktop.locator(':scope > li > a').count(), 6)
   await desktop.locator(':scope > li > a[href="/longevity"]').hover()
@@ -436,6 +458,11 @@ try {
   await page.locator('.prose summary').first().click()
   assert.equal(await page.locator('.prose details[open]').count(), 1)
   await page.goto('/journal')
+  const topicFilters = page.getByRole('search')
+  await topicFilters.locator('label').filter({ hasText: 'Women' }).click()
+  assert.ok(await topicFilters.getByRole('radio', { name: 'Women', exact: true }).isChecked())
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  assert.ok(await topicFilters.getByRole('radio', { name: 'All' }).isChecked())
   await page.locator('#jq').fill('normal labs')
   const result = page
     .getByRole('region', { name: 'Search results' })
@@ -450,6 +477,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   const mobile = menu.locator('.mobile-menu')
   await openMenu.click()
+  await mobile.locator('a[href="/longevity-diagnostics"][aria-current="page"]').waitFor()
   await mobile.locator('summary').filter({ hasText: 'Women' }).click()
   await mobile.locator('a[href="/women-bhrt"]').waitFor()
   await mobile.locator('summary').filter({ hasText: 'Men', hasNotText: 'Women' }).click()

@@ -1,90 +1,93 @@
 .journal {
-  color: var(--paper);
-  padding: clamp(32px, 4vw, 68px) var(--gutter) var(--gap);
+  color: var(--navy);
+  padding: clamp(8px, 1.25vw, 24px) var(--gutter) clamp(42px, 5vw, 82px);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: start;
-  gap: 40px 6vw;
-  background:
-    linear-gradient(120deg, #071c3359, #071c3380),
-    var(--gradient) center top / 100% 100% no-repeat,
-    var(--ink);
+  gap: 40px 8vw;
+  background: var(--paper);
 }
-
-.journal:has(.results:not([hidden])) {
-  background:
-    linear-gradient(180deg, #071c3360, var(--ink) max(710px, 56vw)),
-    var(--gradient) center top / 100% max(710px, 56vw) no-repeat,
-    var(--ink);
-}
-
 .often > span,
-.search > svg {
-  color: var(--sage);
+.often svg {
+  color: var(--green);
 }
-
 .intro p {
-  max-width: 43ch;
+  max-width: 48ch;
+  color: var(--muted);
   font-size: calc(clamp(16px, 1.22vw, 20px) * var(--type-scale));
-  font-weight: 350;
+  font-weight: 405;
   line-height: 1.65;
   letter-spacing: -0.012em;
 }
-
-.explore {
-  min-width: 0;
-}
-
 .search {
+  margin-top: clamp(24px, 2.8vw, 40px);
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding-block: 4px 14px;
-  border-bottom: 1px solid var(--hair);
-  transition: border-color 0.2s;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid currentColor;
 }
-
 .search:focus-within {
-  border-color: var(--sage);
+  color: var(--green);
+  box-shadow: 0 1px;
 }
 .search input {
   flex: 1;
   min-width: 0;
+  width: 100%;
   appearance: none;
   border: 0;
+  outline: 0;
   background: transparent;
-  font: 350 calc(clamp(22px, 2.1vw, 34px) * var(--type-scale))/1.2 var(--sans);
+  color: var(--midnight);
+  font: 375 calc(clamp(22px, 2.1vw, 34px) * var(--type-scale))/1.2 var(--sans);
   letter-spacing: -0.04em;
-  caret-color: var(--sage);
   padding: 5px 0;
 }
-
 .search input::placeholder {
-  color: var(--paper);
-  opacity: 0.87;
+  color: var(--muted);
 }
 .search input::-webkit-search-cancel-button {
   display: none;
 }
-.topics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, var(--button-width)));
-  gap: 8px;
-  margin-top: 22px;
-}
 .search button,
-.topics button[aria-pressed],
 .status button {
   background: transparent;
   color: inherit;
 }
-.topics button[aria-pressed='true'] {
-  color: var(--ink);
-  background: var(--paper);
+.search .submit {
+  background: var(--midnight);
+  color: white;
 }
-
-.often {
-  margin-top: 40px;
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(12px, 2.4vw, 38px);
+  margin-top: 12px;
+  border: 0;
+  min-width: 0;
+}
+.topics label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 550 11px/1.2 var(--sans);
+  cursor: pointer;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.topics input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.topics label:hover,
+.topics input:checked + span {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 2px;
 }
 .often > span {
   display: block;
@@ -102,11 +105,11 @@
 }
 .often a {
   font-size: calc(clamp(15px, 1.1vw, 18px) * var(--type-scale));
-  font-weight: 360;
+  font-weight: 420;
   letter-spacing: -0.015em;
   min-height: 48px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--line);
 }
 
 .results {
@@ -120,7 +123,7 @@
   font-size: calc(14px * var(--type-scale));
 }
 .status span {
-  color: var(--sage);
+  color: var(--green);
 }
 .status button {
   max-width: 50%;
@@ -129,7 +132,7 @@
   list-style: none;
 }
 .results li {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--line);
 }
 .results a {
   display: grid;
@@ -140,7 +143,7 @@
 }
 
 .results a span:first-child {
-  color: #c1d4e2;
+  color: var(--muted);
   font-size: calc(14px * var(--type-scale));
 }
 .results a span:nth-child(2) {
@@ -156,7 +159,7 @@
   transition: color 0.25s;
 }
 .journal a:hover {
-  color: var(--sage);
+  color: var(--green);
 }
 
 @media (max-width: 980px) {
@@ -192,18 +195,16 @@
     font-size: calc(15px * var(--type-scale));
   }
   .topics {
-    gap: 5px;
-    margin-top: 16px;
+    justify-content: space-between;
+    gap: 0 9px;
+    letter-spacing: 0;
+  }
+  .topics label {
+    letter-spacing: 0;
   }
   .search {
     gap: 8px;
     padding-bottom: 10px;
-  }
-  .search > svg {
-    width: 18px;
-  }
-  .often {
-    margin-top: 30px;
   }
   .often a {
     font-size: calc(14px * var(--type-scale));

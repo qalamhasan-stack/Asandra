@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { menuChapters } from './navigation'
 import styles from './Header.module.css'
 
@@ -34,10 +34,17 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
 
   function showMenu() {
     const dialog = menu.current!
-    setActive(0)
+    // Treat nested reading and video pages as part of their parent section.
+    const current = menuChapters.findIndex(({ links }) =>
+      links.some(
+        ([, href]) =>
+          path === href || path.startsWith(href + '-') || (href === '/videos' && path.startsWith('/video-')),
+      ),
+    )
+    setActive(current < 0 ? 0 : current)
     setOpen(true)
     dialog.showModal()
-    dialog.querySelectorAll('details').forEach((group) => (group.open = false))
+    dialog.querySelectorAll('details').forEach((group, i) => (group.open = i === current))
     dialog.querySelector('nav')!.scrollTop = 0
   }
 
@@ -77,17 +84,18 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
         >
           <span>Request a consultation</span>
           <span>Book</span>
+          <ArrowUpRight size={15} aria-hidden />
         </Link>
       </>
     )
   }
 
   function chapterName(index: number) {
-    const { number, title } = menuChapters[index]
+    const { title } = menuChapters[index]
     return (
       <>
         <span className={styles.number} aria-hidden="true">
-          {number}
+          {String(index + 1).padStart(2, '0')}
         </span>
         {title}
       </>
@@ -129,13 +137,14 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
         <div className={styles.bar}>{bar(true)}</div>
         <nav aria-label="Main menu" className={styles.content}>
           <ol className={'desktop-menu ' + styles.chapters}>
-            {menuChapters.map(({ title, lead, number, links }, i) => (
+            {menuChapters.map(({ title, lead, links }, i) => (
               <li key={title}>
                 <Link
                   className={styles.chapter}
                   href={links[0][1]}
                   prefetch={false}
                   data-active={active === i || undefined}
+                  aria-current={path === links[0][1] ? 'page' : undefined}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onNavigate={closeMenu}
@@ -144,9 +153,6 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
                 </Link>
                 {active === i && (
                   <div className={styles.panel}>
-                    <span className={styles.caption}>
-                      {number} &nbsp; {title}
-                    </span>
                     <p>{lead}</p>
                     {pages(i)}
                   </div>
@@ -190,9 +196,6 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
                 Contact
               </Link>
             </div>
-            <Link prefetch={false} className="button" href="/request" onNavigate={closeMenu}>
-              Request a consultation
-            </Link>
           </div>
         </nav>
       </dialog>

@@ -16,7 +16,7 @@
   gap: 10px;
   text-align: center;
   font: 550 11px/1.2 var(--sans);
-  letter-spacing: 0.125em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
@@ -84,7 +84,7 @@ button,
       .recording-cover:is(:hover, :focus-visible) .play-mark
     ) {
     color: var(--navy);
-    box-shadow: 0 14px 30px -16px rgb(10 37 64 / 55%);
+    box-shadow: none;
     &::before {
       transform: translateY(0);
     }

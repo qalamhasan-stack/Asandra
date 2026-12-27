@@ -30,7 +30,7 @@
   position: relative;
   height: 610svh;
   color: white;
-  background: #081523;
+  background: var(--midnight);
   --edge: var(--hero-edge);
 }
 .stage {
@@ -97,16 +97,16 @@
   opacity: 0;
 }
 .intro h1 {
-  font-weight: 510;
-  line-height: 0.99;
-  letter-spacing: -0.071em;
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.06em;
   margin-left: -0.05em;
 }
 .intro em {
   display: inline-block;
-  font-weight: 310;
-  letter-spacing: -0.075em;
-  color: #afe3c9;
+  font-weight: 350;
+  letter-spacing: -0.06em;
+  color: var(--mint);
 }
 .intro p {
   letter-spacing: -0.023em;
@@ -118,7 +118,7 @@
 }
 .intro p a {
   color: white;
-  font-weight: 560;
+  font-weight: 500;
 }
 .intro p a:hover {
   text-decoration: underline;
@@ -136,9 +136,10 @@
   align-items: center;
 }
 .intro-actions {
-  gap: 12px;
+  gap: clamp(12px, 1.7vw, 28px);
 }
-.intro-actions .pill {
+.intro-actions .pill,
+.care-actions .pill {
   --button-fill: var(--sage);
   background: white;
 }
@@ -230,7 +231,7 @@
   height: 24px;
   border: 0;
   border-radius: 0;
-  background: linear-gradient(to right, #afe3c9 var(--progress, 0%), #ffffff42 0) left center / 100% 1px
+  background: linear-gradient(to right, var(--mint) var(--progress, 0%), #ffffff42 0) left center / 100% 1px
     no-repeat;
 }
 .scrubber:is(:hover, :focus-visible, :active) {
@@ -241,14 +242,14 @@
   width: 2px;
   height: var(--thumb);
   border-radius: 0;
-  background: #afe3c9;
+  background: var(--mint);
 }
 .scrubber::-moz-range-thumb {
   border: none;
   width: 2px;
   height: var(--thumb);
   border-radius: 0;
-  background: #afe3c9;
+  background: var(--mint);
 }
 .path-copy {
   gap: 8px;
@@ -257,7 +258,7 @@
   width: min(var(--button-width), (86vw - 370px) / 3);
 }
 .path-copy [aria-pressed='true'] {
-  color: #afe3c9;
+  color: var(--mint);
   text-decoration: underline;
   text-underline-offset: 0.6em;
 }
@@ -300,7 +301,7 @@
   text-transform: uppercase;
   font-weight: 530;
   letter-spacing: 0.16em;
-  color: #afe3c9;
+  color: var(--mint);
 }
 .path-heading span + span {
   margin-inline-start: 1.25em;
@@ -331,13 +332,13 @@
   margin-left: -0.045em;
 }
 .panels em {
-  font-weight: 295;
-  color: #ade0c5;
+  font-weight: 350;
+  color: var(--mint);
 }
 .panels p {
   text-wrap: pretty;
   font-size: calc(clamp(16px, 1.3vw, 22px) * var(--type-scale));
-  font-weight: 370;
+  font-weight: 400;
   line-height: 1.5;
   letter-spacing: -0.02em;
   max-width: 26em;
@@ -361,11 +362,34 @@
     visibility: hidden;
   }
 }
+.care-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.care-actions :is(a, button) {
+  width: min(var(--button-width), (100% - 12px) / 2);
+}
+.care-actions button {
+  background: transparent;
+}
+.care-actions button svg {
+  transition: transform 0.2s var(--ease);
+}
+.care-actions button[aria-expanded='true'] svg {
+  transform: rotate(45deg);
+}
+.panels article {
+  position: relative;
+}
 .panels ul {
+  position: absolute;
+  top: 100%;
+  margin-top: 14px;
   max-width: min(94%, 540px);
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
+  gap: 0 20px;
   list-style: none;
 }
 .panels li a {
@@ -373,25 +397,24 @@
   align-items: center;
   color: #dfebf5;
   font-size: calc(clamp(14px, 1.03vw, 18px) * var(--type-scale));
-  padding: 4px 0;
+  padding: 8px 0;
   letter-spacing: -0.015em;
   text-decoration: underline solid rgb(223 235 245 / 38%) 1px;
   text-underline-offset: 4px;
 }
 .panels li a:hover {
-  color: #ade0c5;
-}
-.panels .text-link {
-  margin-top: clamp(15px, 3svh, 42px);
+  color: var(--mint);
 }
 @media (min-width: 761px) and (max-width: 1099px) {
   .intro p {
     font-size: calc(1.68vw * var(--type-scale));
   }
   .intro-actions {
+    gap: 12px;
     width: 44vw;
   }
-  .intro-actions > :is(.pill, .film-button) {
+  .intro-actions > :is(.pill, .film-button),
+  .care-actions :is(a, button) {
     width: min(var(--button-width), (100% - 12px) / 2);
     font-size: 10px;
     letter-spacing: 0.08em;
@@ -436,9 +459,6 @@
   .panels li a {
     font-size: calc(13px * var(--type-scale));
   }
-  .panels .text-link {
-    margin-top: 14px;
-  }
   .scene-controls {
     bottom: 3svh;
   }
@@ -474,11 +494,11 @@
   }
   .intro h1 {
     line-height: 0.99;
-    letter-spacing: -0.068em;
+    letter-spacing: -0.055em;
     margin: 0;
   }
   .intro em {
-    letter-spacing: -0.068em;
+    letter-spacing: -0.055em;
   }
   .intro p {
     font-size: calc(clamp(14px, 3.7vw, 18px) * var(--type-scale));
@@ -488,6 +508,7 @@
     padding-inline: 3px;
   }
   .intro-actions {
+    gap: 12px;
     justify-content: center;
   }
   .intro-actions > :is(.pill, .film-button) {
@@ -553,18 +574,18 @@
     max-width: 32em;
   }
   .panels ul {
+    margin-top: 1.3svh;
     gap: 0 14px;
     max-width: 100%;
   }
   .panels li a {
+    padding-block: 5px;
     font-size: calc(clamp(12px, 3.33vw, 15px) * var(--type-scale));
-    min-height: 28px;
-  }
-  .panels .text-link {
-    margin-top: 1.5svh;
+    min-height: 34px;
   }
 }
 @media (max-width: 500px) {
+  .care-actions :is(a, button),
   .intro-actions > :is(.pill, .film-button) {
     font-size: 10px;
     letter-spacing: 0.065em;
@@ -607,13 +628,10 @@
     margin: 9px 0;
     line-height: 1.33;
   }
-  .panels .text-link {
-    margin-top: 9px;
-  }
   .panels li a {
     font-size: calc(12px * var(--type-scale));
     padding-block: 3px;
-    min-height: 24px;
+    min-height: 28px;
   }
   .path-heading p {
     font-size: calc(12px * var(--type-scale));
@@ -706,6 +724,12 @@
     transform: none;
     border-top: 1px solid #ffffff36;
     padding-block: 32px;
+  }
+  .panels ul {
+    position: static;
+  }
+  .care-actions .pill {
+    width: min(var(--button-width), 100%);
   }
   .path-still img {
     width: 100%;

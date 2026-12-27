@@ -1,9 +1,9 @@
 .page {
-  --line: rgba(10, 37, 64, 0.23);
-  --secondary: #41566a;
+  --secondary: var(--muted);
   --accent: #3b6954;
   background: var(--paper);
   color: var(--navy);
+  font-family: var(--sans);
 }
 
 .columns {
@@ -43,15 +43,18 @@
 .addresses {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(7 * var(--title-size), 100%), 1fr));
-  gap: 18px;
-  padding: 30px 0 18px;
-  border-bottom: 1px solid var(--line);
+  gap: 24px;
+  padding-top: 30px;
 }
 .addresses h2 {
   color: var(--navy);
   margin-bottom: 10px;
-  letter-spacing: -0.04em;
-  font-weight: 400;
+  letter-spacing: -0.055em;
+  font-weight: 330;
+}
+.addresses > div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 .offices a,
 .hours,
@@ -78,6 +81,7 @@
 }
 
 .request {
+  --field-gap: clamp(14px, 2vw, 32px);
   grid-area: request;
   min-width: 0;
 }
@@ -90,32 +94,43 @@
 }
 .fields {
   display: grid;
-  gap: 33px;
+  gap: 28px;
+}
+.fields > fieldset {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
 .fields legend {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   font-size: calc(clamp(17px, 1.3vw, 21px) * var(--type-scale));
-  font-weight: 500;
+  font-weight: 530;
   letter-spacing: -0.025em;
 }
 .page :is(input, button, [tabindex], a) {
   scroll-margin-block: 130px 72px;
 }
-.page :is(input, button, a):focus-visible,
+.page :is(input, button, a, [tabindex]):focus-visible,
 .choices input:focus-visible + span {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-.choices {
+.choices,
+.contact {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--button-width)), var(--button-width)));
-  gap: 10px;
+  column-gap: var(--field-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .choices label {
   position: relative;
   display: flex;
-  max-width: 100%;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  max-width: var(--button-width);
   cursor: pointer;
+}
+.choices label:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .choices input {
   position: absolute;
@@ -126,31 +141,55 @@
   cursor: inherit;
 }
 .choices span {
-  gap: 8px;
+  padding-inline: 0;
+  gap: 10px;
   justify-content: start;
   text-align: left;
-  letter-spacing: 0.09em;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  pointer-events: none;
+}
+.choices span::before {
+  display: none;
+}
+.request .choices input:focus-visible + span[data-button] {
+  box-shadow: none;
 }
 .choices svg {
   color: transparent;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  border: 1px solid #83909a;
+  border: 1px solid #758593;
+}
+.choices label:hover svg,
+.choices input:focus-visible + span svg {
+  border-color: var(--navy);
+}
+.choices input[aria-invalid='true'] + span svg {
+  border-color: #a03829;
 }
 .choices input:checked + span {
-  background: var(--navy);
-  color: white;
+  font-weight: 620;
 }
 .choices input:checked + span svg {
-  color: var(--navy);
-  background: var(--sage);
-  border-color: var(--sage);
+  color: white;
+  background: var(--navy);
+  border-color: var(--navy);
 }
 .contact {
-  display: grid;
-  gap: 24px 28px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 20px;
+}
+.contact legend {
+  margin-bottom: 18px;
+}
+.contact label {
+  font-weight: 510;
+  color: var(--secondary);
+}
+.contact label:focus-within {
+  color: var(--navy);
 }
 .contact label,
 .agreement {
@@ -164,14 +203,16 @@
   color: var(--navy);
   border: 0;
   border-radius: 0;
-  border-bottom: 1px solid #8b979d;
+  border-bottom: 1px solid #758593;
   font: inherit;
+  font-weight: 400;
   font-size: calc(16px * var(--type-scale));
   padding: 8px 0;
   min-height: 44px;
 }
-.contact input:focus-visible {
-  border-color: var(--accent);
+.contact input:focus {
+  border-color: var(--navy);
+  background: white;
 }
 .contact input[aria-invalid='true'] {
   border-color: #a03829;
@@ -184,7 +225,8 @@
 }
 .agreement label {
   cursor: pointer;
-  padding-block: 5px;
+  min-height: 44px;
+  padding-block: 8px;
 }
 .agreement input {
   flex-shrink: 0;
@@ -236,13 +278,21 @@
   font-size: calc(15px * var(--type-scale));
 }
 .calls {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(206px, 100%), 1fr));
+  column-gap: var(--field-gap);
+  margin-top: 8px;
 }
 .calls a {
   font-size: calc(14px * var(--type-scale));
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.calls a:hover {
+  text-decoration-color: currentColor;
 }
 
 @media (max-width: 930px) {
@@ -251,7 +301,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'intro' 'request' 'offices';
     grid-template-rows: auto;
-    gap: 42px;
+    gap: 32px;
   }
   .intro {
     max-width: 54ch;
@@ -259,14 +309,11 @@
 }
 @media (max-width: 540px) {
   .fields {
-    gap: 30px;
-  }
-  .choices {
-    gap: 8px;
+    gap: 20px;
   }
   .contact {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 16px;
   }
   .addresses {
     grid-template-columns: 1fr;
@@ -282,9 +329,9 @@
 }
 
 .phoneNote {
-  border-left: 2px solid var(--sage);
-  padding-left: 20px;
-  margin: 0 0 32px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+  margin-bottom: 24px;
   font-size: calc(15px * var(--type-scale));
   line-height: 1.5;
 }
