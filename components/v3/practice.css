@@ -319,20 +319,24 @@ html[data-edition='3'] .footer-notes a:hover {
   width: 44px;
   margin: 0 0 6px auto;
 }
-/* Keep the label and controls still. The two equal groups share one transform. */
+/* Match the centered Version 1 press row. The pause button occupies the
+   existing 44px gap between the label and the moving logos. */
 .practice-press {
-  --logo-gap: clamp(44px, 5vw, 128px);
-  min-height: clamp(100px, 12.5svh, 145px);
-  padding: 22px var(--inner);
+  background: white;
+  min-height: var(--strip-height);
+  padding-inline: max(clamp(20px, 5vw, 80px), (100% - 1240px) / 2);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'label logos control';
+  grid-template-columns: auto 44px minmax(0, 1fr);
+  grid-template-areas: 'label control logos';
   align-items: center;
-  column-gap: 2vw;
-  border-block: 1px solid var(--line);
+  border-bottom: 1px solid rgb(10 37 64 / 14%);
 }
 .practice-press .practice-label {
   grid-area: label;
+  color: #456f58;
+  font: 300 12px/1.1 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .physician-home .press-toggle {
@@ -342,12 +346,18 @@ html[data-edition='3'] .footer-notes a:hover {
   width: 44px;
   color: var(--muted);
 }
-.physician-home .press-toggle:hover {
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .press-toggle {
+    transition: opacity 0.2s;
+  }
+  .practice-press:not(:hover, :focus-within) .press-toggle:not([data-paused]) {
+    opacity: 0;
+  }
 }
 .press-window {
   grid-area: logos;
   min-width: 0;
+  container-type: inline-size;
 }
 .press-track {
   display: flex;
@@ -364,30 +374,38 @@ html[data-edition='3'] .footer-notes a:hover {
   display: none;
 }
 .press-group a {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  min-height: 44px;
+  height: 46px;
 }
 .press-group img {
   display: block;
-  width: 100%;
-  height: clamp(42px, 3.35vw, 68px);
+  width: auto;
+  height: 28px;
   object-fit: contain;
-  filter: brightness(0);
-  opacity: 0.65;
-  transition: opacity 0.25s;
+  filter: grayscale(1);
+  opacity: 0.7;
+  transition:
+    opacity 0.4s,
+    filter 0.4s;
+}
+.press-group a:first-child img {
+  height: 46px;
 }
 .press-group a:is(:hover, :focus-visible) img {
+  filter: none;
   opacity: 1;
 }
 
+/* Expose a stationary set of all five links for keyboard and reduced motion. */
 @media (max-width: 760px) {
   .practice-press {
     grid-template-areas: 'label control' 'logos logos';
-    grid-template-columns: 1fr auto;
-    row-gap: 6px;
-    padding-block: 10px 22px;
+    grid-template-columns: 1fr 44px;
+    row-gap: 10px;
+    padding-block: 18px;
   }
   .press-group {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -399,59 +417,47 @@ html[data-edition='3'] .footer-notes a:hover {
   .press-group a:nth-child(n + 4) {
     grid-column: span 3;
   }
-  .press-group img {
-    height: 40px;
-  }
 }
 
-/* Leave all five originals in view for keyboard and reduced-motion visitors. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .physician-home .press-toggle {
     display: grid;
   }
-  .press-window:not(:has(a:focus-visible)) {
-    --fade: clamp(16px, 2.6vw, 52px);
-    overflow: clip;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black var(--fade),
-      black calc(100% - var(--fade)),
-      transparent
-    );
+  .practice-press:not(:has(a:focus-visible)) {
+    grid-template-areas: 'label control logos';
+    grid-template-columns: auto 44px minmax(0, 1fr);
+    padding-block: 0;
+    & .press-window {
+      overflow: clip;
+      mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    }
     & .press-track {
-      width: max(200%, 1536px);
-      animation: press-glide 32s linear infinite;
+      width: max-content;
+      animation: press-glide 38s linear infinite;
     }
     & .press-group {
-      display: grid;
-      flex-basis: 50%;
-      grid-template-columns: 0.9fr 1.15fr 1fr 1.15fr 1.45fr;
-      gap: var(--logo-gap);
-      padding-inline: calc(var(--logo-gap) / 2);
+      display: flex;
+      flex: none;
+      gap: 64px;
+      padding-right: 64px;
     }
-    & .press-group a {
-      grid-column: auto;
+    & .press-group img {
+      max-width: 84cqw;
     }
-    & .press-track[data-paused],
+    & .press-toggle[data-paused] + .press-window .press-track,
     & .press-track:active {
       animation-play-state: paused;
     }
     @media (hover: hover) and (pointer: fine) {
-      & .press-track:has(a:hover) {
+      & .press-window:hover .press-track {
         animation-play-state: paused;
-      }
-    }
-    @media (max-width: 760px) {
-      & .press-track {
-        animation-duration: 26s;
       }
     }
   }
 }
 @keyframes press-glide {
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translateX(calc(-100% / 3));
   }
 }
 

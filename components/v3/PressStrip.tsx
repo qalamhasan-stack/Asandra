@@ -12,20 +12,21 @@ export default function PressStrip({ logos }: { logos: Logo[] }) {
 
   return (
     <nav aria-label="Television appearances" className="practice-press">
-      <span className="practice-label">As seen in</span>
+      <span className="practice-label">Featured in</span>
       <button
         type="button"
         className="press-toggle"
+        data-paused={paused || undefined}
         aria-label={paused ? 'Play logo animation' : 'Pause logo animation'}
         onClick={() => setPaused((value) => !value)}
       >
         <Icon size={16} strokeWidth={1.5} aria-hidden />
       </button>
       <div className="press-window">
-        <div className="press-track" data-paused={paused || undefined}>
-          {/* Repeat the artwork for a seamless loop, with one set of keyboard stops. */}
-          {[false, true].map((copy) => (
-            <div className="press-group" key={String(copy)} aria-hidden={copy || undefined}>
+        <div className="press-track">
+          {/* Wide screens show more than one full set. Only the first is in the tab order. */}
+          {[0, 1, 2].map((copy) => (
+            <div className="press-group" key={copy} aria-hidden={copy > 0 || undefined}>
               {logos.map(({ href, name, ...image }) => (
                 <Link key={href} prefetch={false} href={href} tabIndex={copy ? -1 : undefined}>
                   <img {...image} alt={name} />

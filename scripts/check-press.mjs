@@ -35,7 +35,7 @@ async function check(browser, viewport) {
       while (performance.now() - start < 250) await new Promise(requestAnimationFrame)
       return [Math.abs(x('img') - left), Math.abs(x('.practice-label') - label)]
     })
-    assert.ok(drift < 1, 'As seen in label moved')
+    assert.ok(drift < 1, 'Featured in label moved')
     assert.ok(moving ? travel > 1 : travel < 0.5, 'Unexpected logo travel in pixels: ' + travel)
   }
 
@@ -66,15 +66,18 @@ async function check(browser, viewport) {
       await document.fonts.ready
       await Promise.all([...el.querySelectorAll('img')].map((img) => img.decode()))
     })
-    assert.equal(await groups.count(), 2)
+    assert.equal(await strip.locator('.practice-label').textContent(), 'Featured in')
+    assert.equal(await groups.count(), 3)
     for (const group of await groups.all()) {
       const urls = await group
         .locator('a')
         .evaluateAll((links) => links.map((a) => a.href.replace(/\/$/, '')))
       assert.deepEqual(urls, interviews)
     }
-    assert.equal(await groups.last().getAttribute('aria-hidden'), 'true')
-    assert.equal(await groups.last().locator('a[tabindex="-1"]').count(), 5)
+    for (const copy of (await groups.all()).slice(1)) {
+      assert.equal(await copy.getAttribute('aria-hidden'), 'true')
+      assert.equal(await copy.locator('a[tabindex="-1"]').count(), 5)
+    }
     assert.equal(await strip.getByRole('link').count(), 5)
     await motion(true)
 
