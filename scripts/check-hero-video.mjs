@@ -87,7 +87,20 @@ async function check(browser, viewport, reducedMotion) {
 
     if (process.argv.includes('--cache')) {
       // Simulate a seek with no network. Compare actual bytes with the encoded file.
-      await page.waitForFunction(async (url) => !!(await caches.match(url)), video.source)
+      // This Playwright version treats an async predicate as truthy before
+      // it resolves. Wait for the whole download, even on a slow connection.
+      await page.evaluate(
+        async ({ url, size }) => {
+          const start = performance.now()
+          while (performance.now() - start < 60000) {
+            const cached = await caches.match(url)
+            if (cached?.status === 200 && (await cached.blob()).size === size) return
+            await new Promise((resolve) => setTimeout(resolve, 150))
+          }
+          throw new Error('The complete practice film was not cached within 60 seconds')
+        },
+        { url: video.source, size: file.length },
+      )
       const point = Math.floor(file.length / 2)
       await page.context().setOffline(true)
       try {
