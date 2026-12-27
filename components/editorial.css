@@ -1,6 +1,7 @@
 /* Shared editorial rhythm, feature photography, and section introductions */
 .editorial {
   --columns-gap: clamp(18px, 2.3vw, 42px);
+  --card-title-size: calc(var(--title-size) * 0.5);
 }
 .section,
 .reading {
@@ -210,7 +211,7 @@ a:is(:hover, :focus-visible) .duration {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
-    align-content: center;
+    grid-template-rows: 1fr auto auto 1fr;
     & .image-crop {
       grid-row: 1 / span 4;
       align-self: center;
@@ -218,6 +219,9 @@ a:is(:hover, :focus-visible) .duration {
     }
     & > span {
       grid-column: 2;
+    }
+    & > span:first-of-type {
+      align-self: end;
     }
   }
   .topics {
@@ -298,6 +302,10 @@ a:is(:hover, :focus-visible) .duration {
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.features > * > span:nth-of-type(2),
+.section-journal a:not(:has(.image-crop)) span:first-child {
+  font-size: var(--card-title-size);
 }
 .section-journal a:not(:has(.image-crop)) span:last-child,
 .symptom-links a span:last-child,

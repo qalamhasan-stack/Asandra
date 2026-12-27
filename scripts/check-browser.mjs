@@ -69,6 +69,12 @@ async function inspect() {
                 const actual = parseFloat(getComputedStyle(el).fontSize)
                 return actual < 21 || actual > expected + 0.02
               }
+              if (
+                el.matches(
+                  '.features > * > span:nth-of-type(2), .section-journal a:not(:has(.image-crop)) span:first-child',
+                )
+              )
+                size = expected * 0.5
               if (el.closest('.page-index .feature-row')) size = Math.max(16, expected * 0.4)
               if (el.matches('.places-intro h2')) size = expected * 0.5
               if (
@@ -472,10 +478,13 @@ try {
     .getByRole('region', { name: 'Search results' })
     .locator('a[href="/longevity-diagnostics#faq-2"]')
     .first()
-  assert.equal(
-    await result.locator('span:nth-child(2)').evaluate((el) => getComputedStyle(el).fontSize),
-    await page.locator('h1').evaluate((el) => getComputedStyle(el).fontSize),
-  )
+  const searchTitleSize = await result
+    .locator('span:nth-child(2)')
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  const journalTitleSize = await page
+    .locator('h1')
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  assert.ok(Math.abs(searchTitleSize - journalTitleSize * 0.5) < 0.02)
   await result.click()
   await page.waitForSelector('#faq-2[open]')
   await page.setViewportSize({ width: 390, height: 844 })

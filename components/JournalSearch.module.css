@@ -147,7 +147,7 @@
   font-size: calc(14px * var(--type-scale));
 }
 .results a span:nth-child(2) {
-  font: 360 var(--title-size)/1.06 var(--sans);
+  font: 360 var(--card-title-size)/1.06 var(--sans);
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
