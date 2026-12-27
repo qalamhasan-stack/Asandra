@@ -14,7 +14,7 @@ Version 3 is the default for local development. Its homepage, menus, practice lo
 
 On a direct homepage visit, the white SVG wordmark appears over the supplied presentation gradient, then settles into the center of the header. Select the logo at the top of the homepage to replay it. Scrolling, tapping, or using the keyboard dismisses the opening. Deep links and reduced-motion settings bypass it. The content remains visible when a browser does not support scroll timelines.
 
-The Menu button opens a full-screen dialog on every page. Keyboard focus and pointer hover change the preview photograph on larger screens. Treatments expands to three care areas, with a separate disclosure for individual services. The consultation action stays in the header. The motion and menu styles are in `components/v3/signature.css`. The background source is `media/brand/signature.jpg`.
+The Menu button opens a full-screen dialog on every page. Keyboard focus and pointer hover change the preview photograph on larger screens. Women, Men and Longevity link directly to each overview. Use the plus beside a section to reveal its services. Treatments and How it works are separate shortcuts. The consultation action stays in the header. The motion and menu styles are in `components/v3/signature.css`. The background source is `media/brand/signature.jpg`.
 
 ## Development
 
@@ -41,11 +41,11 @@ The shared styles live in `app/buttons.css`. Reserve `::before` for the fill and
 
 ## Version 3 background video
 
-The homepage uses a 25-second, silent edit at 24 fps. It combines the original 720p practice footage with the higher-resolution coastal shots. The landscape (1920 × 1080) and portrait (1080 × 1920) exports have separate camera framing. These are delivery sizes. The clinic material is upscaled. The original 3:12 practice film with sound stays on demand.
+The homepage background and “Watch the film” player both use the original 3:12 film, `media/video/film.mp4` (1280 × 720, 29.97 fps). The background is muted and fills the viewport. On narrow screens, `Film.tsx` adjusts the visible crop to follow the speakers. The dialog shows the entire frame and plays the original audio.
 
-- The edit and crop keyframes are in `scripts/prepare-hero.mjs`. To change the edit, use the originals in `media/video` and `media/motion`, then run `npm run media:hero` with FFmpeg, libx264 and ffprobe installed. Commit both cuts and their first-frame posters in `media/hero`. Normal builds reuse those files without transcoding.
-- `npm run media` publishes content-addressed copies in `public/media/hero`. The browser loads one orientation. It pauses when the page is hidden, offscreen, or behind a dialog. Reduced motion and data saver start with a still and a play button.
-- In production on HTTPS or localhost, `public/hero-cache.js` streams the selected movie while storing a complete copy for repeat play and range requests. It only handles the two hashed hero URL patterns inside this site's scope and retires older copies of the same orientation. If the cache is unavailable, playback uses normal HTTP. Storage is subject to browser quotas and eviction.
+- `npm run media` copies the original MP4 unchanged into `public/media/video`. Only the stills from `media/hero` are published. The previous 25-second edit and `scripts/prepare-hero.mjs` remain available in the source for reference.
+- Playback pauses when the page is hidden, offscreen, or behind a dialog. Reduced motion and data saver start with a still and a play button.
+- In production on HTTPS or localhost, `public/hero-cache.js` streams and caches the fingerprinted practice film for both players. It retires obsolete background edits, supports byte ranges and leaves other videos to the browser. If the cache is unavailable, playback uses normal HTTP. Storage is subject to browser quotas and eviction.
 
 ## Media and caching
 

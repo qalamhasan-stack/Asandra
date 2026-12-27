@@ -1,5 +1,6 @@
 // node scripts/check-hero-video.mjs http://127.0.0.1:3053/Asandra/v3/
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
@@ -7,6 +8,9 @@ const site = new URL(process.argv[2] ?? 'http://127.0.0.1:3000/')
 if (!site.pathname.endsWith('/')) site.pathname += '/'
 const hero = '.practice-hero video.hero-video'
 const film = '.practice-film video'
+const file = readFileSync('media/video/film.mp4')
+const hash = createHash('sha256').update(file).digest('hex').slice(0, 16)
+const original = new URL('media/video/film.' + hash + '.mp4', site).href
 
 async function check(browser, viewport, reducedMotion) {
   const mobile = viewport.height > viewport.width
@@ -62,6 +66,8 @@ async function check(browser, viewport, reducedMotion) {
       return {
         source: el.currentSrc,
         width: el.videoWidth,
+        duration: el.duration,
+        speed: el.playbackRate,
         height: el.videoHeight,
         inlineLoop: el.muted && el.loop && el.playsInline,
         coversViewport:
@@ -73,17 +79,15 @@ async function check(browser, viewport, reducedMotion) {
     assert.ok(video.coversViewport && video.overflow <= 1, 'Hero must cover the viewport without overflow')
     assert.equal(video.fit, 'cover')
     assert.ok(video.inlineLoop, 'Expected muted, looping inline playback')
-    assert.equal(video.height > video.width, mobile, 'Wrong video orientation')
-    assert.ok(
-      video.width >= (mobile ? 720 : 1920) && video.height >= (mobile ? 1280 : 1080),
-      'Low resolution hero',
-    )
-    assert.deepEqual([...requests], [video.source], 'Only the selected background should load on arrival')
+    assert.equal(video.source, original, 'The hero must use the original practice film')
+    assert.deepEqual([video.width, video.height], [1280, 720])
+    assert.equal(video.speed, 1)
+    assert.ok(Math.abs(video.duration - 192.27) < 0.1, 'Expected the full 3:12 film')
+    assert.deepEqual([...requests], [original], 'Only the original film should load')
 
     if (process.argv.includes('--cache')) {
       // Simulate a seek with no network. Compare actual bytes with the encoded file.
       await page.waitForFunction(async (url) => !!(await caches.match(url)), video.source)
-      const file = readFileSync('media/hero/' + (mobile ? 'portrait' : 'landscape') + '.mp4')
       const point = Math.floor(file.length / 2)
       await page.context().setOffline(true)
       try {
@@ -120,15 +124,19 @@ async function check(browser, viewport, reducedMotion) {
     await paused()
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await playing()
-    assert.deepEqual([...requests], [video.source], 'The full film must wait for explicit playback')
+    assert.deepEqual([...requests], [video.source], 'Do not load alternate edits')
 
     await button(/Watch the film/i).click()
     await page.locator(film).waitFor()
     await paused()
     await playing(film)
-    const fullSource = await page.locator(film).evaluate((el) => el.currentSrc)
-    assert.notEqual(fullSource, video.source)
-    assert.ok(requests.has(fullSource), 'The full film should load on demand')
+    const fullSource = await page.locator(film).evaluate((el) => [el.currentSrc, el.muted, el.controls])
+    assert.deepEqual(
+      fullSource,
+      [original, false, true],
+      'The original film should open with sound and controls',
+    )
+    assert.deepEqual([...requests], [original])
     await button('Close film').click()
     await page.locator(film).waitFor({ state: 'hidden' })
     await playing()

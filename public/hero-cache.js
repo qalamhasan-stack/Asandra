@@ -1,15 +1,24 @@
-// Only the two fingerprinted background cuts are eligible. Leave the full
-// practice film, other pages and all other versions to the browser.
-const folder = new URL('media/hero/', self.registration.scope).href
+// The two players share the same original MP4. Leave other movies,
+// pages and site versions to the browser.
+const folder = new URL('media/video/', self.registration.scope).href
 const bucket = 'asandramd-hero:' + self.registration.scope
 const writes = new Map()
 self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()))
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+self.addEventListener('activate', (event) => {
+  const retireEdits = async () => {
+    const cache = await caches.open(bucket)
+    const oldFolder = new URL('media/hero/', self.registration.scope).href
+    for (const key of await cache.keys()) {
+      if (key.url.startsWith(oldFolder)) await cache.delete(key)
+    }
+  }
+  event.waitUntil(Promise.all([self.clients.claim(), retireEdits().catch(() => {})]))
+})
 
-async function save(cache, url, response, cut) {
+async function save(cache, url, response) {
   await cache.put(url, response)
   for (const key of await cache.keys()) {
-    if (key.url !== url && key.url.startsWith(folder + cut + '.')) await cache.delete(key)
+    if (key.url !== url && key.url.startsWith(folder + 'film.')) await cache.delete(key)
   }
 }
 
@@ -27,15 +36,15 @@ function partial(body, start, end, size) {
   })
 }
 
-async function serve(request, cut) {
+async function serve(request) {
   const { url } = request
   const header = request.headers.get('range')
   const range = header?.match(/^bytes=(\d+)-(\d*)$/i)
   if (header && !range) return { response: await fetch(request) }
   const cache = await caches.open(bucket)
-  // A rotation can request a late frame before the first stream has finished.
-  // Use that same download for the seek, including its response headers.
-  if (writes.has(url)) await writes.get(url)
+  // Let the full player start or seek immediately even during the first
+  // background stream. Do not queue it behind the complete download.
+  if (writes.has(url)) return { response: await fetch(request) }
   const hit = await cache.match(url)
   if (hit) {
     if (!range) return { response: hit }
@@ -49,7 +58,7 @@ async function serve(request, cut) {
     return { response: partial(blob.slice(start, end + 1), start, end, blob.size) }
   }
   // Tiny device probes and seeks use normal HTTP range semantics. A request
-  // for the whole cut streams immediately to the decoder and cache together.
+  // for the whole film streams immediately to the decoder and cache together.
   if (range && (range[1] !== '0' || range[2])) return { response: await fetch(request) }
   const movie = await fetch(url)
   const size = Number(movie.headers.get('content-length'))
@@ -61,7 +70,7 @@ async function serve(request, cut) {
   ) {
     return { response: range ? await fetch(request) : movie }
   }
-  const write = save(cache, url, movie.clone(), cut)
+  const write = save(cache, url, movie.clone())
     .catch(() => {})
     .finally(() => writes.delete(url))
   writes.set(url, write)
@@ -71,9 +80,8 @@ async function serve(request, cut) {
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || !req.url.startsWith(folder)) return
-  const match = /^(landscape|portrait)\.[a-f0-9]{16}\.mp4$/.exec(req.url.slice(folder.length))
-  if (!match) return
-  const task = serve(req, match[1]).catch(async () => ({ response: await fetch(req) }))
+  if (!/^film\.[a-f0-9]{16}\.mp4$/.test(req.url.slice(folder.length))) return
+  const task = serve(req).catch(async () => ({ response: await fetch(req) }))
   event.respondWith(task.then((result) => result.response))
   event.waitUntil(task.then((result) => result.write))
 })

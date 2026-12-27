@@ -71,7 +71,7 @@
   translate: 2px -2px;
 }
 .practice-book::after,
-.menu-care > div > div > a::after {
+.menu-care a::after {
   content: '';
   position: absolute;
   height: 1px;
@@ -82,7 +82,7 @@
   transition: scale 0.42s var(--glide);
 }
 .practice-book:is(:hover, :focus-visible)::after,
-.menu-care > div > div > a:is(:hover, :focus-visible)::after {
+.menu-care a:is(:hover, :focus-visible)::after {
   scale: 1;
   transform-origin: left;
 }
@@ -127,83 +127,80 @@
   min-height: calc(100dvh - var(--nav-h));
 }
 .menu-list {
-  padding: clamp(36px, 11.2svh, 172px) var(--inner) max(36px, 5.8svh, env(safe-area-inset-bottom));
+  padding: clamp(22px, 5.4svh, 110px) var(--inner) max(24px, 4svh, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: clamp(36px, 6svh, 92px);
+  gap: clamp(18px, 3svh, 64px);
 }
-.menu-list nav > a,
-.menu-list summary {
+.menu-section {
+  border-bottom: 1px solid var(--line);
+}
+.menu-row,
+.menu-row > a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.menu-row > a {
+  flex: 1;
   gap: 14px;
-  font-size: clamp(32px, min(3.48vw, 6.25svh), 78px);
+  font-size: clamp(30px, min(3.48vw, 5.3svh), 78px);
   font-weight: 325;
   line-height: 1.2;
   letter-spacing: -0.052em;
-  padding-block: clamp(12px, 1.55svh, 31px);
+  padding-block: clamp(8px, 1.05svh, 25px);
   transition: color 0.32s;
 }
-.menu-list nav > a,
-.menu-list details {
-  border-bottom: 1px solid var(--line);
-}
-.menu-list a:is(:hover, :focus-visible),
-.menu-list summary:hover,
-.menu-list [open] summary {
+.menu-list :is(a, button):is(:hover, :focus-visible),
+.menu-list [aria-current='page'],
+.menu-row:has([aria-expanded='true']) {
   color: var(--accent);
 }
-.menu-list nav > a svg {
+.menu-row > a svg {
   transition:
     transform 0.38s var(--glide),
     opacity 0.38s;
   transform: translate(-6px, 6px);
   opacity: 0;
 }
-.menu-list nav > a:is(:hover, :focus-visible) svg {
+.menu-row > a:is(:hover, :focus-visible) svg {
   transform: none;
   opacity: 1;
 }
-.menu-list summary svg,
-.menu-care button svg {
+.practice-nav .menu-row button {
+  width: 48px;
+  align-self: stretch;
+  margin-right: -12px;
+}
+.menu-row button svg {
   transition: rotate 0.4s var(--glide);
 }
-.menu-list details[open] summary svg,
-.menu-care button[aria-expanded='true'] svg {
+.menu-row button[aria-expanded='true'] svg {
   rotate: 45deg;
 }
 .menu-care {
-  padding: 3px 0 20px;
+  padding: 0 0 16px 1px;
 }
-.menu-care > div > div:first-child,
-.menu-care > a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.menu-care a {
+.menu-care a,
+.menu-shortcuts a {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
+  width: fit-content;
+  letter-spacing: -0.02em;
+}
+.menu-care a {
   font-size: clamp(17px, 1.39vw, 27px);
-  letter-spacing: -0.028em;
 }
-.menu-care > div > div:nth-child(2) {
-  padding: 0 0 14px 20px;
+.menu-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(20px, 2.4vw, 48px);
+  padding-top: 1.5svh;
 }
-.menu-care > div > div:nth-child(2) a {
-  font-size: var(--ui);
-}
-.practice-nav .menu-care button {
-  width: 44px;
-  margin-right: -10px;
-}
-.menu-care > a svg {
-  margin-right: 4px;
-}
-.menu-list :is(a, summary, button) {
+.menu-list :is(a, button) {
   scroll-margin-block: calc(var(--nav-h) + 12px) 20px;
 }
 .menu-offices {
@@ -286,12 +283,11 @@
   .menu-list {
     padding: clamp(24px, 5svh, 48px) var(--edge) max(34px, env(safe-area-inset-bottom));
   }
-  .menu-list nav > a,
-  .menu-list summary {
+  .menu-row > a {
     font-size: clamp(30px, 8.6vw, 50px);
-    padding-block: 16px;
+    padding-block: clamp(8px, 1.4svh, 16px);
   }
-  .menu-list nav > a svg {
+  .menu-row > a svg {
     opacity: 0.75;
     transform: none;
     width: 19px;
@@ -301,6 +297,19 @@
   }
   .menu-photos {
     display: none;
+  }
+}
+@media (max-width: 760px) and (max-height: 660px) {
+  .menu-list {
+    padding-block: 16px max(14px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .menu-row > a {
+    font-size: 30px;
+    padding-block: 7px;
+  }
+  .menu-shortcuts {
+    padding-top: 4px;
   }
 }
 @media (max-width: 510px) {
@@ -360,26 +369,19 @@
   .practice-menu[open] nav > :nth-child(5) {
     animation-delay: 0.3s;
   }
-  .practice-menu[open] .menu-offices {
+  .practice-menu[open] nav > :nth-child(6) {
     animation-delay: 0.35s;
   }
-  .practice-menu[open] .menu-photos,
-  .menu-list details[open] .menu-care,
-  .menu-care [id^='options-']:not([hidden]) {
-    animation: menu-rise 0.54s var(--glide) backwards;
+  .practice-menu[open] nav > :nth-child(7) {
+    animation-delay: 0.4s;
   }
-  @supports (interpolate-size: allow-keywords) {
-    .menu-list details::details-content {
-      interpolate-size: allow-keywords;
-      block-size: 0;
-      overflow: clip;
-      transition:
-        block-size 0.38s var(--glide),
-        content-visibility 0.38s allow-discrete;
-    }
-    .menu-list details[open]::details-content {
-      block-size: auto;
-    }
+  .practice-menu[open] .menu-shortcuts,
+  .practice-menu[open] .menu-offices {
+    animation-delay: 0.45s;
+  }
+  .practice-menu[open] .menu-photos,
+  .menu-care:not([hidden]) {
+    animation: menu-rise 0.42s var(--glide) backwards;
   }
   @keyframes menu-rise {
     from {
@@ -695,6 +697,9 @@ body:has(.practice-hero:not([data-scrolled])) .practice-nav > .practice-bar {
   color: white;
   box-shadow: none;
   backdrop-filter: none;
+}
+body:has(.practice-hero:not([data-scrolled])) .practice-nav > .practice-bar .menu-trigger {
+  color: inherit;
 }
 body:has(.practice-hero:not([data-scrolled])) .practice-nav > .practice-bar .practice-brand img {
   filter: brightness(0) invert(1);

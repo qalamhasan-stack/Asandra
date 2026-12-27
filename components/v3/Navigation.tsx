@@ -8,14 +8,16 @@ import { chapters } from '@/components/navigation'
 import { offices } from '@/app/request/consultation'
 import Signature from './Signature'
 
-const links = [
+type MenuLink = readonly [title: string, path: string, items?: readonly (readonly [string, string])[]]
+const links: readonly MenuLink[] = [
   ['Dr. Asandra', '/dr-asandra'],
-  ['Treatments', '/#treatments'],
+  chapters[1],
+  chapters[2],
+  chapters[3],
   ['Patient stories', '/journal#stories'],
   ['Journal', '/journal'],
   ['Locations', '/locations'],
 ]
-const care = chapters.slice(1, 4)
 
 type Props = { logo: string; whiteLogo: string; previews: Record<string, ReactNode> }
 
@@ -25,7 +27,6 @@ export default function Navigation({ logo, whiteLogo, previews }: Props) {
   const [intro, setIntro] = useState(current === '/')
   const [treatment, setTreatment] = useState('')
   const drawer = useRef<HTMLDialogElement>(null)
-  const treatments = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
 
@@ -42,7 +43,6 @@ export default function Navigation({ logo, whiteLogo, previews }: Props) {
     setIntro(false)
     setPreview(links[0][1])
     setTreatment('')
-    if (treatments.current) treatments.current.open = false
     drawer.current.showModal()
     drawer.current.scrollTop = 0
     setOpen(true)
@@ -124,63 +124,60 @@ export default function Navigation({ logo, whiteLogo, previews }: Props) {
           <div className="menu-layout">
             <div className="menu-list">
               <nav aria-label="Main navigation">
-                {links.map(([title, href]) => {
-                  const events = showPreview(href)
-                  return title === 'Treatments' ? (
-                    <details key={title} ref={treatments}>
-                      <summary {...events}>
-                        {title}
-                        <Plus size={25} aria-hidden />
-                      </summary>
-                      <div className="menu-care">
-                        {care.map(([name, path, items]) => {
-                          const label = name === 'Longevity' ? name : name + '’s health'
-                          const active = treatment === path
-                          return (
-                            <div key={path} {...showPreview(path)}>
-                              <div>
-                                <Link prefetch={false} href={path} onNavigate={close}>
-                                  {label}
-                                </Link>
-                                <button
-                                  type="button"
-                                  aria-label={label + ' treatments'}
-                                  aria-expanded={active}
-                                  aria-controls={'options-' + name}
-                                  onClick={() => setTreatment(active ? '' : path)}
-                                >
-                                  <Plus size={19} aria-hidden />
-                                </button>
-                              </div>
-                              <div id={'options-' + name} hidden={!active}>
-                                {items.map(([text, url]) => (
-                                  <Link key={url} href={url} prefetch={false} onNavigate={close}>
-                                    {text}
-                                  </Link>
-                                ))}
-                              </div>
-                            </div>
-                          )
-                        })}
-                        <Link href="/how-it-works" {...events} prefetch={false} onNavigate={close}>
-                          How it works <ArrowUpRight size={16} aria-hidden />
+                {links.map(([title, href, items]) => {
+                  const expanded = treatment === href
+                  return (
+                    <div key={href} className="menu-section" {...showPreview(href)}>
+                      <div className="menu-row">
+                        <Link
+                          href={href}
+                          prefetch={false}
+                          onNavigate={close}
+                          aria-current={current === href ? 'page' : undefined}
+                        >
+                          {title}
+                          {!items && <ArrowUpRight size={23} aria-hidden />}
                         </Link>
+                        {items && (
+                          <button
+                            type="button"
+                            aria-label={
+                              title === 'Longevity' ? 'Longevity treatments' : title + '’s health treatments'
+                            }
+                            aria-expanded={expanded}
+                            aria-controls={'options-' + title}
+                            onClick={() => setTreatment(expanded ? '' : href)}
+                          >
+                            <Plus size={24} aria-hidden />
+                          </button>
+                        )}
                       </div>
-                    </details>
-                  ) : (
-                    <Link
-                      key={href}
-                      href={href}
-                      {...events}
-                      prefetch={false}
-                      onNavigate={close}
-                      aria-current={current === href ? 'page' : undefined}
-                    >
-                      {title}
-                      <ArrowUpRight size={23} aria-hidden />
-                    </Link>
+                      {items && (
+                        <div className="menu-care" id={'options-' + title} hidden={!expanded}>
+                          {items.map(([name, path]) => (
+                            <Link
+                              key={path}
+                              href={path}
+                              prefetch={false}
+                              onNavigate={close}
+                              aria-current={current === path ? 'page' : undefined}
+                            >
+                              {name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )
                 })}
+                <div className="menu-shortcuts" {...showPreview('/#treatments')}>
+                  <Link href="/#treatments" prefetch={false} onNavigate={close}>
+                    Treatments <ArrowUpRight size={16} aria-hidden />
+                  </Link>
+                  <Link href="/how-it-works" prefetch={false} onNavigate={close}>
+                    How it works <ArrowUpRight size={16} aria-hidden />
+                  </Link>
+                </div>
               </nav>
               <div className="menu-offices">
                 {offices.map(({ name, phone, href }) => (

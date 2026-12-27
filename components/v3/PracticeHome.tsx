@@ -58,8 +58,6 @@ export default function PracticeHome() {
         </div>
         <Film
           src={mediaURL('/assets/video/film.mp4')}
-          landscape={mediaURL('/hero/landscape.mp4')}
-          portrait={mediaURL('/hero/portrait.mp4')}
           still={mediaURL('/hero/landscape.webp')}
           tallStill={mediaURL('/hero/portrait.webp')}
         />

@@ -35,6 +35,8 @@ for (const [group, prefix] of Object.entries(sources)) {
   mkdirSync(join(root, group), { recursive: true })
   for (const file of readdirSync('media/' + group).sort()) {
     if (!/\.(jpg|png|webp|svg|mp4)$/.test(file)) continue
+    // The home and dialog players share the unedited practice film.
+    if (group === 'hero' && file.endsWith('.mp4')) continue
     // These editorial portraits use their original vertical composition.
     if (group === 'art' && !['bio.webp', 'women.webp', 'men.webp', 'longevity.webp'].includes(file)) continue
     if (group === 'photos' && file !== 'portrait.jpg') continue

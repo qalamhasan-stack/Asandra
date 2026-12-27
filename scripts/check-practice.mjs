@@ -41,22 +41,43 @@ async function check(page, mobile) {
       .locator('.menu-photos [data-path="/journal"][data-active=true] img')
       .evaluate((img) => img.decode())
   }
-  await menu.locator('summary').click()
-  for (const name of ['Women’s health', 'Men’s health', 'Longevity']) {
-    await menu.getByRole('link', { name, exact: true }).waitFor()
+  // Overview links are top-level destinations even before any expansion.
+  const nav = menu.getByRole('navigation', { name: 'Main navigation' })
+  const navLink = (name) => nav.getByRole('link', { name, exact: true })
+  for (const name of ['Women', 'Men', 'Longevity', 'Treatments', 'How it works']) {
+    await navLink(name).waitFor()
   }
-  const links = await hrefs(menu.getByRole('link'))
+  const links = await hrefs(nav.getByRole('link'))
   for (const href of careLinks) assert.ok(links.includes(href), 'Missing menu link ' + href)
-  await button('Women’s health treatments').click()
-  if (!mobile)
-    await menu
-      .locator('.menu-photos [data-path="/women"][data-active=true] img')
-      .evaluate((img) => img.decode())
-  await menu.getByRole('link', { name: 'Perimenopause', exact: true }).waitFor()
+  for (const [name, services] of [
+    [
+      'Women',
+      ['women-perimenopause', 'women-menopause', 'women-symptoms', 'women-bhrt', 'women-testosterone'],
+    ],
+    ['Men', ['men-andropause', 'men-low-testosterone', 'men-trt', 'men-symptoms']],
+    ['Longevity', ['longevity-diagnostics', 'peptides', 'peptides-sermorelin', 'peptides-glp-1']],
+  ]) {
+    const label = name === 'Longevity' ? 'Longevity treatments' : name + '’s health treatments'
+    const toggle = nav.getByRole('button', { name: label, exact: true })
+    await toggle.click()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    const items = nav.locator('.menu-care:visible a')
+    assert.deepEqual(
+      await hrefs(items),
+      services.map((slug) => new URL(slug, site).href),
+    )
+    if (!mobile)
+      await menu
+        .locator('.menu-photos [data-path="/' + name.toLowerCase() + '"][data-active=true] img')
+        .evaluate((img) => img.decode())
+    await toggle.click()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+  }
   await page.keyboard.press('Escape')
   await menu.waitFor({ state: 'hidden' })
 
   assert.ok(await open.evaluate((el) => el === document.activeElement))
+  assert.equal(await open.evaluate((el) => getComputedStyle(el).color), 'rgb(255, 255, 255)')
   await open.press('Enter')
   await menu.waitFor()
   await button('Close menu').click()
@@ -119,6 +140,13 @@ async function check(page, mobile) {
     const top = document.querySelector('#stories')?.getBoundingClientRect().top
     return top >= 0 && top < innerHeight / 2
   })
+  for (const name of ['Women', 'Men']) {
+    await open.click()
+    await navLink(name).click()
+    await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === site.pathname + name.toLowerCase())
+    await menu.waitFor({ state: 'hidden' })
+    await page.locator('main h1').first().waitFor()
+  }
   assert.deepEqual(errors, [])
   console.log(
     page.viewportSize().width +

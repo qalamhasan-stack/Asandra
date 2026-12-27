@@ -4,7 +4,38 @@ import { useEffect, useRef, useState } from 'react'
 
 const tall = '(max-aspect-ratio: 9/10)'
 const base = process.env.NEXT_PUBLIC_BASE_PATH || ''
-type Props = { src: string; landscape: string; portrait: string; still: string; tallStill: string }
+type Props = { src: string; still: string; tallStill: string }
+
+// On a narrow screen the full-width film is cropped. Follow the speakers
+// at the original cuts without switching sources or changing playback time.
+function framePortrait(video: HTMLVideoElement) {
+  if (!window.VTTCue) return
+  const track = video.addTextTrack('metadata')
+  track.mode = 'hidden'
+  // Default to the right-hand interview position. Center the office views,
+  // then favor the person speaking in the two-person interview.
+  for (const [start, end, position] of [
+    [0, 12.546, 50],
+    [23.891, 30.197, 50],
+    [63.697, 71.071, 50],
+    [125.826, 131, 47],
+    [131, 140.14, 84],
+    [140.14, 143.577, 32],
+    [143.577, 147.981, 47],
+    [147.981, 151.485, 32],
+    [151.485, 160.961, 47],
+  ]) {
+    track.addCue(new VTTCue(start, end, String(position)))
+  }
+  track.oncuechange = () => {
+    const cue = track.activeCues?.[0] as VTTCue | undefined
+    video.style.setProperty('--focus-x', (cue?.text ?? '72') + '%')
+  }
+  return () => {
+    track.oncuechange = null
+    track.mode = 'disabled'
+  }
+}
 
 // Give a new installation a short head start during the brand reveal. A
 // blocked or slow cache never prevents ordinary progressive MP4 playback.
@@ -22,7 +53,7 @@ async function prepareCache() {
     await new Promise((resolve) => service.addEventListener('controllerchange', resolve, { once: true }))
 }
 
-export default function Film({ src, landscape, portrait, still, tallStill }: Props) {
+export default function Film({ src, still, tallStill }: Props) {
   const modal = useRef<HTMLDialogElement>(null)
   const player = useRef<HTMLVideoElement>(null)
   const reel = useRef<HTMLVideoElement>(null)
@@ -33,7 +64,7 @@ export default function Film({ src, landscape, portrait, still, tallStill }: Pro
   useEffect(() => {
     const video = reel.current!
     const hero = video.closest('section')!
-    const orientation = matchMedia(tall)
+    const clearFraming = framePortrait(video)
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const dataSaver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     let choice: boolean | undefined
@@ -41,15 +72,9 @@ export default function Film({ src, landscape, portrait, still, tallStill }: Pro
     let active = true
     let ready = false
     let starting = false
-    let resume = 0
-    const select = () => (orientation.matches ? portrait : landscape)
     const play = () => {
       video.muted = true
-      if (video.getAttribute('src') !== select()) {
-        resume = video.currentTime
-        video.removeAttribute('data-ready')
-        video.src = select()
-      }
+      if (video.getAttribute('src') !== src) video.src = src
       video.play().catch((err) => {
         if (active && err.name !== 'AbortError') setPlaying(false)
       })
@@ -78,10 +103,6 @@ export default function Film({ src, landscape, portrait, still, tallStill }: Pro
       choice = video.paused
       sync()
     }
-    const restoreTime = () => {
-      if (resume > 0 && resume < video.duration) video.currentTime = resume
-      resume = 0
-    }
     const preference = () => {
       choice = undefined
       sync()
@@ -98,22 +119,19 @@ export default function Film({ src, landscape, portrait, still, tallStill }: Pro
     observer.observe(hero)
     header()
     window.addEventListener('scroll', header, { passive: true })
-    video.addEventListener('loadedmetadata', restoreTime)
     document.addEventListener('visibilitychange', sync)
-    orientation.addEventListener('change', sync)
     motion.addEventListener('change', preference)
     return () => {
       active = false
+      clearFraming?.()
       observer.disconnect()
       dialogs.disconnect()
       window.removeEventListener('scroll', header)
-      video.removeEventListener('loadedmetadata', restoreTime)
       document.removeEventListener('visibilitychange', sync)
-      orientation.removeEventListener('change', sync)
       motion.removeEventListener('change', preference)
       video.pause()
     }
-  }, [landscape, portrait])
+  }, [src])
 
   function playFilm() {
     reel.current?.pause()
