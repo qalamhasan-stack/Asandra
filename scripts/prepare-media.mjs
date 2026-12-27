@@ -40,9 +40,12 @@ for (const [group, prefix] of Object.entries(sources)) {
     // These editorial portraits use their original vertical composition.
     if (group === 'art' && !['bio.webp', 'women.webp', 'men.webp', 'longevity.webp'].includes(file)) continue
     if (group === 'photos' && file !== 'portrait.jpg') continue
-    const src = join('media', group, file)
-    const hash = digest(readFileSync(src))
+    // Keep the same editorial keys across editions, including the original portrait.jpg.
     const name = basename(file, extname(file))
+    const alternate = join('media', 'v3', group, name + '.webp')
+    const rebuilt = process.env.ASANDRA_VERSION !== '2' && existsSync(alternate)
+    const src = rebuilt ? alternate : join('media', group, file)
+    const hash = digest(readFileSync(src))
     const key = prefix + '/' + file
     const item = (manifest[key] = {})
     function publish(filename) {
@@ -68,7 +71,7 @@ for (const [group, prefix] of Object.entries(sources)) {
         ? undefined
         : {
             left: 0,
-            top: Math.round(((originalHeight - height) * (focus[name] ?? 50)) / 100),
+            top: Math.round(((originalHeight - height) * (rebuilt ? 50 : (focus[name] ?? 50))) / 100),
             width,
             height,
           }
@@ -79,8 +82,8 @@ for (const [group, prefix] of Object.entries(sources)) {
     for (const type of gradient ? ['webp'] : ['avif', 'webp']) {
       const options =
         type === 'avif'
-          ? { quality: hero ? 61 : 55, effort: 4 }
-          : { quality: hero ? 88 : gradient ? 85 : 82, alphaQuality: 83, effort: 5 }
+          ? { quality: rebuilt ? 67 : hero ? 61 : 55, effort: 4 }
+          : { quality: rebuilt ? 91 : hero ? 88 : gradient ? 85 : 82, alphaQuality: 83, effort: 5 }
       const id = digest(JSON.stringify({ hash, version, type, options, crop, sharp: sharp.versions.sharp }))
       for (const w of widths) {
         const out = publish(name + '.' + id + '.' + w + '.' + type)
@@ -88,6 +91,11 @@ for (const [group, prefix] of Object.entries(sources)) {
         if (type === 'webp') item.src = item[type][w]
         if (!existsSync(out))
           jobs.push(async () => {
+            // Keep the full-width master intact when it already fits the frame.
+            if (rebuilt && !crop && w === width && type === 'webp') {
+              copyFileSync(src, out)
+              return
+            }
             const photo = sharp(src)
             if (crop) photo.extract(crop)
             const bytes = await photo.resize({ width: w, withoutEnlargement: true })[type](options).toBuffer()

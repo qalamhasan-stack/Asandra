@@ -3,6 +3,7 @@ import { ArrowUpRight, ArrowDown, ArrowRight } from 'lucide-react'
 import { Photo, mediaURL } from '@/components/Media'
 import { press, pages } from '@/components/Editorial'
 import Film from './Film'
+import PracticeMotion from './PracticeMotion'
 import Testimonials from './Testimonials'
 
 const paths = [
@@ -34,34 +35,36 @@ const reviews = children(pages.index.sections.find((s) => s.kind === 'words')!.b
 export default function PracticeHome() {
   return (
     <main id="main" className="physician-home">
-      <section className="practice-hero" aria-labelledby="physician-name">
-        <div className="practice-opening">
-          <span className="practice-label">
-            Beverly Hills <span>·</span> Newport Beach
-          </span>
-          <h1 id="physician-name">
-            <span>Christopher</span> <span>Asandra, MD</span>
-          </h1>
-          <p>
-            Hormone and longevity medicine
-            <br />
-            for women and men.
-          </p>
-          <div className="practice-links-row">
-            <a className="practice-cta" href="#treatments">
-              Explore treatments <ArrowDown size={17} aria-hidden />
-            </a>
-            <Link className="practice-link" href="/dr-asandra" prefetch={false}>
-              Meet Dr. Asandra <ArrowUpRight size={16} aria-hidden />
-            </Link>
+      <PracticeMotion>
+        <section className="practice-hero" aria-labelledby="physician-name">
+          <div className="practice-opening">
+            <span className="practice-label">
+              Beverly Hills <span>·</span> Newport Beach
+            </span>
+            <h1 id="physician-name">
+              <span>Christopher</span> <span>Asandra, MD</span>
+            </h1>
+            <p>
+              Hormone and longevity medicine
+              <br />
+              for women and men.
+            </p>
+            <div className="practice-links-row">
+              <a className="practice-cta" href="#treatments">
+                Explore treatments <ArrowDown size={17} aria-hidden />
+              </a>
+              <Link className="practice-link" href="/dr-asandra" prefetch={false}>
+                Meet Dr. Asandra <ArrowUpRight size={16} aria-hidden />
+              </Link>
+            </div>
           </div>
-        </div>
-        <Film
-          src={mediaURL('/assets/video/film.mp4')}
-          still={mediaURL('/hero/landscape.webp')}
-          tallStill={mediaURL('/hero/portrait.webp')}
-        />
-      </section>
+          <Film
+            src={mediaURL('/assets/video/film.mp4')}
+            still={mediaURL('/hero/landscape.webp')}
+            tallStill={mediaURL('/hero/portrait.webp')}
+          />
+        </section>
+      </PracticeMotion>
       <nav aria-label="Television appearances" className="practice-press">
         <span className="practice-label">As seen in</span>
         {press.map(([file, slug, width, height], i) => (
@@ -95,7 +98,7 @@ export default function PracticeHome() {
         <Photo
           src="/photos/portrait.jpg"
           sizes="(max-width:760px) 100vw, 45vw"
-          alt="Dr. Asandra at his Newport Beach practice"
+          alt="Dr. Christopher Asandra seated in a sunlit consultation room"
         />
         <div>
           <span className="practice-label">Dr. Christopher Asandra</span>

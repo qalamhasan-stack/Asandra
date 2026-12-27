@@ -8,6 +8,7 @@ import Contents from './Contents'
 import HomeMotion from './HomeMotion'
 import Invitation from './Invitation'
 import content from '@/content/pages.json'
+import descriptions from '@/content/v3-photo-alts.json'
 import './editorial.css'
 
 type Block = string | { tag: string; attrs?: Record<string, string>; children?: Block[] }
@@ -21,6 +22,8 @@ export const pages = content as unknown as Record<string, Page>
 function childrenOf(block: Block): Block[] {
   return typeof block === 'string' ? [] : block.children || []
 }
+
+const photoAlts: Record<string, string> = process.env.ASANDRA_VERSION === '2' ? {} : descriptions
 
 const photoSizes = {
   card: '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(43vw, 720px)',
@@ -55,7 +58,7 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode[] {
           key={key}
           {...attrs}
           src={attrs.src}
-          alt={attrs.alt}
+          alt={attrs.alt ? (photoAlts[attrs.src] ?? attrs.alt) : ''}
           sizes={photoSizes[layout]}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : 'auto'}
