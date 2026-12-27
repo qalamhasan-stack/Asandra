@@ -15,6 +15,15 @@ header.bar {
     background-color 0.3s,
     box-shadow 0.3s;
 }
+/* The homepage film continues under the fixed controls. */
+header.bar:not([data-solid])::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -110%;
+  background: linear-gradient(to bottom, rgb(4 15 29 / 0.76), rgb(4 15 29 / 0.42) 38%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
 .bar[data-solid] {
   color: var(--navy);
   background: var(--paper);

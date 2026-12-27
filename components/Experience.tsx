@@ -103,7 +103,7 @@ function Film({ url, cover }: { url: string; cover: React.ReactNode }) {
 }
 
 const stackedQuery =
-  '(prefers-reduced-motion: reduce), (max-height: 599px), (max-width: 350px) and (max-height: 700px)'
+  '(prefers-reduced-motion: reduce), (max-height: 349px), (max-width: 600px) and (max-height: 529px)'
 type ExperienceProps = {
   children: React.ReactNode
   filmURL: string
@@ -119,7 +119,6 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
   const [stacked, setStacked] = useState(false)
   const [topics, setTopics] = useState(false)
   const last = stops.length - 1
-  const nav = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDialogElement>(null)
   const chapter = chapterOf(scene)
   useEffect(() => {
@@ -128,26 +127,30 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
     const slider = stage.querySelector<HTMLInputElement>('.scrubber')!
     const media = matchMedia(stackedQuery)
     const player = camera(stage)
-    const rail = nav.current!
-    let itemWidth = 0,
-      center = 0
     let raf = 0
     let prev = -1
     let current = -1
+    let distance = 0
+    let atFooter = false
+    let refresh = true
     function draw() {
       raf = 0
       const length = track.offsetHeight - stage.offsetHeight
-      const p = media.matches || length <= 0 ? 0 : clamp(-track.getBoundingClientRect().top / length)
-      if (p === prev) return
-      prev = p
-      const { scene, frame, lift, opacity, detail, rail: position } = sample(p)
-      if (!media.matches) {
-        if (!itemWidth) {
-          itemWidth = rail.children[0].getBoundingClientRect().width
-          center = (rail.clientWidth - itemWidth) / 2
-        }
-        rail.scrollLeft = (paused ? chapterOf(scene) : position) * itemWidth - center
+      const offset = -track.getBoundingClientRect().top
+      let p = media.matches || length <= 0 ? 0 : clamp(offset / length)
+      // Preserve the playhead when rotating a phone or resizing a window.
+      // Never pull a reader back into the film from the footer.
+      const resized = distance !== length
+      if (!media.matches && resized && distance > 0 && prev > 0 && !atFooter) {
+        p = prev
+        seek(p, 'instant')
       }
+      distance = media.matches ? 0 : length
+      atFooter = offset > length + 1 && (!resized || atFooter)
+      if (p === prev && !resized && !refresh) return
+      refresh = false
+      prev = p
+      const { scene, frame, lift, opacity, detail } = sample(p)
       if (current !== scene) {
         current = scene
         setScene(scene)
@@ -159,21 +162,19 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
       stage.style.setProperty('--caption', paused || detail ? '1' : String(opacity))
       stage.style.setProperty('--detail', !paused && detail ? String(opacity) : '1')
       stage.toggleAttribute('data-travel', !paused && !detail && opacity < 0.25)
-      player.draw(frame, paused || media.matches)
+      player.draw(frame, paused || media.matches ? scene : undefined)
     }
     function schedule() {
       if (!raf) raf = requestAnimationFrame(draw)
     }
     function resize() {
-      itemWidth = 0
-      prev = -1
+      refresh = true
       setStacked(media.matches)
       schedule()
     }
     const observer = new ResizeObserver(resize)
     observer.observe(track)
     observer.observe(stage)
-    observer.observe(rail)
     media.addEventListener('change', resize)
     window.addEventListener('scroll', schedule, { passive: true })
     function anchor() {
@@ -243,7 +244,7 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
             {children}
           </div>
           <canvas width="0" height="0" aria-hidden="true" />
-          {paused && !stacked && scene !== 0 && <img src={poster(scene)} alt="" />}
+          {paused && !stacked && scene !== 0 && <img {...poster(scene, true)} alt="" />}
         </div>
         <div className="scenes">
           <div className="intro scene" inert={!stacked && scene !== 0}>
@@ -269,7 +270,7 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
           <div id="visit" className="scene" inert={!stacked && scene !== 1}>
             {stacked && (
               <div className="path-still">
-                <img loading="lazy" alt="" src={poster(1)} />
+                <img loading="lazy" alt="" {...poster(1)} />
               </div>
             )}
             <div className="beat">Inside the practice</div>
@@ -295,7 +296,7 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
                 >
                   {stacked && (
                     <div className="path-still">
-                      <img alt="" loading="lazy" src={poster(i + 2)} />
+                      <img alt="" loading="lazy" {...poster(i + 2)} />
                     </div>
                   )}
                   <div className="beat">
@@ -360,21 +361,9 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
             <LayoutGrid size={18} aria-hidden />
             <span>Chapters</span>
           </button>
-          <nav className="path-copy" ref={nav} aria-label="Film chapters">
-            {filmChapters.map(([i, name], current) => (
-              <button
-                type="button"
-                key={name}
-                aria-label={name}
-                aria-pressed={current === chapter}
-                onClick={() => seek(destinations[i])}
-              >
-                <span aria-hidden>{String(current + 1).padStart(2, '0')}</span>
-                <span className="chapter-still" aria-hidden style={thumbnail(i)} />
-                <span>{name}</span>
-              </button>
-            ))}
-          </nav>
+          <span className="chapter-count" aria-hidden="true">
+            {String(chapter + 1).padStart(2, '0')} <span>/</span> {filmChapters.length}
+          </span>
           <dialog
             ref={menu}
             className="film-index"
@@ -406,7 +395,7 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
                       seek(destinations[i], 'instant')
                     }}
                   >
-                    <span className="contact-print" style={thumbnail(i)} />
+                    <img className="contact-print" src={thumbnail(i)} alt="" loading="lazy" />
                     <span>
                       {String(index + 1).padStart(2, '0')} &nbsp; {name}
                     </span>
@@ -462,7 +451,7 @@ export default function Experience({ children, practice, filmURL, filmCover }: E
                   : seek(destinations[scene + 1])
               }
             >
-              <span>{scene === last ? 'Footer' : scene === 0 ? 'Scroll to explore' : 'Next scene'}</span>
+              <span>{scene === last ? 'Footer' : scene === 0 ? 'Scroll' : 'Next scene'}</span>
               <ArrowDown size={18} aria-hidden />
             </button>
           </div>

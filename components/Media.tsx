@@ -58,6 +58,8 @@ export function Photo({ src, mobileSrc, sizes, alt, loading = 'lazy', ...props }
 }
 
 const portrait = '/banners/portrait.webp'
+// A wide image covers a taller viewport by its height, even on a narrow phone.
+const coverSize = '(orientation: portrait) 170vh, max(100vw, 235vh)'
 export function PortraitPreload() {
   return (
     <link
@@ -66,7 +68,7 @@ export function PortraitPreload() {
       type="image/avif"
       fetchPriority="high"
       imageSrcSet={candidates(files[portrait].avif)}
-      imageSizes="100vw"
+      imageSizes={coverSize}
     />
   )
 }
@@ -75,7 +77,7 @@ export function Portrait() {
     <Photo
       className="portrait"
       src={portrait}
-      sizes="100vw"
+      sizes={coverSize}
       alt="Dr. Christopher Asandra in sunlight on a terrace"
       loading="eager"
       fetchPriority="high"

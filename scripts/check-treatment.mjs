@@ -62,12 +62,16 @@ const positions = [
 // Compare the decoded camera pixels directly. The HTML captions are separate
 // and Chromium can rasterize subpixel text slightly differently on reverse.
 async function pixels(canvas) {
-  return canvas.evaluate(async (el) => {
+  const { ratio, hash } = await canvas.evaluate(async (el) => {
     const { width, height } = el
     const data = el.getContext('2d').getImageData(0, 0, width, height).data
     const hash = await crypto.subtle.digest('SHA-256', data)
-    return [...new Uint8Array(hash)].join('-')
+    return { ratio: width / height, hash: [...new Uint8Array(hash)].join('-') }
   })
+  // The canvas retains its original film proportions even when the viewport
+  // crops it. Some high-resolution coastal images round to whole video pixels.
+  assert.ok(Math.abs(ratio - 2.35) < 0.02, 'Unexpected source aspect ratio: ' + ratio)
+  return hash
 }
 
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -90,6 +94,26 @@ try {
       Promise.all([document.fonts.ready, document.querySelector('.portrait').decode()]),
     )
     assert.equal(await canvas.count(), 1)
+    const viewport = { x: 0, y: 0, width, height }
+    const film = page.locator('.cinemascope')
+    for (const layer of [canvas, film.locator('.portrait')]) {
+      assert.deepEqual(await layer.boundingBox(), viewport)
+      assert.equal(await layer.evaluate((el) => getComputedStyle(el).objectFit), 'cover')
+    }
+    // A low-resolution preview can represent the correct frame index while
+    // the final image is still decoding. Only compare fully resolved pixels.
+    const waitForFrame = (frame, scene) =>
+      page.waitForFunction(
+        ({ frame, scene, resting, motionWidth }) => {
+          const el = document.querySelector('.cinemascope canvas')
+          return (
+            el.dataset.frame === String(frame) &&
+            (resting ? el.width >= 1880 : el.width === motionWidth) &&
+            document.querySelector('.stage').dataset.scene === String(scene)
+          )
+        },
+        { frame, scene, resting: stops.includes(frame), motionWidth: 1504 },
+      )
     const range = await page
       .locator('.experience')
       .evaluate((track) => track.offsetHeight - track.querySelector('.stage').offsetHeight)
@@ -113,20 +137,9 @@ try {
         frame = Math.round(stops[i] + (stops[i + 1] - stops[i]) * q)
         if (progress >= (a + b) / 2) scene = i + 1
       }
-      await page.waitForFunction(
-        ({ frame, width, scene }) => {
-          const el = document.querySelector('.cinemascope canvas')
-          return (
-            el.dataset.frame === String(frame) &&
-            el.width === width &&
-            document.querySelector('.stage').dataset.scene === String(scene)
-          )
-        },
-        { frame, width: width <= 760 ? 752 : 1504, scene },
-      )
+      await waitForFrame(frame, scene)
       assert.equal(await slider.getAttribute('aria-valuetext'), labels[scene])
-      const image = await page.locator('.cinemascope').boundingBox()
-      assert.ok(Math.abs(image.width / image.height - 2.35) < 0.001)
+      assert.deepEqual(await film.boundingBox(), viewport)
       const hash = await pixels(canvas)
       if (frames.has(p)) assert.equal(hash, frames.get(p), width + 'px changed on reverse at frame ' + frame)
       else frames.set(p, hash)
@@ -166,21 +179,18 @@ try {
     await slider.press('ArrowLeft')
     await page.waitForFunction((p) => document.querySelector('.scrubber').valueAsNumber < p, after)
     // Rapid jumps should settle on the correct still even if a previous request finishes late.
-    const chapters = page.locator('.path-copy')
-    for (const index of [4, 1, 3]) {
-      await chapters.getByRole('button', { name: labels[index], exact: true }).click()
+    const chapters = page.locator('.film-grid')
+    for (const name of ['Longevity', 'Journal', 'The visit', 'Men']) {
+      await page.locator('.chapter-index').click()
+      await chapters
+        .locator('button')
+        .filter({ hasText: new RegExp('\\b' + name + '$') })
+        .click()
+      await chapters.waitFor({ state: 'hidden' })
     }
-    await page.waitForFunction(
-      ({ p, frame, width }) => {
-        const el = document.querySelector('.cinemascope canvas')
-        return (
-          Math.abs(document.querySelector('.scrubber').valueAsNumber - p) < 0.001 &&
-          el.dataset.frame === String(frame) &&
-          el.width === width
-        )
-      },
-      { p: rests[3], frame: stops[3], width: width <= 760 ? 752 : 1504 },
-    )
+    await waitForFrame(stops[3], 3)
+    assert.ok(Math.abs((await position()) - rests[3]) < 0.001)
+    assert.equal(await slider.getAttribute('aria-valuetext'), labels[3])
     assert.equal(await pixels(canvas), frames.get(rests[3]))
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.waitForSelector('.stage[data-stacked] .path-still img')

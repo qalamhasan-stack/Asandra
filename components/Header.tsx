@@ -62,7 +62,7 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
             className={styles.wordmark}
             width="172"
             height="23"
-            src={expanded ? logo : darkLogo}
+            src={expanded || path === '/' ? logo : darkLogo}
             alt="AsandraMD"
           />
         </Link>
@@ -114,7 +114,7 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
 
   return (
     <>
-      <header className={'topbar ' + styles.bar} data-solid>
+      <header className={'topbar ' + styles.bar} data-solid={path !== '/' || undefined}>
         {bar(false)}
       </header>
       <dialog

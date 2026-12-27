@@ -25,7 +25,7 @@ function Chapter({
     <section className="scene practice" inert={!stacked && (scene < start || scene > end)} id={id}>
       {stacked && (
         <div className="path-still">
-          <img alt="" loading="lazy" src={poster(start)} />
+          <img alt="" loading="lazy" {...poster(start)} />
         </div>
       )}
       {children}
@@ -190,7 +190,7 @@ export default function HomeMotion(content: Content) {
             <div className="place" key={i} hidden={!stacked && scene !== i + 17}>
               {stacked && i > 0 && (
                 <div className="path-still">
-                  <img alt="" loading="lazy" src={poster(17 + i)} />
+                  <img alt="" loading="lazy" {...poster(17 + i)} />
                 </div>
               )}
               {details}

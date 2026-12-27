@@ -16,12 +16,10 @@ const config: NextConfig = {
       }
     : {
         async headers() {
-          return [
-            {
-              source: '/media/:path*',
-              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-            },
-          ]
+          return ['/media/:path*', '/journey/:path*', '/focus/:path*'].map((source) => ({
+            source,
+            headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+          }))
         },
       }),
 }

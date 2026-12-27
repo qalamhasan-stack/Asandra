@@ -57,12 +57,14 @@ async function inspect() {
           const strip = banner ?? document.querySelector('.cinemascope')
           const rect = strip.getBoundingClientRect()
           const title = banner?.querySelector('h1')
-          const stripFits =
-            (banner ? rect.height === 119 : Math.abs(rect.width / rect.height - 2.35) < 0.002) &&
-            (!banner ||
-              (Math.abs(rect.top + scrollY - bar.bottom) < 0.05 &&
-                title.getBoundingClientRect().bottom <= rect.bottom &&
-                title.scrollWidth <= title.clientWidth + 1))
+          const stripFits = banner
+            ? rect.height === 119 &&
+              Math.abs(rect.top + scrollY - bar.bottom) < 0.05 &&
+              title.getBoundingClientRect().bottom <= rect.bottom &&
+              title.scrollWidth <= title.clientWidth + 1
+            : innerWidth <= 350 && !document.querySelector('.scene-controls').offsetHeight
+              ? Math.abs(rect.width / rect.height - 2.35) < 0.002
+              : rect.left === 0 && rect.top === 0 && rect.right === innerWidth && rect.bottom === innerHeight
           const incorrectSizes = [...document.querySelectorAll(titles)]
             .filter((el) => {
               let size = expected
@@ -167,8 +169,21 @@ async function openChapter(page, name, index) {
   await page.waitForSelector('.stage[data-scene="' + index + '"]')
   await page.waitForFunction(() => {
     const c = document.querySelector('.cinemascope canvas')
-    return c.dataset.frame === c.dataset.target && c.width === (innerWidth <= 760 ? 752 : 1504)
+    return c.dataset.frame === c.dataset.target && c.width >= 1880
   })
+  const { width, height } = page.viewportSize()
+  assert.deepEqual(await page.locator('.cinemascope').boundingBox(), { x: 0, y: 0, width, height })
+  assert.ok(
+    await page.locator('.scene-controls').evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return (
+        box.height > 0 &&
+        box.bottom <= innerHeight &&
+        getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'
+      )
+    }),
+    'Chapter controls should overlay the full-screen film',
+  )
 }
 
 async function checkStudio(page) {
@@ -317,6 +332,24 @@ async function checkMedia(width) {
   assert.match(portraits[0], /\/portrait\.[a-f0-9]+\.\d+\.avif$/)
   if (width === 1440) await checkButtonMotion(page)
   await checkStudio(page)
+  if (width === 390) {
+    await openChapter(page, 'Journal', 16)
+    for (const view of [
+      { width: 844, height: 390 },
+      { width, height: 844 },
+    ]) {
+      await page.setViewportSize(view)
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))),
+      )
+      await page.waitForFunction(() => {
+        const c = document.querySelector('.cinemascope canvas')
+        return c.dataset.frame === '744' && c.dataset.target === '744' && c.width >= 1880
+      })
+      assert.deepEqual(await page.locator('.cinemascope').boundingBox(), { x: 0, y: 0, ...view })
+    }
+    await openChapter(page, 'Dr. Asandra', 0)
+  }
   await page.goto('/journal')
   for (const id of ['pam', 'antonio']) {
     const player = page
@@ -357,9 +390,11 @@ try {
   await page.waitForFunction(() => document.querySelector('.film-modal video')?.currentTime > 0)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => document.querySelector('.film-modal video')?.paused)
-  const chapters = page.locator('.scene-controls .path-copy')
   async function checkPath(name) {
-    await chapters.getByRole('button', { name, exact: true, pressed: true }).waitFor()
+    await page
+      .locator('.film-grid button[aria-current="step"]')
+      .filter({ hasText: name })
+      .waitFor({ state: 'attached' })
     await page.locator('.scrubber[aria-valuetext="' + name + '"]').waitFor()
   }
   const wheel = Math.round(page.viewportSize().height * 0.85)
@@ -375,9 +410,9 @@ try {
   await checkPath('Dr. Asandra')
   await page.getByLabel('Next scene').click()
   await checkPath('The visit')
-  await chapters.getByRole('button', { name: 'Women', exact: true }).click()
+  await openChapter(page, 'Women', 2)
   await checkPath('Women')
-  await chapters.getByRole('button', { name: 'Longevity', exact: true }).click()
+  await openChapter(page, 'Longevity', 4)
   await checkPath('Longevity')
   await page.getByLabel('Previous scene').click()
   await checkPath('Men')
@@ -455,6 +490,8 @@ try {
   })
   await page.goto('/')
   await page.waitForSelector('.stage[data-stacked] .panels article:not([inert])')
+  const still = await page.locator('.cinemascope').boundingBox()
+  assert.ok(Math.abs(still.width / still.height - 2.35) < 0.002)
   for (const [selector, count] of [
     ['.steps-list > div', 6],
     ['#words figure', 3],

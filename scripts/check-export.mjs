@@ -16,6 +16,7 @@ const prefix = '/Asandra/'
 const pages = JSON.parse(await readFile(new URL('../content/pages.json', import.meta.url), 'utf8'))
 const studio = JSON.parse(await readFile(new URL('../content/studio.json', import.meta.url), 'utf8'))
 const coast = JSON.parse(await readFile(new URL('../content/journey.json', import.meta.url), 'utf8'))
+const details = JSON.parse(await readFile(new URL('../content/details.json', import.meta.url), 'utf8'))
 const { stops } = coast
 const routes = Object.keys(pages)
   .concat('request')
@@ -54,6 +55,14 @@ for (const path of routes) assert(fileFor(path), 'Missing exported page ' + path
 // Tiles are requested by the client as the camera moves, so the HTML crawl
 // alone would miss a broken group of frames or a missing mobile rendition.
 const journey = prefix + 'journey/'
+const focus = prefix + 'focus/'
+assert.deepEqual(
+  details.map((shot) => shot.frame),
+  [...stops, ...studio.stops.slice(1).map((frame) => frame + coast.count - 1)],
+)
+for (const { small, full, thumbnail } of details) {
+  for (const file of [small, full, thumbnail]) assert.ok(fileFor(focus + file), 'Missing film detail ' + file)
+}
 for (const { stem, count } of [coast, studio])
   for (const size of [752, 1504]) {
     for (let i = 0; i < Math.ceil(count / 4); i++) {
@@ -171,7 +180,7 @@ async function interact(context) {
   // One still per main chapter, including individual office views.
   assert.equal(new Set(paths).size, 13)
   for (const path of paths) {
-    assert.ok(path.startsWith(journey) && path.endsWith('.png') && fileFor(path), 'Missing still ' + path)
+    assert.ok(path.startsWith(focus) && path.endsWith('.webp') && fileFor(path), 'Missing still ' + path)
   }
   await page.close()
   console.log('Camera travel, reverse scroll, reduced-motion stills, navigation and Journal FAQ passed.')

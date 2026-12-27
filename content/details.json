@@ -1,0 +1,149 @@
+[
+  {
+    "frame": 0,
+    "width": 3760,
+    "full": "0-3760-0b45d26b64b4.webp",
+    "small": "0-1880-629071e2b61e.webp",
+    "thumbnail": "0-752-b74fb86d44d5.webp"
+  },
+  {
+    "frame": 64,
+    "width": 3760,
+    "full": "64-3760-99862a85c52e.webp",
+    "small": "64-1880-9914558a7df0.webp",
+    "thumbnail": "64-752-2911179ad7cc.webp"
+  },
+  {
+    "frame": 144,
+    "width": 2200,
+    "full": "144-2200-597c8af958a8.webp",
+    "small": "144-2200-597c8af958a8.webp",
+    "thumbnail": "144-752-9192cdfd3f2e.webp"
+  },
+  {
+    "frame": 256,
+    "width": 2200,
+    "full": "256-2200-d36e551b8e11.webp",
+    "small": "256-2200-d36e551b8e11.webp",
+    "thumbnail": "256-752-b09d53419e28.webp"
+  },
+  {
+    "frame": 400,
+    "width": 2200,
+    "full": "400-2200-5f1e0bb34f1a.webp",
+    "small": "400-2200-5f1e0bb34f1a.webp",
+    "thumbnail": "400-752-2d927aee681e.webp"
+  },
+  {
+    "frame": 456,
+    "width": 3760,
+    "full": "456-3760-530cdc2d7932.webp",
+    "small": "456-1880-95f412846c6e.webp",
+    "thumbnail": "456-752-b3c53d30004c.webp"
+  },
+  {
+    "frame": 496,
+    "width": 3760,
+    "full": "496-3760-bcd867dd4b72.webp",
+    "small": "496-1880-325f00f70be2.webp",
+    "thumbnail": "496-752-f0527c8370c1.webp"
+  },
+  {
+    "frame": 528,
+    "width": 3760,
+    "full": "528-3760-34f79d871d62.webp",
+    "small": "528-1880-70dc74fa803e.webp",
+    "thumbnail": "528-752-fe84a92f42a8.webp"
+  },
+  {
+    "frame": 552,
+    "width": 3760,
+    "full": "552-3760-aee35c31b4dd.webp",
+    "small": "552-1880-b8b4b5108303.webp",
+    "thumbnail": "552-752-92b0ab3459d1.webp"
+  },
+  {
+    "frame": 576,
+    "width": 3760,
+    "full": "576-3760-b83173bc5b29.webp",
+    "small": "576-1880-8b261a71ecee.webp",
+    "thumbnail": "576-752-f516b2e0ca03.webp"
+  },
+  {
+    "frame": 600,
+    "width": 3760,
+    "full": "600-3760-b66de1069117.webp",
+    "small": "600-1880-048a04e3a549.webp",
+    "thumbnail": "600-752-e40a0756052b.webp"
+  },
+  {
+    "frame": 624,
+    "width": 3760,
+    "full": "624-3760-aee976b66bc6.webp",
+    "small": "624-1880-ce9fa41fbe87.webp",
+    "thumbnail": "624-752-0c1d35aca861.webp"
+  },
+  {
+    "frame": 648,
+    "width": 3760,
+    "full": "648-3760-23feaed47cc8.webp",
+    "small": "648-1880-fb2718bda90e.webp",
+    "thumbnail": "648-752-950bbda4f9f7.webp"
+  },
+  {
+    "frame": 680,
+    "width": 3760,
+    "full": "680-3760-261b02d8609f.webp",
+    "small": "680-1880-b3621ed2ce5f.webp",
+    "thumbnail": "680-752-fab02927f52a.webp"
+  },
+  {
+    "frame": 696,
+    "width": 3760,
+    "full": "696-3760-1ad5259c172f.webp",
+    "small": "696-1880-60d23ff19a54.webp",
+    "thumbnail": "696-752-631a555a6303.webp"
+  },
+  {
+    "frame": 712,
+    "width": 3760,
+    "full": "712-3760-6293ff28b996.webp",
+    "small": "712-1880-4d4917fe4414.webp",
+    "thumbnail": "712-752-dbd2b459f2d0.webp"
+  },
+  {
+    "frame": 744,
+    "width": 3760,
+    "full": "744-3760-5b44bba01a15.webp",
+    "small": "744-1880-df8d4fd4855b.webp",
+    "thumbnail": "744-752-93953625a1f8.webp"
+  },
+  {
+    "frame": 792,
+    "width": 3760,
+    "full": "792-3760-71a2b5a3b925.webp",
+    "small": "792-1880-04319bb0a792.webp",
+    "thumbnail": "792-752-310e3f717bd4.webp"
+  },
+  {
+    "frame": 816,
+    "width": 3760,
+    "full": "816-3760-0f999f2c64b5.webp",
+    "small": "816-1880-65dd67a08983.webp",
+    "thumbnail": "816-752-0af4befe6926.webp"
+  },
+  {
+    "frame": 840,
+    "width": 3760,
+    "full": "840-3760-c7e6b48196c4.webp",
+    "small": "840-1880-0fcea509233a.webp",
+    "thumbnail": "840-752-657633c03cc9.webp"
+  },
+  {
+    "frame": 896,
+    "width": 3760,
+    "full": "896-3760-311294ba0f41.webp",
+    "small": "896-1880-ede7f1562838.webp",
+    "thumbnail": "896-752-2754f20786b0.webp"
+  }
+]

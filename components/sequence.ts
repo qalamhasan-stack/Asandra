@@ -1,5 +1,6 @@
 import coast from '@/content/journey.json'
 import studio from '@/content/studio.json'
+import details from '@/content/details.json'
 
 export const stops = [
   'Dr. Asandra',
@@ -77,19 +78,71 @@ export function sample(progress: number) {
       frame,
       opacity,
       detail,
-      rail: chapterOf(i) + (detail ? 0 : ease(t)),
       lift: (arriving ? 1 : -1) * (1 - opacity),
     }
   }
-  return { scene, frame: frames[scene], opacity: 1, lift: 0, detail: false, rail: chapterOf(scene) }
+  return { scene, frame: frames[scene], opacity: 1, lift: 0, detail: false }
 }
 
 const root = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/journey/'
 const base = (frame: number) => root + (frame >= join ? studio.stem : coast.stem)
-export function poster(index: number) {
-  const part = index >= coast.stops.length ? studio : coast
-  const pos = part === studio ? index - coast.stops.length + 1 : index
-  return root + part.stem + '-stop-' + pos + '.png'
+const focusRoot = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/focus/'
+const poses = new Map(details.map((shot) => [shot.frame, shot]))
+
+export function poster(index: number, cover = false) {
+  const { full, small, width, thumbnail } = details[index]
+  return {
+    src: focusRoot + full,
+    srcSet: [
+      focusRoot + thumbnail + ' 752w',
+      ...(full === small ? [] : [focusRoot + small + ' 1880w']),
+      focusRoot + full + ' ' + width + 'w',
+    ].join(', '),
+    sizes: cover ? 'max(100vw, 235vh)' : '100vw',
+  }
+}
+export const thumbnail = (index: number) => focusRoot + details[index].thumbnail
+
+// Horizontal position of the subject in the full camera negative. Include the
+// passes between subjects so a phone tracks the same pan in either direction.
+const focusKeys = [
+  [0, 0.745],
+  [32, 0.45],
+  [64, 0.706],
+  [100, 0.78],
+  [144, 0.78],
+  [168, 0.81],
+  [200, 0.43],
+  [216, 0.32],
+  [248, 0.78],
+  [256, 0.785],
+  [312, 0.65],
+  [400, 0.58],
+  [420, 0.53],
+  [456, 0.73],
+  [496, 0.72],
+  [528, 0.711],
+  [552, 0.799],
+  [576, 0.71],
+  [600, 0.71],
+  [624, 0.69],
+  [648, 0.74],
+  [680, 0.71],
+  [712, 0.695],
+  [744, 0.69],
+  [792, 0.679],
+  [816, 0.665],
+  [840, 0.66],
+  [861, 0.75],
+  [896, 0.228],
+]
+function frameSubject(stage: HTMLElement, frame: number) {
+  let i = 1
+  while (i < focusKeys.length - 1 && frame > focusKeys[i][0]) i++
+  const [a, from] = focusKeys[i - 1]
+  const [b, to] = focusKeys[i]
+  const x = from + (to - from) * ease(clamp((frame - a) / (b - a)))
+  stage.style.setProperty('--focus', String(x))
 }
 // Source zero in the studio is the coast's final master. The join falls
 // on both a four-frame sheet boundary and an eight-frame preview sample.
@@ -106,15 +159,6 @@ const previews = [coast, studio].flatMap((part) =>
 function previewCell(n: number) {
   return (n * 8 >= join ? n - join / 8 : n) % 16
 }
-export function thumbnail(index: number) {
-  const n = Math.round(frames[index] / 8)
-  const cell = previewCell(n)
-  return {
-    backgroundImage: 'url(' + overview(n) + ')',
-    backgroundPosition: ((cell % 4) * 100) / 3 + '% ' + (Math.floor(cell / 4) * 100) / 3 + '%',
-  }
-}
-
 // There is only one visible frame. A completed download always repaints the
 // current playhead, even if its request began before a reversal or chapter jump.
 export function camera(stage: HTMLElement) {
@@ -132,6 +176,7 @@ export function camera(stage: HTMLElement) {
   let settle = 0
   let disposed = false
   let painted = -1
+  let detailURL = ''
 
   function show(image: HTMLImageElement, frame: number, across: number, cell: number) {
     const width = image.naturalWidth / across
@@ -152,18 +197,22 @@ export function camera(stage: HTMLElement) {
       width,
       height,
     )
+    frameSubject(stage, frame)
     painted = frame
     canvas.dataset.frame = String(frame)
   }
 
   function paint() {
     if (target < 0) return
+    const still = cache.get(detailURL)
+    if (still) return show(still, target, 1, 0)
+    // Keep the sharp preloaded portrait on screen until its matching pose is ready.
+    if (!target && painted < 0 && !failed.has(detailURL)) return
     // Prefer a nearby sharp frame to a more distant preview on a cold load.
-    const widths = small.matches ? [752] : [1504, 752]
     for (let d = 0; d <= 4; d++) {
       for (const frame of d ? [target - direction * d, target + direction * d] : [target]) {
         if (frame < 0 || frame >= count) continue
-        for (const width of widths) {
+        for (const width of [1504, 752]) {
           const image = cache.get(tile(width, Math.floor(frame / 4)))
           if (image) return show(image, frame, 2, frame % 4)
         }
@@ -203,19 +252,27 @@ export function camera(stage: HTMLElement) {
   }
 
   return {
-    draw(frame: number, skip: boolean) {
-      clearTimeout(settle)
-      if (skip) {
+    draw(frame: number, still?: number) {
+      if (still !== undefined) {
+        clearTimeout(settle)
+        frameSubject(stage, frames[still])
         target = -1
         wanted = []
         cache.clear()
         return
       }
+      // Cover uses the larger axis. A phone can need more pixels than a laptop.
+      const pose = poses.get(frame)
+      const large = Math.max(window.innerWidth, window.innerHeight * 2.35) * window.devicePixelRatio > 1880
+      const url = pose ? focusRoot + (large ? pose.full : pose.small) : ''
+      if (frame === target && detailURL === url) return
+      clearTimeout(settle)
       if (frame !== target) direction = frame > target ? 1 : -1
       target = frame
+      detailURL = url
       canvas.dataset.target = String(frame)
       const group = Math.floor(frame / 4)
-      const width = small.matches || slow >= 2 ? 752 : 1504
+      const width = slow >= 2 ? 752 : 1504
       wanted = [tile(width, group), overview(Math.round(frame / 8))]
       const offsets = small.matches ? [1, -1, 2, 3] : [1, -1, 2, 3, -2, 4]
       for (const offset of offsets) {
@@ -231,16 +288,16 @@ export function camera(stage: HTMLElement) {
             ]
           : previews),
       )
-      // On a slow connection travel at phone resolution, then resolve the
-      // actual stopped frame at desktop resolution without advancing time.
-      if (width === 752 && !small.matches) {
-        const full = tile(1504, group)
-        if (cache.has(full)) wanted.push(full)
+      // A stop refines in place. Do not queue full-size downloads while
+      // scrubbing past poses, or let a late decode overwrite a newer target.
+      const sharp = detailURL || (width === 752 ? tile(1504, group) : '')
+      if (sharp) {
+        if (!frame || cache.has(sharp) || pending.has(sharp)) wanted.unshift(sharp)
         else
           settle = window.setTimeout(() => {
-            wanted.unshift(full)
+            wanted.unshift(sharp)
             load()
-          }, 240)
+          }, 90)
       }
       for (const key of cache.keys()) if (!wanted.includes(key)) cache.delete(key)
       paint()

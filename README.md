@@ -32,8 +32,8 @@ The styles live in `app/buttons.css`. Reserve `::before` for the fill and use `-
 - Banners and video covers use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Videos retain their original proportions during playback. Portrait stories open in a tall player.
 - The shared `--type-scale` in `app/globals.css` applies the 15% reduction to fixed and fluid font sizes. Leave inherited sizes unscaled to avoid applying it twice.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Films and interviews have fast-start metadata and use on-demand playback. No consultation data is cached.
-- The opening portrait has priority. The full homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. Visitors can use the chapter index, arrows, horizontal navigation or the scrubber. Interviews and articles open in collections with their own links. Reduced motion and short screens use stills with all steps, reviews and locations in reading order.
-- The homepage has 897 distinct positions. Frame 400 is both the last beach shot and the image on the studio wall. A single canvas draws responsive 752 × 320 or 1504 × 640 WebP sheets from `public/journey`. Lightweight previews sample every eighth frame. The player keeps nearby sheets and releases distant ones. Routine builds use the checked-in assets and `content/journey.json` and `content/studio.json`.
+- The opening portrait has priority. The full homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. The controls sit over the full viewport. Visitors can use the chapter index, arrows or scrubber. Interviews and articles open in collections with their own links. Reduced motion and very small windows use stills with all steps, reviews and locations in reading order.
+- The homepage has 897 distinct positions. Frame 400 is both the last beach shot and the image on the studio wall. A single canvas draws responsive 752 × 320 or 1504 × 640 WebP sheets from `public/journey`. Lightweight previews sample every eighth frame. The player keeps nearby sheets and releases distant ones. At each reading stop the camera resolves to a separate WebP in `public/focus` at up to 3760 × 1600 for the studio and gallery, or the source 2200 × 936 for the coast. CSS crops the frame around the subject without stretching it. Routine builds use the checked-in assets and `content/journey.json`, `content/studio.json` and `content/details.json`.
 
 ## Rebuilding the camera sequence
 
@@ -46,9 +46,12 @@ node scripts/prepare-sequence.mjs --edit
 node scripts/pack-journey.mjs scratch/journey-edit.json
 blender --background --factory-startup --python scripts/render-studio.py -- 0:496 1504 10
 node scripts/prepare-studio.mjs
+blender --background --factory-startup --python scripts/render-gallery.py -- 0,72 3760 16
+blender --background --factory-startup --python scripts/render-studio.py -- 56,96,128,152,176,200,224,248,280,296,312,344,392,416,440,496 3760 16
+node scripts/pack-details.mjs
 ```
 
-The lens uses the opening 43 frames of the clifftop footage. The edit weights both elapsed time and changes in luminance, includes each shared endpoint once and writes the selected masters to the ignored `Homepage PNG sequence/journey/` folder. The second render traces a spline through an illustrative practice with props from the local Python modules. Its first image comes from the last frame of the previous edit. The web encoder fingerprints the resulting sheets and posters. Review obsolete files in `public/journey` before publishing a new edit.
+The lens uses the opening 43 frames of the clifftop footage. The edit weights both elapsed time and changes in luminance, includes each shared endpoint once and writes the selected masters to the ignored `Homepage PNG sequence/journey/` folder. The second render traces a spline through an illustrative practice with props from the local Python modules. Its first image comes from the last frame of the previous edit. The web encoder fingerprints the resulting sheets and posters. Review obsolete files in `public/journey` and `public/focus` before publishing a new edit.
 
 ## Content
 
