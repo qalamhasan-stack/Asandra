@@ -10,6 +10,12 @@ Three standalone presentation sites share one GitHub Pages project. Each has 52 
 
 Version 3 is the default for local development. Its homepage, menus, practice locations and styling live in `components/v3`. Existing unversioned links redirect to the corresponding Version 2 page and retain the query and fragment.
 
+## Version 3 motion and navigation
+
+On a direct homepage visit, the white SVG wordmark appears over the supplied presentation gradient, then settles into the center of the header. Select the logo at the top of the homepage to replay it. Scrolling, tapping, or using the keyboard dismisses the opening. Deep links and reduced-motion settings bypass it. The content remains visible when a browser does not support scroll timelines.
+
+The Menu button opens a full-screen dialog on every page. Keyboard focus and pointer hover change the preview photograph on larger screens. Treatments expands to three care areas, with a separate disclosure for individual services. The consultation action stays in the header. The motion and menu styles are in `components/v3/signature.css`. The background source is `media/brand/signature.jpg`.
+
 ## Development
 
 Use Node.js 24 and npm. From a fresh checkout run `npm ci` and then `npm run dev`. The startup step creates the responsive media catalog. Only the first run needs to encode every image.
@@ -74,7 +80,7 @@ The previous site included pending reviews, planned article labels, items awaiti
 
 - `npm run typecheck` checks TypeScript.
 - `npm run test:pages` after a Pages build validates all 156 routes, local links, image candidates, and anchors, then checks the three homepages, consultation pages, Journal and biography in desktop and phone Chrome.
-- `npm run test:practice -- http://127.0.0.1:3000/` checks Version 3 menus, film playback, treatments, reviews and phone links. The published Version 3 URL also works.
+- `npm run test:practice -- http://127.0.0.1:3000/` checks Version 3 logo replay, menu navigation, film playback, treatments, reviews, phone links and reduced motion. The published Version 3 URL also works.
 
 For the older cinematic checks, use `ASANDRA_VERSION=2 npm run build` and start the server.
 

@@ -22,16 +22,44 @@ async function check(page, mobile) {
   await page.locator('.practice-portrait img').evaluate((img) => img.decode())
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
 
-  const menu = mobile ? page.getByRole('dialog', { name: 'Menu' }) : page.locator('#care-menu')
-  await button(mobile ? 'Open menu' : 'Treatments').click()
+  // The brand reveal is replayable at the top, and either menu trigger
+  // interrupts it without trapping focus or overriding a visitor's scroll.
+  const intro = page.locator('.signature')
+  await intro.waitFor({ state: 'detached' })
+  await link('AsandraMD home').click()
+  await intro.waitFor()
+  await intro.locator('img').evaluate((img) => img.decode())
+  await page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === 'signature-dock'))
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  const open = button('Open menu')
+  await open.click()
   await menu.waitFor()
-  if (mobile) await menu.locator('summary').click()
+  await intro.waitFor({ state: 'detached' })
+  if (!mobile) {
+    await menu.getByRole('link', { name: 'Journal', exact: true }).hover()
+    await menu
+      .locator('.menu-photos [data-path="/journal"][data-active=true] img')
+      .evaluate((img) => img.decode())
+  }
+  await menu.locator('summary').click()
   for (const name of ['Women’s health', 'Men’s health', 'Longevity']) {
     await menu.getByRole('link', { name, exact: true }).waitFor()
   }
   const links = await hrefs(menu.getByRole('link'))
   for (const href of careLinks) assert.ok(links.includes(href), 'Missing menu link ' + href)
+  await button('Women’s health treatments').click()
+  if (!mobile)
+    await menu
+      .locator('.menu-photos [data-path="/women"][data-active=true] img')
+      .evaluate((img) => img.decode())
+  await menu.getByRole('link', { name: 'Perimenopause', exact: true }).waitFor()
   await page.keyboard.press('Escape')
+  await menu.waitFor({ state: 'hidden' })
+
+  assert.ok(await open.evaluate((el) => el === document.activeElement))
+  await open.press('Enter')
+  await menu.waitFor()
+  await button('Close menu').click()
   await menu.waitFor({ state: 'hidden' })
 
   const player = page.locator('.practice-film video')
@@ -69,9 +97,32 @@ async function check(page, mobile) {
   const calls = page.locator('main[data-consultation] a[href^="tel:"]:visible')
   await calls.first().waitFor()
   assert.deepEqual([...new Set(await hrefs(calls))].sort(), phones)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(site.href)
+  await intro.waitFor({ state: 'detached' })
+  assert.deepEqual(
+    await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.animationName?.startsWith('signature'))
+        .map((a) => a.animationName),
+    ),
+    [],
+  )
+  await open.click()
+  await menu.getByRole('link', { name: 'Patient stories' }).click()
+  await page.waitForURL(
+    (url) => url.hash === '#stories' && url.pathname.startsWith(site.pathname + 'journal'),
+  )
+  await menu.waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => {
+    const top = document.querySelector('#stories')?.getBoundingClientRect().top
+    return top >= 0 && top < innerHeight / 2
+  })
   assert.deepEqual(errors, [])
   console.log(
-    page.viewportSize().width + 'px passed hero, menu, video, treatment links, reviews and phone contacts',
+    page.viewportSize().width +
+      'px passed logo motion, menu, video, treatments, reviews, phone links and reduced motion',
   )
 }
 

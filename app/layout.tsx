@@ -13,6 +13,7 @@ import { chapters } from '@/components/navigation'
 import './globals.css'
 import './buttons.css'
 import '@/components/v3/practice.css'
+import '@/components/v3/signature.css'
 
 const inter = localFont({
   src: '../media/brand/inter.woff2',
@@ -23,7 +24,9 @@ const inter = localFont({
 })
 const edition = process.env.ASANDRA_VERSION === '2' ? 2 : 3
 const logo = mediaURL('/brand/logo-white.svg')
-const theme = { '--gradient': 'url(' + mediaURL('/brand/gradient.jpg') + ')' } as CSSProperties
+const theme = {
+  '--gradient': 'url(' + mediaURL(edition === 3 ? '/brand/signature.jpg' : '/brand/gradient.jpg') + ')',
+} as CSSProperties
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -46,7 +49,30 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         {edition === 3 ? (
-          <Navigation logo={mediaURL('/brand/logo-navy.svg')} />
+          <Navigation
+            logo={mediaURL('/brand/logo-navy.svg')}
+            whiteLogo={logo}
+            previews={Object.fromEntries(
+              Object.entries({
+                '/dr-asandra': '/banners/bio.webp',
+                '/#treatments': '/banners/care-lab.webp',
+                '/journal#stories': '/banners/f214.webp',
+                '/journal': '/banners/care-plan.webp',
+                '/locations': '/banners/recep2.webp',
+                '/women': '/art/women.webp',
+                '/men': '/art/men.webp',
+                '/longevity': '/art/longevity.webp',
+              }).map(([path, src]) => [
+                path,
+                <Photo
+                  key={path}
+                  src={src}
+                  sizes={src.startsWith('/art/') ? '50vw' : '(max-width: 760px) 1px, 175vh'}
+                  alt=""
+                />,
+              ]),
+            )}
+          />
         ) : (
           <Header
             logo={logo}

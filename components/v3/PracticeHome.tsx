@@ -40,9 +40,7 @@ export default function PracticeHome() {
             Beverly Hills <span>·</span> Newport Beach
           </span>
           <h1 id="physician-name">
-            Christopher
-            <br />
-            Asandra, MD
+            <span>Christopher</span> <span>Asandra, MD</span>
           </h1>
           <p>
             Hormone and longevity medicine

@@ -1,0 +1,689 @@
+/* The same centered wordmark position is used by the intro, header and dialog. */
+.practice-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--nav-h);
+  z-index: 50;
+  color: var(--navy);
+  font-size: var(--ui);
+}
+.practice-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--nav-h);
+  padding: 0 var(--edge);
+  background: rgb(247 245 239 / 0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 -1px var(--line);
+}
+.practice-brand {
+  width: var(--brand-w);
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+}
+.practice-brand img {
+  width: 100%;
+  height: auto;
+}
+.practice-nav .menu-trigger,
+.practice-book {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--ui);
+  letter-spacing: -0.015em;
+  font-weight: 480;
+}
+.practice-nav .menu-trigger {
+  justify-self: start;
+  gap: 14px;
+  min-width: 44px;
+}
+.menu-lines {
+  width: 34px;
+  height: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.menu-lines::before,
+.menu-lines::after {
+  content: '';
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.45s var(--glide);
+  transform-origin: left;
+}
+.menu-trigger:hover .menu-lines::after {
+  transform: scaleX(0.68);
+}
+.practice-book {
+  justify-self: end;
+  position: relative;
+}
+.practice-book svg {
+  margin-left: 12px;
+  transition: translate 0.36s var(--glide);
+}
+.practice-book:hover svg {
+  translate: 2px -2px;
+}
+.practice-book::after,
+.menu-care > div > div > a::after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  background: currentColor;
+  inset: auto 0 5px;
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 0.42s var(--glide);
+}
+.practice-book:is(:hover, :focus-visible)::after,
+.menu-care > div > div > a:is(:hover, :focus-visible)::after {
+  scale: 1;
+  transform-origin: left;
+}
+
+/* The whole navigation remains one native modal and one tab sequence. */
+.practice-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  color: var(--navy);
+  background: var(--paper);
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.practice-menu::backdrop {
+  background: rgb(10 37 64 / 0.2);
+}
+.practice-menu .practice-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.practice-menu .menu-lines::before,
+.practice-menu .menu-lines::after {
+  transform-origin: center;
+}
+.practice-menu[open] .menu-lines::before {
+  transform: translateY(5.25px) rotate(45deg) scaleX(0.82);
+}
+.practice-menu[open] .menu-lines::after {
+  transform: translateY(-5.25px) rotate(-45deg) scaleX(0.82);
+}
+.menu-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100dvh - var(--nav-h));
+}
+.menu-list {
+  padding: clamp(36px, 11.2svh, 172px) var(--inner) max(36px, 5.8svh, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 6svh, 92px);
+}
+.menu-list nav > a,
+.menu-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: clamp(32px, min(3.48vw, 6.25svh), 78px);
+  font-weight: 325;
+  line-height: 1.2;
+  letter-spacing: -0.052em;
+  padding-block: clamp(12px, 1.55svh, 31px);
+  transition: color 0.32s;
+}
+.menu-list nav > a,
+.menu-list details {
+  border-bottom: 1px solid var(--line);
+}
+.menu-list a:is(:hover, :focus-visible),
+.menu-list summary:hover,
+.menu-list [open] summary {
+  color: var(--accent);
+}
+.menu-list nav > a svg {
+  transition:
+    transform 0.38s var(--glide),
+    opacity 0.38s;
+  transform: translate(-6px, 6px);
+  opacity: 0;
+}
+.menu-list nav > a:is(:hover, :focus-visible) svg {
+  transform: none;
+  opacity: 1;
+}
+.menu-list summary svg,
+.menu-care button svg {
+  transition: rotate 0.4s var(--glide);
+}
+.menu-list details[open] summary svg,
+.menu-care button[aria-expanded='true'] svg {
+  rotate: 45deg;
+}
+.menu-care {
+  padding: 3px 0 20px;
+}
+.menu-care > div > div:first-child,
+.menu-care > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.menu-care a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(17px, 1.39vw, 27px);
+  letter-spacing: -0.028em;
+}
+.menu-care > div > div:nth-child(2) {
+  padding: 0 0 14px 20px;
+}
+.menu-care > div > div:nth-child(2) a {
+  font-size: var(--ui);
+}
+.practice-nav .menu-care button {
+  width: 44px;
+  margin-right: -10px;
+}
+.menu-care > a svg {
+  margin-right: 4px;
+}
+.menu-list :is(a, summary, button) {
+  scroll-margin-block: calc(var(--nav-h) + 12px) 20px;
+}
+.menu-offices {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 5vw;
+  font-size: var(--ui);
+  letter-spacing: -0.01em;
+}
+.menu-offices a {
+  display: grid;
+  gap: 6px;
+  min-height: 44px;
+}
+.menu-offices span {
+  color: var(--muted);
+}
+.menu-photos {
+  position: sticky;
+  top: var(--nav-h);
+  overflow: hidden;
+  height: calc(100dvh - var(--nav-h));
+  background: var(--navy) var(--gradient) center/cover;
+}
+.menu-photos > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.menu-photos > div[data-active='true'] {
+  opacity: 1;
+  z-index: 1;
+}
+.menu-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  scale: 1.065;
+  transition: scale 1.05s var(--glide);
+}
+.menu-photos > div[data-active='true'] img {
+  scale: 1;
+}
+.menu-photos [data-path='/dr-asandra'] img {
+  object-position: 36% center;
+}
+.menu-photos [data-path='/#treatments'] img {
+  object-position: 78% center;
+}
+.menu-photos [data-path='/journal#stories'] img {
+  object-position: 70% center;
+}
+.menu-photos [data-path='/journal'] img {
+  object-position: 60% center;
+}
+.menu-photos [data-path='/locations'] img {
+  object-position: 45% center;
+}
+@media (max-width: 760px) {
+  .practice-nav .menu-trigger {
+    gap: 8px;
+  }
+  .menu-lines {
+    width: 25px;
+  }
+  .practice-book svg {
+    margin-left: 5px;
+    width: 15px;
+  }
+  .practice-book,
+  .practice-nav .menu-trigger {
+    font-size: 13px;
+  }
+  .menu-layout {
+    display: block;
+  }
+  .menu-list {
+    padding: clamp(24px, 5svh, 48px) var(--edge) max(34px, env(safe-area-inset-bottom));
+  }
+  .menu-list nav > a,
+  .menu-list summary {
+    font-size: clamp(30px, 8.6vw, 50px);
+    padding-block: 16px;
+  }
+  .menu-list nav > a svg {
+    opacity: 0.75;
+    transform: none;
+    width: 19px;
+  }
+  .menu-offices {
+    gap: 20px 9vw;
+  }
+  .menu-photos {
+    display: none;
+  }
+}
+@media (max-width: 510px) {
+  .practice-book span {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .menu-trigger span:last-child {
+    display: none;
+  }
+  .practice-nav .menu-trigger {
+    justify-content: start;
+  }
+  .practice-book svg {
+    display: none;
+  }
+  .menu-offices {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .practice-menu {
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 0.38s cubic-bezier(0.56, 0.04, 0.45, 1),
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+  .practice-menu[open] {
+    clip-path: inset(0);
+    transition-duration: 0.55s;
+  }
+  @starting-style {
+    .practice-menu[open] {
+      clip-path: inset(0 0 100% 0);
+    }
+    .practice-menu[open] .menu-lines::before,
+    .practice-menu[open] .menu-lines::after {
+      transform: none;
+    }
+  }
+  .practice-menu[open] .menu-list nav > *,
+  .practice-menu[open] .menu-offices {
+    animation: menu-rise 0.55s var(--glide) 0.1s backwards;
+  }
+  .practice-menu[open] nav > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .practice-menu[open] nav > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .practice-menu[open] nav > :nth-child(4) {
+    animation-delay: 0.25s;
+  }
+  .practice-menu[open] nav > :nth-child(5) {
+    animation-delay: 0.3s;
+  }
+  .practice-menu[open] .menu-offices {
+    animation-delay: 0.35s;
+  }
+  .practice-menu[open] .menu-photos,
+  .menu-list details[open] .menu-care,
+  .menu-care [id^='options-']:not([hidden]) {
+    animation: menu-rise 0.54s var(--glide) backwards;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .menu-list details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.38s var(--glide),
+        content-visibility 0.38s allow-discrete;
+    }
+    .menu-list details[open]::details-content {
+      block-size: auto;
+    }
+  }
+  @keyframes menu-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+}
+
+/* Signature flight. The sheet and wordmark share a path so the mark always
+   has a dark ground. The SVG keeps its own proportions and colors. */
+.signature {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signature {
+    --magnification: 3.35;
+    --flight: cubic-bezier(0.64, 0, 0.19, 1);
+    display: block;
+    position: fixed;
+    z-index: 70;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    animation: signature-dismiss 2.14s both;
+  }
+  :root:has(:target) .signature {
+    display: none;
+  }
+  .signature-surface {
+    position: absolute;
+    inset: 0;
+    background: var(--navy);
+    overflow: hidden;
+    animation: signature-lift 1.02s var(--flight) 0.88s both;
+  }
+  .signature-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient) center/cover;
+    animation: signature-light 2.1s ease-out both;
+  }
+  .signature-flight {
+    width: calc(var(--brand-w) * var(--magnification));
+    margin-inline: auto;
+    height: var(--nav-h);
+    position: relative;
+    display: grid;
+    align-items: center;
+    animation: signature-dock 1.02s var(--flight) 0.88s both;
+  }
+  .signature-flight img {
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(100deg, black 41%, transparent 57%);
+    mask-size: 260% 100%;
+    animation: signature-reveal 0.86s cubic-bezier(0.38, 0.04, 0.22, 1) both;
+  }
+  .signature-flight::after {
+    content: '';
+    position: absolute;
+    top: calc(50% + var(--brand-w) * var(--magnification) * 0.212);
+    left: 43%;
+    width: 14%;
+    height: 1.5px;
+    background: var(--sage);
+    animation: signature-rule 1.12s var(--glide) both;
+  }
+  .signature ~ .physician-home .practice-portrait img {
+    animation: settle-portrait 1.22s var(--glide) 0.92s backwards;
+  }
+  .signature ~ .physician-home .practice-opening h1 span {
+    animation: name-arrive 0.72s var(--glide) 1.2s backwards;
+  }
+  .signature ~ .physician-home .practice-opening h1 span:last-child {
+    animation-delay: 1.28s;
+  }
+  .signature ~ .physician-home .practice-opening :is(.practice-label, p, .practice-links-row),
+  .signature ~ .physician-home .practice-play {
+    animation: menu-rise 0.6s var(--glide) 1.4s backwards;
+  }
+  .signature ~ .physician-home .practice-links-row {
+    animation-delay: 1.5s;
+  }
+  @keyframes signature-dismiss {
+    0%,
+    83% {
+      opacity: 1;
+    }
+    93%,
+    100% {
+      opacity: 0;
+    }
+    100% {
+      visibility: hidden;
+    }
+  }
+  @keyframes signature-reveal {
+    from {
+      mask-position: 100% 0;
+      translate: 0 7%;
+    }
+    to {
+      mask-position: 0% 0;
+      translate: 0;
+    }
+  }
+  @keyframes signature-rule {
+    0%,
+    10% {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    53% {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    54%,
+    74% {
+      transform: scaleX(1);
+      transform-origin: right;
+    }
+    100% {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+  }
+  @keyframes signature-light {
+    from {
+      transform: scale(1.22) translateX(4%);
+      opacity: 0.67;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes signature-lift {
+    from {
+      clip-path: inset(0);
+    }
+    to {
+      clip-path: inset(0 0 calc(100% - var(--nav-h)) 0);
+    }
+  }
+  @keyframes signature-dock {
+    from {
+      transform: translateY(calc((100dvh - var(--nav-h)) * 0.5));
+    }
+    to {
+      transform: translateY(0) scale(calc(1 / var(--magnification)));
+    }
+  }
+  @keyframes settle-portrait {
+    from {
+      scale: 1.08;
+    }
+  }
+  @keyframes name-arrive {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(22%);
+    }
+    to {
+      clip-path: inset(-10%);
+      transform: none;
+    }
+  }
+  @media (max-width: 980px) {
+    .signature {
+      --magnification: 2.55;
+    }
+  }
+  @media (max-width: 620px) {
+    .signature {
+      --magnification: 2;
+    }
+  }
+  @media (max-height: 520px) {
+    .signature {
+      --magnification: 1.9;
+    }
+  }
+}
+.practice-opening h1 span {
+  display: block;
+}
+
+/* Native view timelines track the visitor's scroll in either direction. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .practice-portrait,
+    .practice-opening {
+      view-timeline: --hero-block;
+    }
+    .practice-portrait picture {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      animation: hero-travel ease-in-out both;
+      animation-timeline: --hero-block;
+      animation-range: exit 0% exit 100%;
+    }
+    .practice-portrait img {
+      z-index: auto;
+    }
+    .practice-opening > * {
+      animation: hero-copy ease-in both;
+      animation-timeline: --hero-block;
+      animation-range: exit 0% exit 87%;
+    }
+    @keyframes hero-travel {
+      to {
+        transform: translateY(6%) scale(1.13);
+      }
+    }
+    @keyframes hero-copy {
+      to {
+        translate: 0 -5vh;
+        opacity: 0;
+      }
+    }
+    .care-portraits a > div,
+    .practice-about picture,
+    .practice-visit picture {
+      view-timeline: --portrait;
+    }
+    .care-portraits img,
+    .practice-about img,
+    .practice-visit img {
+      animation: unmask-portrait cubic-bezier(0.24, 0.65, 0.25, 1) both;
+      animation-timeline: --portrait;
+      animation-range: entry var(--offset, 0%) entry 96%;
+    }
+    @media (min-width: 701px) {
+      .care-portraits a:nth-child(2) {
+        --offset: 8%;
+      }
+      .care-portraits a:nth-child(3) {
+        --offset: 16%;
+      }
+    }
+    @keyframes unmask-portrait {
+      from {
+        transform: scale(1.105);
+        clip-path: inset(0 0 42% 0);
+      }
+      to {
+        transform: scale(1);
+        clip-path: inset(0);
+      }
+    }
+    .practice-heading,
+    .practice-about > div,
+    .practice-visit > div,
+    .practice-journal > div,
+    .practice-reviews > div[aria-live] {
+      animation: copy-arrive ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    @keyframes copy-arrive {
+      from {
+        opacity: 0.28;
+        translate: 0 32px;
+      }
+    }
+    .practice-reviews {
+      view-timeline: --reviews;
+    }
+    .practice-reviews::before {
+      animation: review-drift ease-in-out both;
+      animation-timeline: --reviews;
+      animation-range: cover;
+    }
+    @keyframes review-drift {
+      from {
+        transform: translateY(-8%);
+      }
+      to {
+        transform: translateY(8%);
+      }
+    }
+    .practice-journal > div:last-child a {
+      position: relative;
+      border: none;
+    }
+    .practice-journal > div:last-child a::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: var(--line);
+      transform-origin: left;
+      animation: draw-rule ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 33%;
+    }
+    @keyframes draw-rule {
+      from {
+        scale: 0 1;
+      }
+    }
+  }
+}
