@@ -1,5 +1,8 @@
 :root {
   --type-scale: 0.85;
+  /* Scale text after responsive limits. Layout widths keep the original title measure. */
+  --title-scale: 1;
+  --heading-size: calc(var(--title-size) * var(--title-scale));
   --title-size: calc(min(5.35vw, 8.5svh) * var(--type-scale));
   --cinema: 2.35;
   --navy: #0a2540;
@@ -114,7 +117,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-size: var(--title-size);
+  font-size: var(--heading-size);
   overflow-wrap: anywhere;
   font-weight: 375;
   text-wrap: balance;
@@ -222,19 +225,19 @@ html:has(dialog:modal) {
 }
 .page-heading h1 {
   margin: 0;
-  font-size: min(var(--title-size), 70px);
+  font-size: calc(min(var(--title-size), 70px) * var(--title-scale));
   line-height: 1.04;
 }
 /* Leave room for a second line on longer titles and a third on small phones. */
 .page-heading[data-long] h1 {
-  font-size: min(var(--title-size), clamp(35px, 3.3cqi, 70px));
+  font-size: calc(min(var(--title-size), clamp(35px, 3.3cqi, 70px)) * var(--title-scale));
 }
 @media (max-width: 760px) {
   .page-heading h1 {
-    font-size: min(var(--title-size), 36px);
+    font-size: calc(min(var(--title-size), 36px) * var(--title-scale));
   }
   .page-heading[data-long] h1 {
-    font-size: min(var(--title-size), clamp(21px, 5.5vw, 35px));
+    font-size: calc(min(var(--title-size), clamp(21px, 5.5vw, 35px)) * var(--title-scale));
   }
 }
 .footer-head a:nth-child(2) {

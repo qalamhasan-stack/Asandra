@@ -1,5 +1,6 @@
 /* The physician edition. Keep these theme changes out of the cinematic build. */
 html[data-edition='3'] {
+  --title-scale: 0.6;
   --navy: #0a2540;
   --ink: #0a2540;
   --midnight: #071c33;
@@ -17,7 +18,7 @@ html[data-edition='3'] {
   --edge: clamp(28px, 5vw, 134px);
   --inner: clamp(36px, 7.4vw, 170px);
   --gap: clamp(76px, 8.2vw, 156px);
-  --section-heading: clamp(42px, 4.6vw, 94px);
+  --section-heading: calc(clamp(42px, 4.6vw, 94px) * var(--title-scale));
   --reading: clamp(16px, 1.15vw, 21px);
   --fine: clamp(11px, 0.78vw, 14px);
   --ui: clamp(14px, 1vw, 17px);
@@ -32,6 +33,24 @@ html[data-edition='3'] .page-heading {
 }
 html[data-edition='3'] .page-heading h1 {
   font-weight: 340;
+}
+/* Give compact titles more separation from the surrounding copy. */
+@media (max-width: 1100px), (max-height: 660px), (prefers-reduced-motion: reduce) {
+  html[data-edition='3'] .page-heading[data-long] h1,
+  html[data-edition='3'] .care-portraits h3,
+  html[data-edition='3'] .practice-journal > div:last-child a,
+  html[data-edition='3'] .practice-addresses h3 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  html[data-edition='3'] .features > * > span:nth-of-type(2),
+  html[data-edition='3'] .section-journal a:not(:has(.image-crop)) span:first-child,
+  html[data-edition='3'] .page-journal [role='region'] li a span:nth-child(2) {
+    font-weight: 540;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
 }
 html[data-edition='3'] .pill {
   background: var(--navy);
@@ -171,7 +190,8 @@ html[data-edition='3'] .footer-notes a:hover {
   background: var(--sage);
 }
 .practice-opening h1 {
-  font-size: clamp(64px, 6.83vw, 154px);
+  --hero-title: clamp(64px, 6.83vw, 154px);
+  font-size: calc(var(--hero-title) * var(--title-scale));
   font-weight: 320;
   line-height: 0.99;
   letter-spacing: -0.069em;
@@ -378,7 +398,7 @@ html[data-edition='3'] .footer-notes a:hover {
   justify-content: space-between;
   gap: 10px;
   margin: clamp(21px, 1.85vw, 34px) 0 10px;
-  font-size: clamp(25px, 2.5vw, 52px);
+  font-size: calc(clamp(25px, 2.5vw, 52px) * var(--title-scale));
   font-weight: 360;
 }
 .care-portraits svg,
@@ -517,7 +537,7 @@ html[data-edition='3'] .footer-notes a:hover {
   justify-content: space-between;
   gap: 20px;
   padding: clamp(20px, 2.2vw, 50px) 0;
-  font-size: clamp(22px, 1.95vw, 43px);
+  font-size: calc(clamp(22px, 1.95vw, 43px) * var(--title-scale));
   font-weight: 380;
   line-height: 1.28;
   letter-spacing: -0.04em;
@@ -545,7 +565,7 @@ html[data-edition='3'] .footer-notes a:hover {
   margin-bottom: 16px;
 }
 .practice-addresses h3 {
-  font-size: clamp(20px, 1.6vw, 32px);
+  font-size: calc(clamp(20px, 1.6vw, 32px) * var(--title-scale));
   font-weight: 420;
 }
 .practice-addresses a {
@@ -634,7 +654,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     --inner: 5vw;
   }
   .practice-opening h1 {
-    font-size: 6.98vw;
+    --hero-title: 6.98vw;
   }
   .practice-opening .practice-cta {
     padding-inline: 16px;
@@ -674,7 +694,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
   html[data-edition='3'] {
     --nav-h: 68px;
     --brand-w: clamp(118px, 34vw, 164px);
-    --section-heading: clamp(36px, 8.1vw, 50px);
+    --section-heading: calc(clamp(36px, 8.1vw, 50px) * var(--title-scale));
     --edge: 6vw;
     --inner: var(--edge);
     --gap: 64px;
@@ -684,7 +704,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     padding: 22px 0 26px;
   }
   .practice-opening h1 {
-    font-size: clamp(54px, 13.9vw, 76px);
+    --hero-title: clamp(54px, 13.9vw, 76px);
     margin-top: 20px;
   }
   .practice-opening p {
@@ -771,7 +791,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     object-position: center 24%;
   }
   .care-portraits h3 {
-    font-size: 29px;
+    font-size: calc(29px * var(--title-scale));
     margin-block: 16px 6px;
   }
   .care-portraits p {
@@ -798,7 +818,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
 }
 @media (max-width: 365px) {
   .practice-opening h1 {
-    font-size: 13.4vw;
+    --hero-title: 13.4vw;
   }
   .practice-opening .practice-label {
     font-size: 9px;
@@ -846,7 +866,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     padding-bottom: clamp(18px, 4.5svh, 60px);
   }
   .practice-opening h1 {
-    font-size: min(13.9vw, 7.1svh, 90px);
+    --hero-title: min(13.9vw, 7.1svh, 90px);
     margin-top: 2.1svh;
   }
   .practice-opening p {
@@ -867,7 +887,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     padding-block: 2.7svh;
   }
   .practice-opening h1 {
-    font-size: min(7.1vw, 11.8svh);
+    --hero-title: min(7.1vw, 11.8svh);
     margin-top: 2.7svh;
   }
   .practice-opening p {
@@ -889,7 +909,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     --brand-w: 128px;
   }
   .practice-opening h1 {
-    font-size: clamp(30px, 10svh, 50px);
+    --hero-title: clamp(30px, 10svh, 50px);
     margin-top: 10px;
   }
   .practice-opening .practice-label {
@@ -921,7 +941,7 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
 }
 @media (max-width: 400px) {
   .practice-hero .practice-opening h1 {
-    font-size: min(13.4vw, 6.8svh);
+    --hero-title: min(13.4vw, 6.8svh);
   }
   .physician-home .practice-play {
     gap: 10px;

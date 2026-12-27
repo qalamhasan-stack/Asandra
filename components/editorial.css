@@ -1,7 +1,7 @@
 /* Shared editorial rhythm, feature photography, and section introductions */
 .editorial {
   --columns-gap: clamp(18px, 2.3vw, 42px);
-  --card-title-size: calc(var(--title-size) * 0.5);
+  --card-title-size: calc(var(--heading-size) * 0.5);
 }
 .section,
 .reading {
@@ -252,7 +252,7 @@ a:is(:hover, :focus-visible) .duration {
 .features > * > span:nth-of-type(2),
 .section-how span:nth-child(2),
 .topics span:nth-child(2) {
-  font: 360 var(--title-size)/1.06 var(--sans);
+  font: 360 var(--heading-size)/1.06 var(--sans);
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -298,7 +298,7 @@ a:is(:hover, :focus-visible) .duration {
 .section-journal a:not(:has(.image-crop)) span:first-child,
 .symptom-links a span:first-child,
 .prose > a span:first-child {
-  font: 375 var(--title-size)/1.06 var(--sans);
+  font: 375 var(--heading-size)/1.06 var(--sans);
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -519,7 +519,7 @@ a:is(:hover, :focus-visible) .duration {
 }
 .section-next a > span > span {
   display: block;
-  font: 340 var(--title-size)/1.06 var(--sans);
+  font: 340 var(--heading-size)/1.06 var(--sans);
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -548,7 +548,7 @@ a:is(:hover, :focus-visible) .duration {
 }
 .section-approach span:first-child {
   color: var(--paper);
-  font: 360 var(--title-size)/1.06 var(--sans);
+  font: 360 var(--heading-size)/1.06 var(--sans);
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
