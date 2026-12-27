@@ -13,9 +13,11 @@
     "predev": "npm run media",
     "prebuild": "npm run media",
     "pretypecheck": "npm run media",
-    "build:pages": "NEXT_PUBLIC_STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Asandra npm run build && touch out/.nojekyll",
+    "build:pages": "node scripts/build-prior-versions.mjs && npm run build:v3",
     "build:static": "NEXT_PUBLIC_STATIC_EXPORT=1 npm run build",
-    "test:pages": "node scripts/check-export.mjs out"
+    "test:pages": "node scripts/check-editions.mjs out",
+    "build:v3": "NEXT_PUBLIC_STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Asandra/v3 npm run build && node scripts/assemble-editions.mjs",
+    "test:practice": "node scripts/check-practice.mjs"
   },
   "dependencies": {
     "lucide-react": "1.94.0",

@@ -1,6 +1,14 @@
 # AsandraMD
 
-A Next.js website with 52 routes, a searchable Journal, video library, and a reversible, scroll-controlled treatment sequence. The [GitHub Pages preview](https://qalamhasan-stack.github.io/Asandra/) runs under the repository subpath.
+Three standalone presentation sites share one GitHub Pages project. Each has 52 routes and its own navigation, media, and JavaScript.
+
+| Preview | Direction | Built from |
+| --- | --- | --- |
+| [Version 1](https://qalamhasan-stack.github.io/Asandra/v1/) | Original site | `3f22ba0`, matched to `Version one.zip` |
+| [Version 2](https://qalamhasan-stack.github.io/Asandra/v2/) | Full-screen cinematic scroll | `ed76982`, the last published film |
+| [Version 3](https://qalamhasan-stack.github.io/Asandra/v3/) | Physician portrait, direct navigation and on-demand film | Current source |
+
+Version 3 is the default for local development. Its homepage, menus, practice locations and styling live in `components/v3`. Existing unversioned links redirect to the corresponding Version 2 page and retain the query and fragment.
 
 ## Development
 
@@ -10,21 +18,24 @@ Use Node.js 24 and npm. From a fresh checkout run `npm ci` and then `npm run dev
 | --- | --- |
 | `npm run build` | Production Next.js build with a server-side consultation route |
 | `npm run start` | Serve the production build |
-| `npm run build:pages` | Static export in `out/` with the `/Asandra` prefix and a `.nojekyll` marker |
-| `npm run build:static` | Static export for a root domain |
+| `npm run build:pages` | Build all three exports in `out/` from a full Git checkout |
+| `npm run build:v3` | Rebuild Version 3 and reuse the two previously built exports |
+| `npm run build:static` | Standalone Version 3 static export for a root domain |
 | `npm run media` | Regenerate missing or changed image sizes and the media catalog |
+
+Run the Pages build from a full clone so Git can read the two pinned commits. `scripts/build-prior-versions.mjs` builds their sources separately in `scratch/editions` and leaves the original ZIP alone. `scripts/assemble-editions.mjs` combines the sites, omits unused film frames in Version 3, and creates the legacy redirects. The old `v2` tag predates the final film edit.
 
 The `main` branch holds source files. The `gh-pages` branch holds the complete contents of `out/` from the Pages build. A Pages release replaces that branch's file tree with the verified export. Git history remains available. Static builds offer phone contact and do not send or store form data. For online requests, deploy the Next.js server with the [consultation delivery settings](app/request/README.md). Static export is selected automatically in a Cloudflare Pages build.
 
 ## Button size and motion
 
-Native `<button>` elements and controls with `role="button"` use the header's square-cornered 225 × 40 px size, uppercase label, hover fill, keyboard focus, press scale and ripple. Use `className="button"` for links styled as actions. The existing `pill` and `text-link` variants share the same dimensions. Groups can narrow together to fit a small screen. Use `data-icon-button=""` on icon-only buttons for a 40 × 40 px square and supply an accessible name. For a custom control, put `data-button` on its visible surface and keep its native keyboard behavior.
+The Version 3 header and homepage have dedicated controls in `components/v3/practice.css`. In the cinematic layout, native `<button>` elements and controls with `role="button"` use the header's square-cornered 225 × 40 px size, uppercase label, hover fill, keyboard focus, press scale and ripple. Use `className="button"` for links styled as actions. The existing `pill` and `text-link` variants share the same dimensions. Groups can narrow together to fit a small screen. Use `data-icon-button=""` on icon-only buttons for a 40 × 40 px square and supply an accessible name. For a custom control, put `data-button` on its visible surface and keep its native keyboard behavior.
 
-The styles live in `app/buttons.css`. Reserve `::before` for the fill and use `--button-fill` to adjust contrast on a colored surface. `components/ButtonMotion.tsx` handles ripples through one set of document listeners, including controls added after navigation. Reduced motion keeps the color feedback without the sweep, scale or ripple.
+The shared styles live in `app/buttons.css`. Reserve `::before` for the fill and use `--button-fill` to adjust contrast on a colored surface. `components/ButtonMotion.tsx` handles ripples through one set of document listeners, including controls added after navigation. Reduced motion keeps the color feedback without the sweep, scale or ripple.
 
 ## Media and caching
 
-- `media/banners` holds 68 AI-generated editorial images. These include separate desktop and mobile compositions for Dr. Asandra and the three lifestyle scenes. The portraits and clinic views use project references. Low viewpoints, high angles and reflections frame the subjects throughout the site. Review likenesses and locations before publishing. The lifestyle scenes illustrate personal goals and do not document patient outcomes. `media/photos` and `media/art` retain the earlier source material outside the published site.
+- `media/banners` holds 68 AI-generated editorial images. These include separate desktop and mobile compositions for Dr. Asandra and the three lifestyle scenes. The portraits and clinic views use project references. Low viewpoints, high angles and reflections frame the subjects throughout the site. Review likenesses and locations before publishing. The lifestyle scenes illustrate personal goals and do not document patient outcomes. `media/photos` and `media/art` supply the five portrait and lifestyle images used on the Version 3 homepage.
 - `media/covers` holds 13 wide cover images. Each playable recording has a high-resolution AI interpretation of an extracted frame from the matching original in `media/video`. The covers change the camera angle and simplify the background. Ali’s card uses an editorial image from the existing still because there is no source recording. The 12 original videos play unchanged.
 - The camera pulls back from Dr. Asandra’s portrait to reveal a framed print in an illustrated consultation room rendered in Blender. It travels through a desk lens into the coastal footage. Two silent Kling 2.5 shots created in Magnific connect the cliff, running path and beach using matched endpoints. The master clips in `media/motion` stay outside the published site. The room and lifestyle scenes are illustrative.
 - `media/brand` holds Inter with its license, the new navy background, and wordmarks traced from the brand guide. The single variable Inter file is self-hosted through Next.js.
@@ -32,8 +43,8 @@ The styles live in `app/buttons.css`. Reserve `::before` for the fill and use `-
 - Banners and video covers use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Videos retain their original proportions during playback. Portrait stories open in a tall player.
 - The shared `--type-scale` in `app/globals.css` applies the 15% reduction to fixed and fluid font sizes. Leave inherited sizes unscaled to avoid applying it twice.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Films and interviews have fast-start metadata and use on-demand playback. No consultation data is cached.
-- The opening portrait has priority. The full homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. The controls sit over the full viewport. Visitors can use the chapter index, arrows or scrubber. Interviews and articles open in collections with their own links. Reduced motion and very small windows use stills with all steps, reviews and locations in reading order.
-- The homepage has 897 distinct positions. Frame 400 is both the last beach shot and the image on the studio wall. A single canvas draws responsive 752 × 320 or 1504 × 640 WebP sheets from `public/journey`. Lightweight previews sample every eighth frame. The player keeps nearby sheets and releases distant ones. At each reading stop the camera resolves to a separate WebP in `public/focus` at up to 3760 × 1600 for the studio and gallery, or the source 2200 × 936 for the coast. CSS crops the frame around the subject without stretching it. Routine builds use the checked-in assets and `content/journey.json`, `content/studio.json` and `content/details.json`.
+- The opening portrait has priority. The Version 2 homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. The controls sit over the full viewport. Visitors can use the chapter index, arrows or scrubber. Interviews and articles open in collections with their own links. Reduced motion and very small windows use stills with all steps, reviews and locations in reading order.
+- The Version 2 homepage has 897 distinct positions. Frame 400 is both the last beach shot and the image on the studio wall. A single canvas draws responsive 752 × 320 or 1504 × 640 WebP sheets from `public/journey`. Lightweight previews sample every eighth frame. The player keeps nearby sheets and releases distant ones. At each reading stop the camera resolves to a separate WebP in `public/focus` at up to 3760 × 1600 for the studio and gallery, or the source 2200 × 936 for the coast. CSS crops the frame around the subject without stretching it. Routine builds use the checked-in assets and `content/journey.json`, `content/studio.json` and `content/details.json`.
 
 ## Rebuilding the camera sequence
 
@@ -55,14 +66,18 @@ The lens uses the opening 43 frames of the clifftop footage. The edit weights bo
 
 ## Content
 
-The six menu chapters and footer groups are in `components/navigation.ts`. The full-screen menu switches from desktop previews to mobile accordions at 980px. The full homepage uses `components/Experience.tsx` and `components/sequence.ts`. `components/HomeMotion.tsx` presents the practice chapters and collections on the same stage. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
+The six menu chapters and footer groups are in `components/navigation.ts`. In Version 2, the full-screen menu switches from desktop previews to mobile accordions at 980px. The cinematic homepage uses `components/Experience.tsx` and `components/sequence.ts`. `components/HomeMotion.tsx` presents the practice chapters and collections on the same stage. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
 
-The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy and Joe have editorial images of their locations' desks because reference headshots were unavailable. Ali's story has a still cover without a play control because the original site supplied no recording. Footer policy labels remain text pending destinations.
+The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy and Joe have editorial images of their locations' desks because reference headshots were unavailable. Ali's story has a still cover without a play control because the original site supplied no recording. Version 3 links to office hours and directions in the footer.
 
 ## Verification
 
 - `npm run typecheck` checks TypeScript.
-- `npm run audit:content` after a standard build compares rendered content, citations, incoming links and anchors against [the original site](https://asandramd-website.pages.dev/) or saved HTML in `scratch/original`. Use `node scripts/audit-content.mjs out` for a static build.
+- `npm run test:pages` after a Pages build validates all 156 routes, local links, image candidates, and anchors, then checks the three homepages, consultation pages, Journal and biography in desktop and phone Chrome.
+- `npm run test:practice -- http://127.0.0.1:3000/` checks Version 3 menus, film playback, treatments, reviews and phone links. The published Version 3 URL also works.
+
+For the older cinematic checks, use `ASANDRA_VERSION=2 npm run build` and start the server.
+
+- `npm run audit:content` after a cinematic build compares rendered content, citations, incoming links and anchors against [the original site](https://asandramd-website.pages.dev/) or saved HTML in `scratch/original`. Use `node scripts/audit-content.mjs out/v2` for a Pages build.
 - `npm run test:browser -- http://127.0.0.1:3000` checks the running production server in installed Google Chrome at four viewport sizes. It covers forward and reverse scrolling, video playback, menus, search, form validation and reduced motion.
 - `node scripts/check-treatment.mjs http://127.0.0.1:3000/` compares the pixels at 63 scroll positions on desktop and phone in both directions, checks the aspect ratio and exercises dragging, keyboard controls and the static reduced-motion layout.
-- `npm run test:pages` after a Pages build serves the local export under its subpath and checks each page, image candidates, links, rendering, and the absence of automatic film or interview downloads.

@@ -1,0 +1,91 @@
+// Run against the server build or a published Version 3, including its base path.
+// node scripts/check-practice.mjs http://127.0.0.1:3053/Asandra/v3/
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+
+const site = new URL(process.argv[2] ?? 'http://127.0.0.1:3000/')
+if (!site.pathname.endsWith('/')) site.pathname += '/'
+const routes = ['women', 'men', 'longevity']
+const phones = ['tel:+14245428881', 'tel:+19492098317']
+
+async function check(page, mobile) {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.setDefaultTimeout(20000)
+  const button = (name) => page.getByRole('button', { name })
+  const link = (name) => page.getByRole('link', { name, exact: true })
+  const hrefs = (links) => links.evaluateAll((nodes) => nodes.map((a) => a.href.replace(/\/$/, '')))
+  const careLinks = routes.map((slug) => new URL(slug, site).href)
+  const response = await page.goto(site.href)
+  assert.ok(response?.ok(), 'Unable to open ' + site.href)
+  await page.locator('.practice-hero h1').waitFor()
+  await page.locator('.practice-portrait img').evaluate((img) => img.decode())
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+
+  const menu = mobile ? page.getByRole('dialog', { name: 'Menu' }) : page.locator('#care-menu')
+  await button(mobile ? 'Open menu' : 'Treatments').click()
+  await menu.waitFor()
+  if (mobile) await menu.locator('summary').click()
+  for (const name of ['Women’s health', 'Men’s health', 'Longevity']) {
+    await menu.getByRole('link', { name, exact: true }).waitFor()
+  }
+  const links = await hrefs(menu.getByRole('link'))
+  for (const href of careLinks) assert.ok(links.includes(href), 'Missing menu link ' + href)
+  await page.keyboard.press('Escape')
+  await menu.waitFor({ state: 'hidden' })
+
+  const player = page.locator('.practice-film video')
+  await button(/Watch the film/).click()
+  await player.waitFor()
+  await page.waitForFunction(() => {
+    const video = document.querySelector('.practice-film video')
+    return !video.paused && video.currentTime > 0 && video.videoWidth > 0
+  })
+  await button('Close film').click()
+  await player.waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => document.querySelector('.practice-film video').paused)
+
+  await link('Explore treatments').click()
+  await page.waitForURL((url) => url.hash === '#treatments')
+  await page.waitForFunction(() => {
+    const heading = document.querySelector('#care-heading').getBoundingClientRect()
+    return (
+      heading.top >= document.querySelector('.practice-nav').getBoundingClientRect().bottom &&
+      heading.bottom <= innerHeight
+    )
+  })
+  assert.deepEqual(await hrefs(page.locator('.care-portraits a')), careLinks)
+
+  const active = page.locator('.practice-reviews figure[aria-hidden=false] blockquote')
+  const first = await active.innerText()
+  assert.ok(first.trim())
+  await button('Next review').click()
+  assert.notEqual(await active.innerText(), first)
+  await button('Previous review').click()
+  assert.equal(await active.innerText(), first)
+
+  await link('Consultation').click()
+  await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === site.pathname + 'request')
+  const calls = page.locator('main[data-consultation] a[href^="tel:"]:visible')
+  await calls.first().waitFor()
+  assert.deepEqual([...new Set(await hrefs(calls))].sort(), phones)
+  assert.deepEqual(errors, [])
+  console.log(
+    page.viewportSize().width + 'px passed hero, menu, video, treatment links, reviews and phone contacts',
+  )
+}
+
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    const mobile = viewport.width < 980
+    const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile })
+    await check(page, mobile)
+    await page.close()
+  }
+} finally {
+  await browser.close()
+}

@@ -3,14 +3,23 @@ import { Photo } from '@/components/Media'
 import Link from 'next/link'
 import { Clock3, Phone } from 'lucide-react'
 import { offices } from './consultation'
+import Visit from '@/components/v3/Visit'
 import ConsultationForm from './ConsultationForm'
 import styles from './request.module.css'
 
 export const metadata: Metadata = { title: 'Request a consultation' }
 
 export default function RequestPage() {
+  // GitHub Pages can't deliver requests. Give each location a direct call action.
+  if (process.env.ASANDRA_VERSION !== '2' && process.env.NEXT_PUBLIC_STATIC_EXPORT === '1') {
+    return (
+      <main id="main" data-consultation>
+        <Visit booking />
+      </main>
+    )
+  }
   return (
-    <main id="main" className={styles.page}>
+    <main id="main" className={styles.page} data-consultation>
       <header className="page-heading">
         <div className="label">Request a consultation</div>
         <h1>

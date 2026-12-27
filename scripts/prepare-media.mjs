@@ -22,6 +22,8 @@ const sources = {
   press: '/assets/logos',
   video: '/assets/video',
   brand: '/brand',
+  art: '/art',
+  photos: '/photos',
 }
 const version = '1'
 const digest = (data) => createHash('sha256').update(data).digest('hex').slice(0, 16)
@@ -32,6 +34,9 @@ for (const [group, prefix] of Object.entries(sources)) {
   mkdirSync(join(root, group), { recursive: true })
   for (const file of readdirSync('media/' + group).sort()) {
     if (!/\.(jpg|png|webp|svg|mp4)$/.test(file)) continue
+    // These editorial portraits use their original vertical composition.
+    if (group === 'art' && !['bio.webp', 'women.webp', 'men.webp', 'longevity.webp'].includes(file)) continue
+    if (group === 'photos' && file !== 'portrait.jpg') continue
     const src = join('media', group, file)
     const hash = digest(readFileSync(src))
     const name = basename(file, extname(file))
@@ -49,9 +54,12 @@ for (const [group, prefix] of Object.entries(sources)) {
       continue
     }
     const { width, height: originalHeight } = await sharp(src).metadata()
-    const hero = name === 'portrait' || name === 'portrait-blue' || name === 'portrait-center'
+    const hero = name.startsWith('portrait') || (group === 'art' && name === 'bio')
     const gradient = group === 'brand'
-    const height = gradient ? originalHeight : Math.min(originalHeight, Math.round(width / aspect))
+    const height =
+      gradient || group === 'art' || group === 'photos'
+        ? originalHeight
+        : Math.min(originalHeight, Math.round(width / aspect))
     const crop =
       height === originalHeight
         ? undefined
@@ -93,7 +101,7 @@ await Promise.all(
   }),
 )
 // Collect stale renditions only in our generated tree, never source files.
-for (const group of [...Object.keys(sources), 'photos', 'art', 'motion']) {
+for (const group of [...Object.keys(sources), 'motion']) {
   if (!existsSync(join(root, group))) continue
   for (const file of readdirSync(join(root, group))) {
     const path = join(root, group, file)

@@ -124,7 +124,7 @@ function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode[] {
   })
 }
 
-const press = [
+export const press = [
   ['health-uncensored-with-dr-drew.png', 'drdrew', 626, 317],
   ['newsnation.svg', 'newsnation', 1500, 269],
   ['the-doctors.png', 'thedoctors', 320, 93],
