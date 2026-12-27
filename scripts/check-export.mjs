@@ -14,6 +14,7 @@ import { once } from 'node:events'
 const root = resolve(process.argv[2] ?? 'out')
 const prefix = '/Asandra/'
 const pages = JSON.parse(await readFile(new URL('../content/pages.json', import.meta.url), 'utf8'))
+const shots = JSON.parse(await readFile(new URL('../content/sequence.json', import.meta.url), 'utf8'))
 const routes = Object.keys(pages)
   .concat('request')
   .map((slug) => prefix + (slug === 'index' ? '' : slug))
@@ -48,6 +49,17 @@ function fileFor(pathname) {
   return candidates.find((name) => files.has(name))
 }
 for (const path of routes) assert(fileFor(path), 'Missing exported page ' + path)
+// Tiles are requested by the client as the camera moves, so the HTML crawl
+// alone would miss a broken group of frames or a missing mobile rendition.
+for (const { stem, width, count } of shots) {
+  assert.ok(fileFor(prefix + 'sequence/' + stem + '.png'), 'Missing poster for ' + stem)
+  for (const size of [752, width]) {
+    for (let i = 0; i < Math.ceil(count / 4); i++) {
+      const tile = prefix + 'sequence/' + stem + '-' + size + '-' + i + '.webp'
+      assert.ok(fileFor(tile), 'Missing camera tile ' + tile)
+    }
+  }
+}
 
 // No rewrite to the home page. Missing assets and incorrectly rooted URLs must 404.
 const server = createServer((req, res) => {
@@ -117,18 +129,24 @@ async function inspect(context) {
 
 async function interact(context) {
   const page = await context.newPage()
+  const tiles = []
+  page.on('response', (response) => {
+    const path = new URL(response.url()).pathname
+    if (/\/sequence\/.*\.webp$/.test(path)) tiles.push(path)
+  })
   await page.goto(prefix)
+  await page.waitForSelector('.page-index[data-motion]')
   const wheel = Math.round(page.viewportSize().height * 0.85)
   await page.mouse.wheel(0, wheel)
-  await page.waitForSelector('.path-copy button[aria-pressed=true]')
-  assert.equal(await page.locator('main canvas').count(), 0)
-  const current = page.locator('.treatment-shot .shot[data-current]')
-  await current.waitFor()
+  await page.waitForSelector('.stage[data-scene="1"] #visit:not([inert])')
+  const current = page.locator('.cinemascope .shot').first()
+  await current.locator('canvas[data-frame]:not([data-frame="0"])').waitFor()
   const image = await current.locator('img').evaluate(async (img) => {
     await img.decode()
     return new URL(img.currentSrc).pathname
   })
-  assert.ok(image.startsWith(prefix), 'Treatment image should load under ' + prefix)
+  assert.equal(image, prefix + 'sequence/' + shots[0].stem + '.png')
+  assert.ok(tiles.length && tiles.every((path) => path.startsWith(prefix)), 'Load frames under ' + prefix)
   await page.mouse.wheel(0, -wheel)
   await page.waitForSelector('.intro:not([inert])')
   await page.getByRole('button', { name: 'Open menu' }).click()

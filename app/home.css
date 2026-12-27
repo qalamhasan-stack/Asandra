@@ -1,8 +1,7 @@
 .page-index {
-  --green: #23596a;
   position: relative;
   margin-top: -1px;
-  background: white;
+  background: var(--paper);
   isolation: isolate;
 }
 /* The press and locations strips share the same height and label alignment. */
@@ -12,10 +11,11 @@
   align-items: center;
   min-height: var(--strip-height);
   padding-inline: clamp(20px, 5vw, 80px);
-  border-bottom: 1px solid rgb(10 37 64 / 14%);
+  border-block: 1px solid var(--line);
 }
-.featured + .section-doctor {
-  padding-top: 0;
+.page-index .featured {
+  margin-inline: var(--gutter);
+  padding-inline: 0;
 }
 .press-row,
 .places-row {
@@ -28,9 +28,9 @@
 }
 #press-label,
 #locations .places-row .label {
-  color: #456f58;
-  font: 300 12px/1.1 var(--sans);
-  letter-spacing: 0.18em;
+  color: var(--green);
+  font: 510 12px/1.1 var(--sans);
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -125,43 +125,77 @@
   }
 }
 .page-index h2 {
-  letter-spacing: -0.065em;
-  font-weight: 430;
-  line-height: 1.03;
+  letter-spacing: -0.055em;
+  font-weight: 410;
+  line-height: 1.06;
 }
 .page-index :is(#doctor, #journal) h2 em {
-  color: #296076;
-  font-weight: 300;
+  color: var(--green);
+  font-weight: 350;
 }
 .page-index .section h2 {
   animation: none;
 }
-.page-index .label {
-  font-weight: 580;
-  color: #295664;
+.page-index .section-doctor {
+  padding-bottom: calc(var(--gap) * 0.65);
 }
-#doctor.section-doctor > div:first-child .image-crop {
-  border-radius: 0;
-  clip-path: inset(0 calc(9% * (1 - var(--rise, 1))));
+/* Give the physician a quieter introduction as the full-width film leaves. */
+.physician {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  column-gap: clamp(36px, 6vw, 120px);
+  align-items: start;
+  justify-items: start;
+  margin-bottom: var(--gap);
 }
-#doctor.section-doctor > div:first-child .image-crop img {
+.physician > * {
+  grid-column: 1;
+}
+.physician .image-crop {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  aspect-ratio: var(--cinema);
+  height: auto;
+  clip-path: inset(0 calc(6% * (1 - var(--rise, 1))));
+}
+.physician .image-crop img {
   animation: none;
   transform: scale(calc(1 + (1 - var(--rise, 1)) * 0.045));
 }
-#doctor.section-doctor > div:first-child > div:last-child {
-  transform: translateY(calc((1 - var(--rise, 1)) * 5svh));
+.physician h2 {
+  translate: 0 calc((1 - var(--rise, 1)) * 24px);
 }
-.page-index .section-doctor .numbers {
-  margin-block: 32px;
-  overflow: hidden;
+.physician p {
+  margin-top: 22px;
+  max-width: 32em;
 }
-.page-index .numbers > div {
-  opacity: calc(0.15 + 0.85 * var(--rise, 1));
-  transform: translateY(calc((1 - var(--rise, 1)) * 65%));
+.physician .numbers {
+  grid-column: 2;
+  grid-row: 4 / 6;
+  margin: 0;
+  padding: clamp(22px, 3vw, 56px) 0 0;
+  border: 0;
+  color: var(--muted);
+  transform: translateY(calc((1 - var(--rise, 1)) * 18px));
 }
-.page-index .numbers span:first-child {
-  font-weight: 400;
+.physician .numbers span:first-child {
+  font-weight: 375;
   color: var(--navy);
+  margin-bottom: 8px;
+}
+@media (max-width: 760px) {
+  .physician {
+    display: block;
+  }
+  .physician .image-crop {
+    margin-top: 28px;
+  }
+  .physician .numbers {
+    border-block: 1px solid var(--line);
+    padding-block: 20px;
+    margin-top: 24px;
+  }
 }
 /* Each row moves as a unit, including cards outside the phone viewport. */
 .page-index .feature-row {
@@ -179,7 +213,6 @@
 }
 .page-index .section-journal {
   background: var(--paper);
-  padding-bottom: var(--gap);
 }
 .page-index .section-journal > div:first-child > div:first-child {
   translate: 0 calc(64px * (1 - var(--rise, 1)));
@@ -188,12 +221,27 @@
   padding-block: clamp(24px, 2vw, 38px);
   transform: translateY(calc(40px * (1 - var(--rise, 1))));
   opacity: calc(0.35 + 0.65 * var(--rise, 1));
-  transition:
-    color 0.3s,
-    padding 0.45s var(--ease);
+  flex-direction: row;
+  align-items: center;
 }
-.page-index .section-journal > div:first-child > div:nth-child(2) a:hover {
-  padding-left: 12px;
+.page-index .section-journal > div:first-child > div:nth-child(2) a::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline: 10px 6px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+  rotate: 45deg;
+  color: var(--green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-index .section-journal > div:first-child > div:nth-child(2) a::after {
+    transition: translate 0.35s var(--ease);
+  }
+  .page-index .section-journal > div:first-child > div:nth-child(2) a:is(:hover, :focus-visible)::after {
+    translate: 4px;
+  }
 }
 .page-index #journal > div:first-child > div:nth-child(2) a > span:first-child,
 .steps-list > div > span:nth-child(2) {
@@ -246,13 +294,9 @@
   text-align: center;
   gap: clamp(27px, 5svh, 80px);
   padding: var(--gap) var(--gutter);
-  background:
-    radial-gradient(ellipse 60% 57% at calc(30% + 21% * var(--reel, 0)) 107%, #41839299, transparent),
-    linear-gradient(115deg, #071d35ed, #03152ad6),
-    var(--gradient) center/cover;
 }
 .review-stage .label {
-  color: #abe0c6;
+  color: var(--mint);
 }
 .review-quotes {
   display: grid;
@@ -270,7 +314,7 @@
 .review-quotes figcaption {
   font-size: calc(clamp(14px, 1.12vw, 19px) * var(--type-scale));
   font-weight: 440;
-  color: #bfe8d3;
+  color: var(--mint);
   letter-spacing: -0.02em;
   margin-top: 4svh;
 }
@@ -309,7 +353,7 @@
 }
 @media (min-height: 551px) and (prefers-reduced-motion: no-preference) {
   .page-index[data-motion] .reviews {
-    height: 215svh;
+    height: 180svh;
   }
   .page-index[data-motion] .review-stage {
     position: sticky;
@@ -324,7 +368,7 @@
     grid-area: 1/1;
     opacity: var(--opacity, 1);
     transition: opacity 0.37s 0.16s;
-    transform: translateY(calc(-9svh * var(--slide, 0))) scale(calc(0.95 + var(--opacity, 1) * 0.05));
+    transform: translateY(calc(-4svh * var(--slide, 0)));
     pointer-events: none;
   }
   .page-index[data-motion] .review-quotes figure[data-away] {
@@ -339,7 +383,7 @@
 .page-index #how {
   overflow: clip;
   padding-block: 0;
-  background: white;
+  background: var(--paper);
   position: relative;
 }
 .steps-stage {
@@ -724,9 +768,6 @@
 }
 
 @media (max-width: 760px) {
-  .page-index .section-doctor .numbers {
-    margin-block: 23px;
-  }
   .review-quotes {
     max-width: 89vw;
   }

@@ -99,12 +99,14 @@ async function inspect() {
               if (!el.offsetWidth) return false
               const icon = el.matches('.circle, .play-mark, [data-icon-button]')
               const menuToggle = el.matches('.menu-toggle')
-              const width = icon ? 40 : !menuToggle && innerWidth >= 1280 ? 225 : null
+              const sceneNav = el.closest('.scene-controls')
+              const fluid = menuToggle || el.closest('.care-actions,.intro-actions')
+              const width = sceneNav ? null : icon ? 40 : !fluid && innerWidth >= 1280 ? 225 : null
               const style = getComputedStyle(el)
               return (
                 style.borderRadius !== '0px' ||
                 (style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderWidth !== '0px') ||
-                el.offsetHeight !== 40 ||
+                el.offsetHeight !== (sceneNav ? 44 : 40) ||
                 el.offsetWidth > 225 ||
                 (menuToggle && el.offsetWidth <= 40) ||
                 (width !== null && el.offsetWidth !== width) ||
@@ -296,10 +298,10 @@ async function checkMedia(width) {
     return performance
       .getEntriesByType('resource')
       .map((r) => r.name)
-      .filter((name) => /portrait-(center|blue)\./.test(name))
+      .filter((name) => /\/media\/banners\/portrait(?:-(?:center|blue))?\./.test(name))
   })
   assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
-  assert.ok(portraits[0].includes(width === 390 ? 'portrait-center.' : 'portrait-blue.'))
+  assert.match(portraits[0], /\/portrait\.[a-f0-9]+\.\d+\.avif$/)
   if (width === 1440) await checkButtonMotion(page)
   const questions = page.locator('#journal > div:first-child > div:nth-child(2)')
   assert.equal(await questions.getByRole('link', { name: /\?$/ }).count(), 4)
@@ -412,28 +414,28 @@ try {
   await page.waitForFunction(() => document.querySelector('.film-modal video')?.currentTime > 0)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => document.querySelector('.film-modal video')?.paused)
-  async function checkPath(path) {
-    await page.waitForFunction(
-      (name) => document.querySelector('.path-copy button[aria-pressed=true]')?.textContent === name,
-      path,
-    )
-    await page.waitForTimeout(650)
+  const chapters = page.locator('.scene-controls .path-copy')
+  async function checkPath(name) {
+    await chapters.getByRole('button', { name, exact: true, pressed: true }).waitFor()
+    await page.locator('.scrubber[aria-valuetext="' + name + '"]').waitFor()
   }
   await page.mouse.wheel(0, 640)
-  await checkPath('For women')
+  await checkPath('The visit')
   assert.equal((await page.locator('header.topbar').boundingBox()).y, 0)
-  assert.equal(await page.locator('main canvas').count(), 0)
-  assert.equal(await page.locator('.treatment-shot .shot img').count(), 9)
-  await page.locator('.treatment-shot .shot[data-current] img').evaluate((img) => img.decode())
+  assert.equal(await page.locator('.cinemascope .shot canvas').count(), 4)
+  await page.locator('.cinemascope .shot').first().locator('canvas[data-frame]').waitFor()
+  await page.waitForSelector('#visit:not([inert])')
   await page.mouse.wheel(0, -640)
   await page.waitForSelector('.intro:not([inert])')
-  await page.waitForTimeout(450)
+  await checkPath('Dr. Asandra')
   await page.getByLabel('Next scene').click()
-  await checkPath('For women')
-  await page.getByRole('button', { name: 'Longevity', exact: true }).click()
+  await checkPath('The visit')
+  await chapters.getByRole('button', { name: 'Women', exact: true }).click()
+  await checkPath('Women')
+  await chapters.getByRole('button', { name: 'Longevity', exact: true }).click()
   await checkPath('Longevity')
   await page.getByLabel('Previous scene').click()
-  await checkPath('For men')
+  await checkPath('Men')
   const men = page.locator('.panels article:not([inert])')
   const topics = men.getByRole('button', { name: 'Topics' })
   assert.equal(await topics.getAttribute('aria-expanded'), 'false')
@@ -531,10 +533,15 @@ try {
       .evaluate((el) => el.getBoundingClientRect().right <= document.documentElement.clientWidth),
   )
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  const movingFrames = []
+  page.on('request', (request) => {
+    if (/\/sequence\/.*\.webp$/.test(new URL(request.url()).pathname)) movingFrames.push(request.url())
+  })
   await page.goto('/')
-  await page.waitForSelector('.panels article:not([inert])')
+  await page.waitForSelector('.stage[data-stacked] .panels article:not([inert])')
   await page.waitForSelector('.step-reel', { state: 'hidden' })
   assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
+  assert.deepEqual(movingFrames, [], 'Reduced motion should only request stills')
   console.log(
     'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, step photos, locations and reduced motion passed.',
   )

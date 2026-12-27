@@ -24,6 +24,7 @@ function childrenOf(block: Block): Block[] {
 
 const photoSizes = {
   card: '(max-width:760px) 88vw, (max-width:1040px) 44vw, min(43vw, 720px)',
+  profile: '(max-width:760px) 88vw, min(42vw, 760px)',
   featureRow: '(max-width:760px) min(76vw, 340px), min(27.2vw, 480px)',
   banner: '100vw',
   lead: '100vw',
@@ -31,6 +32,7 @@ const photoSizes = {
 type PhotoLayout = keyof typeof photoSizes
 
 const stepShots = ['drsq', 'f214', 'f260', 'f252', 'f150', 'f222']
+const homeOrder = ['doctor', 'featured', 'how', 'words', 'journal', 'locations']
 
 function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
   return list.map((node, key) => {
@@ -228,9 +230,26 @@ function PageIntro({ chapter, body }: { chapter: boolean; body: Block[] }) {
 
 export default function Editorial({ slug }: { slug: string }) {
   const { sections, toc } = pages[slug]
+  // Keep reading and keyboard order in sync without reordering the source content.
+  const ordered =
+    slug === 'index'
+      ? [...sections].sort((a, b) => homeOrder.indexOf(a.kind) - homeOrder.indexOf(b.kind))
+      : sections
   return (
     <div className={'editorial page-' + slug}>
-      {sections.map(({ kind, body }) => {
+      {ordered.map(({ kind, body }) => {
+        if (slug === 'index' && kind === 'doctor') {
+          const [portrait, profile] = childrenOf(body[0])
+          const [label, heading, ...about] = childrenOf(profile)
+          return (
+            <section className="section section-doctor" id={kind} key={kind}>
+              <header className="physician">
+                {blocks([label, heading, ...childrenOf(portrait), ...about], 'profile')}
+              </header>
+              {blocks(body.slice(1))}
+            </section>
+          )
+        }
         if (slug === 'index' && kind === 'words')
           return (
             <ReviewReel key={kind} label={blocks(body.slice(0, 1))} note={blocks(body.slice(-1))}>

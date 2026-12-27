@@ -57,32 +57,26 @@ export function Photo({ src, mobileSrc, sizes, alt, loading = 'lazy', ...props }
   )
 }
 
-const portrait = '/banners/portrait-blue.webp'
-const mobilePortrait = '/banners/portrait-center.webp'
-const portraitSize = '100vw'
+const portrait = '/banners/portrait.webp'
 export function PortraitPreload() {
-  return [mobilePortrait, portrait].map((src) => (
+  return (
     <link
-      key={src}
       rel="preload"
       as="image"
       type="image/avif"
-      media={src === mobilePortrait ? narrow : '(width > 760px)'}
       fetchPriority="high"
-      imageSrcSet={candidates(files[src].avif)}
-      imageSizes={portraitSize}
+      imageSrcSet={candidates(files[portrait].avif)}
+      imageSizes="100vw"
     />
-  ))
+  )
 }
-
 export function Portrait() {
   return (
     <Photo
       className="portrait"
       src={portrait}
-      mobileSrc={mobilePortrait}
-      sizes={portraitSize}
-      alt="Dr. Christopher Asandra in a white coat"
+      sizes="100vw"
+      alt="Dr. Christopher Asandra in sunlight on a terrace"
       loading="eager"
       fetchPriority="high"
     />

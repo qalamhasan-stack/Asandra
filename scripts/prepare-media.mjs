@@ -49,7 +49,7 @@ for (const [group, prefix] of Object.entries(sources)) {
       continue
     }
     const { width, height: originalHeight } = await sharp(src).metadata()
-    const hero = name === 'portrait-blue' || name === 'portrait-center'
+    const hero = name === 'portrait' || name === 'portrait-blue' || name === 'portrait-center'
     const gradient = group === 'brand'
     const height = gradient ? originalHeight : Math.min(originalHeight, Math.round(width / aspect))
     const crop =

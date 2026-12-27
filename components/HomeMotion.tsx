@@ -54,8 +54,8 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
     const nodes = [
       ...document.querySelectorAll<HTMLElement>(
         [
-          '#doctor > div:first-child',
-          '#doctor .numbers > div',
+          '#doctor .physician',
+          '#doctor .numbers',
           '.page-index .feature-row',
           '#journal > div:first-child > div:nth-child(2) a',
           '#journal > div:first-child > div:first-child',
@@ -183,6 +183,8 @@ export function ReviewReel({
         quote.style.setProperty('--slide', (Math.sign(d) * t).toFixed(4))
         quote.style.setProperty('--opacity', i === now ? '1' : '0')
         quote.toggleAttribute('data-away', i !== now)
+        if (media.matches || i === now) quote.removeAttribute('aria-hidden')
+        else quote.setAttribute('aria-hidden', 'true')
       })
     }
     function request() {
@@ -191,12 +193,16 @@ export function ReviewReel({
     draw()
     window.addEventListener('scroll', request, { passive: true })
     window.addEventListener('resize', request)
-    media.addEventListener('change', request)
+    function reset() {
+      current = -1
+      request()
+    }
+    media.addEventListener('change', reset)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', request)
       window.removeEventListener('resize', request)
-      media.removeEventListener('change', request)
+      media.removeEventListener('change', reset)
     }
   }, [count])
   function select(i: number) {
@@ -206,19 +212,19 @@ export function ReviewReel({
     window.scrollTo({ top: start + (distance * ((i + count) % count)) / (count - 1), behavior: 'smooth' })
   }
   return (
-    <section id="words" className="reviews" ref={track}>
+    <section id="words" className="reviews" ref={track} aria-label="Patient reviews">
       <div className="review-stage" ref={reel}>
         {label}
         <div className="review-quotes">{children}</div>
         <div className="review-controls">
           <button className="circle" aria-label="Previous review" onClick={() => select(index - 1)}>
-            <ArrowLeft size={18} />
+            <ArrowLeft aria-hidden size={18} />
           </button>
-          <span aria-live="polite">
-            0{index + 1} <i /> 0{count}
+          <span aria-live="polite" aria-atomic="true">
+            0{index + 1} <i /> <small className="sr">of </small>0{count}
           </span>
           <button className="circle" aria-label="Next review" onClick={() => select(index + 1)}>
-            <ArrowRight size={18} />
+            <ArrowRight aria-hidden size={18} />
           </button>
         </div>
         {note}

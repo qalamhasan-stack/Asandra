@@ -18,18 +18,8 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
   const menu = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const [pastHero, setPastHero] = useState(false)
-  const solid = path !== '/' || pastHero
-
   useEffect(() => {
     menu.current?.close()
-    const hero = document.querySelector('.experience')
-    if (!hero || path !== '/') return
-    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), {
-      rootMargin: '-48px 0px 0px',
-    })
-    observer.observe(hero)
-    return () => observer.disconnect()
   }, [path])
 
   function showMenu() {
@@ -72,7 +62,7 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
             className={styles.wordmark}
             width="172"
             height="23"
-            src={!expanded && solid ? darkLogo : logo}
+            src={expanded ? logo : darkLogo}
             alt="AsandraMD"
           />
         </Link>
@@ -124,7 +114,7 @@ export default function Header({ logo, darkLogo, previews }: HeaderProps) {
 
   return (
     <>
-      <header className={'topbar ' + styles.bar} data-solid={solid || undefined}>
+      <header className={'topbar ' + styles.bar} data-solid>
         {bar(false)}
       </header>
       <dialog

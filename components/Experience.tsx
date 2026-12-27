@@ -1,13 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, ArrowRight, Play, Plus, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, Play, Plus, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { camera, clamp, destinations, poster, sample, stops } from './sequence'
 import { chapters } from './navigation'
 
 const paths = [
   {
     name: 'Women',
+    title: ['A morning', 'to yourself.'],
     intro: 'From perimenopause to the years after menopause, always after a consultation and bloodwork.',
     detail: 'What wakes you in the night? Your sleep, symptoms and lab results help shape your care.',
     goal: 'Imagine waking up rested and taking the long way to the beach before breakfast.',
@@ -15,6 +17,7 @@ const paths = [
   },
   {
     name: 'Men',
+    title: ['Back in', 'your stride.'],
     intro: 'A real conversation and bloodwork first, before any prescription.',
     detail:
       'You and Dr. Asandra review your results and discuss whether testosterone therapy fits your goals.',
@@ -26,18 +29,13 @@ const paths = [
   },
   {
     name: 'Longevity',
+    title: ['More time', 'together.'],
     intro: 'For women and men who feel well and want to stay that way.',
     detail: 'Build a plan with Dr. Asandra around what you want to keep doing as you age.',
-    goal: 'Picture the two of you on this same trail ten years from now.',
+    goal: 'Picture the two of you walking this same stretch of beach ten years from now.',
     links: chapters[3][2],
   },
 ]
-const clamp = (p: number) => Math.max(0, Math.min(1, p))
-const ease = (t: number) => {
-  const p = clamp(t)
-  return p * p * (3 - 2 * p)
-}
-
 function Film({ url, cover }: { url: string; cover: React.ReactNode }) {
   const modal = useRef<HTMLDialogElement>(null)
   const film = useRef<HTMLVideoElement>(null)
@@ -92,269 +90,277 @@ function Film({ url, cover }: { url: string; cover: React.ReactNode }) {
   )
 }
 
-const beats = ['Consultation', 'Your care plan', 'Your goal']
-const frameCount = paths.length * beats.length
 const stackedQuery =
   '(prefers-reduced-motion: reduce), (max-height: 599px), (max-width: 350px) and (max-height: 700px)'
 type ExperienceProps = {
   children: React.ReactNode
   filmURL: string
   filmCover: React.ReactNode
-  stories: React.ReactNode[][]
 }
 
-export default function Experience({ children, filmURL, filmCover, stories }: ExperienceProps) {
+export default function Experience({ children, filmURL, filmCover }: ExperienceProps) {
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
+  const [scene, setScene] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [shot, setShot] = useState(0)
-  const [topics, setTopics] = useState(false)
-  const index = Math.ceil(shot / beats.length)
   const [stacked, setStacked] = useState(false)
+  const [topics, setTopics] = useState(false)
+  const last = stops.length - 1
 
   useEffect(() => {
     const track = reel.current!
     const stage = frame.current!
-    const media = matchMedia(stackedQuery)
-    const shots = stage.querySelectorAll<HTMLElement>('.shot')
-    const intro = stage.querySelector<HTMLElement>('.intro')!
     const slider = stage.querySelector<HTMLInputElement>('.scrubber')!
-    const strip = stage.querySelector<HTMLElement>('.cinemascope')!
+    const media = matchMedia(stackedQuery)
+    const player = camera(stage)
     let raf = 0
-    let last = -1
-    let previousChapter = 0
-
-    // Integer positions are the portrait, then three shots per chapter. Sample
-    // the sticky distance directly so reversing never queues a second animation.
+    let prev = -1
+    let current = -1
     function draw() {
       raf = 0
-      const distance = track.offsetHeight - stage.offsetHeight
-      const p =
-        media.matches || distance <= 0 ? 0 : frameCount * clamp(-track.getBoundingClientRect().top / distance)
-      if (p === last) return
-      const current = Math.round(p)
-      const chapter = Math.ceil(current / beats.length)
-      if (current !== Math.round(last)) setShot(current)
-      if (chapter !== previousChapter) setTopics(false)
-      previousChapter = chapter
-      last = p
-      const enter = ease((p - 0.08) / 0.84)
-      strip.style.setProperty('--entrance', String(enter))
-      strip.style.setProperty('--cover', String(ease((p - 0.2) / 0.6)))
-      intro.style.setProperty('--fade', String(1 - 0.32 * ease((p - 0.21) / 0.29)))
-      intro.style.translate = '0 ' + -2 * enter + 'svh'
+      const length = track.offsetHeight - stage.offsetHeight
+      const p = media.matches || length <= 0 ? 0 : clamp(-track.getBoundingClientRect().top / length)
+      if (p === prev) return
+      prev = p
+      const { scene, frames, lift, opacity } = sample(p)
+      if (current !== scene) {
+        current = scene
+        setScene(scene)
+        setTopics(false)
+      }
       slider.valueAsNumber = p
-      slider.style.setProperty('--progress', (p * 100) / frameCount + '%')
-
-      // One image passes in front of the other, keeping the faces distinct
-      // even when paused mid-cut. Push into detail and withdraw on the coast.
-      shots.forEach((layer, i) => {
-        const offset = p - (i + 1)
-        const visible = offset > -0.94 && offset < 0.94
-        if (!visible) {
-          if (layer.style.opacity) layer.style.opacity = ''
-          return
-        }
-        layer.style.opacity = '1'
-        const reveal = ease((offset + 0.8) / 0.6)
-        const travel = ease((offset + 0.94) / 1.88)
-        const beat = i % beats.length
-        const zoom = beat === 2 ? 1 - travel : travel
-        layer.style.clipPath = reveal === 1 ? 'none' : 'inset(0 0 0 ' + (1 - reveal) * 100 + '%)'
-        layer.style.setProperty('--slide', String(1 - reveal))
-        layer.style.setProperty('--cover', String(ease((offset - 0.2) / 0.6)))
-        layer.style.setProperty('--zoom', String(1 + zoom * (beat === 1 ? 0.095 : 0.054)))
-      })
-      const rise = ease((p - (chapter - 1) * beats.length - 0.5) / 0.22)
-      const leave = ease((p - chapter * beats.length - 0.28) / 0.22)
-      stage.style.setProperty('--lift', (1 - rise - leave) * 8 + 'px')
-      // Hold the heading and links between shots. Only the short caption changes.
-      const cut = Math.abs(p - current)
-      stage.style.setProperty('--caption', String(1 - 0.24 * ease((cut - 0.36) / 0.14)))
+      slider.style.setProperty('--progress', p * 100 + '%')
+      // Position, never elapsed time, determines both the camera and the cut.
+      stage.style.setProperty('--lift', lift * 12 + 'px')
+      stage.style.setProperty('--caption', String(0.8 + opacity * 0.2))
+      player.draw(p, frames, paused || media.matches)
     }
-    function request() {
+    function schedule() {
       if (!raf) raf = requestAnimationFrame(draw)
     }
     function resize() {
+      prev = -1
       setStacked(media.matches)
-      last = -1
-      request()
+      schedule()
     }
     const observer = new ResizeObserver(resize)
     observer.observe(track)
     observer.observe(stage)
-    window.addEventListener('scroll', request, { passive: true })
     media.addEventListener('change', resize)
+    window.addEventListener('scroll', schedule, { passive: true })
     setStacked(media.matches)
     draw()
     return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', request)
-      media.removeEventListener('change', resize)
       cancelAnimationFrame(raf)
+      player.dispose()
+      observer.disconnect()
+      media.removeEventListener('change', resize)
+      window.removeEventListener('scroll', schedule)
     }
-  }, [])
+  }, [paused])
 
-  function go(target: number, behavior: ScrollBehavior = 'smooth') {
+  function seek(position: number, behavior: ScrollBehavior = 'smooth') {
     const track = reel.current!
     const distance = track.offsetHeight - frame.current!.offsetHeight
     window.scrollTo({
-      top: track.getBoundingClientRect().top + window.scrollY + (distance * target) / frameCount,
+      top: track.getBoundingClientRect().top + window.scrollY + distance * clamp(position),
       behavior,
     })
   }
 
   return (
     <section className="experience" ref={reel} aria-label="AsandraMD and care paths">
+      <a className="skip" href="#doctor">
+        Skip the film sequence
+      </a>
       <button className="skip motion-toggle" onClick={() => setPaused(!paused)}>
         {paused ? 'Resume background motion' : 'Pause background motion'}
       </button>
-      <div className="stage" ref={frame} data-scene={index} data-paused={paused || undefined}>
+      <div
+        className="stage"
+        ref={frame}
+        data-scene={scene}
+        data-paused={paused || undefined}
+        data-stacked={stacked || undefined}
+      >
         <div className="cinemascope">
-          <div className="intro-art" aria-hidden={index !== 0}>
+          <div className="intro-art" aria-hidden={scene !== 0}>
             {children}
           </div>
-          <div className="treatment-shot" aria-hidden="true">
-            {stories.flat().map((photo, i) => (
-              <div className="shot" key={i} data-current={shot === i + 1 || undefined}>
-                {photo}
+          {stops.slice(1).map((label, i) => (
+            <div className="shot" key={label} aria-hidden="true">
+              <img alt="" width="940" height="400" src={poster(i)} decoding="async" fetchPriority="low" />
+              <canvas width="0" height="0" />
+            </div>
+          ))}
+        </div>
+        <div className="scenes">
+          <div className="intro scene" inert={!stacked && scene !== 0}>
+            <h1>
+              Live longer.
+              <br />
+              <em>Live better.</em>
+            </h1>
+            <p>
+              Physician-led hormone and longevity medicine,
+              <br className="wide-break" /> led by{' '}
+              <Link prefetch={false} href="/dr-asandra">
+                Dr. Christopher Asandra.
+              </Link>
+            </p>
+            <div className="intro-actions">
+              <Link prefetch={false} href="/dr-asandra" className="pill">
+                Meet Dr. Asandra <ArrowRight aria-hidden />
+              </Link>
+              <Film url={filmURL} cover={filmCover} />
+            </div>
+          </div>
+          <div id="visit" className="scene" inert={!stacked && scene !== 1}>
+            {stacked && (
+              <div className="path-still">
+                <img loading="lazy" alt="" src={poster(0)} />
               </div>
-            ))}
-          </div>
-        </div>
-        <div className="intro" inert={index > 0}>
-          <h1>
-            Live longer.
-            <br />
-            <em>Live better.</em>
-          </h1>
-          <p>
-            Physician-led hormone and longevity medicine,
-            <br className="wide-break" /> led by{' '}
-            <Link prefetch={false} href="/dr-asandra">
-              Dr. Christopher Asandra.
-            </Link>
-          </p>
-          <div className="intro-actions">
-            <Link prefetch={false} href="/dr-asandra" className="pill">
-              Meet Dr. Asandra
-            </Link>
-            <Film url={filmURL} cover={filmCover} />
-          </div>
-        </div>
-        <div id="paths" className="paths" inert={!stacked && index === 0}>
-          <div className="path-heading" id="path-heading">
-            <span>Three paths</span>
-            <span>One focus: you.</span>
+            )}
+            <div className="beat">Inside the practice</div>
+            <h2>
+              Three paths
+              <br />
+              <em>One focus: you.</em>
+            </h2>
             <p>Choose where you are. Each path starts with a conversation and bloodwork.</p>
+            <Link className="pill" prefetch={false} href="/how-it-works">
+              How it works <ArrowRight aria-hidden />
+            </Link>
           </div>
-          <div className="panels">
-            {paths.map(({ name, intro, detail, goal, links }, i) => (
-              <article key={name} id={'care-' + (i + 1)} inert={!stacked && index !== i + 1}>
-                {stacked && <div className="path-still">{stories[i][2]}</div>}
-                <div className="beat" aria-hidden="true">
-                  {beats.map((name, j) => (
-                    <span key={name} hidden={shot !== i * beats.length + j + 1}>
-                      0{j + 1} <i /> {name}
-                    </span>
-                  ))}
-                </div>
-                <h2>
-                  {i < 2 ? (
-                    <>
-                      {'Hormone therapy'}
-                      <br />
-                      <em>for {name.toLowerCase()}.</em>
-                    </>
-                  ) : (
-                    <>
-                      Longevity
-                      <br />
-                      <em>medicine.</em>
-                    </>
+          <div id="paths" className="panels">
+            {paths.map(({ name, title, goal, links, intro, detail }, i) => {
+              const show = stacked || (topics && scene === i + 2)
+              return (
+                <article
+                  className="scene"
+                  key={name}
+                  id={'care-' + (i + 1)}
+                  inert={!stacked && scene !== i + 2}
+                >
+                  {stacked && (
+                    <div className="path-still">
+                      <img alt="" loading="lazy" src={poster(i + 1)} />
+                    </div>
                   )}
-                </h2>
-                <p className="path-story">
-                  {[intro, detail, goal].map((line, j) => (
-                    <span key={line} aria-hidden={!stacked && shot !== i * beats.length + j + 1}>
-                      {line}
-                    </span>
-                  ))}
-                </p>
-                <div className="care-actions">
-                  <Link prefetch={false} className="pill" href={'/' + name.toLowerCase()}>
-                    <span className="sr">Enter this chapter </span>
-                    {i === 2 ? 'Longevity care' : name + '’s health'} <ArrowRight aria-hidden />
-                  </Link>
-                  {!stacked && (
-                    <button
-                      type="button"
-                      aria-expanded={topics && index === i + 1}
-                      aria-controls={'topics-' + i}
-                      onClick={() => setTopics(!topics)}
-                    >
-                      Topics <Plus aria-hidden size={16} />
-                    </button>
-                  )}
-                </div>
-                <ul id={'topics-' + i} hidden={!stacked && !(topics && index === i + 1)}>
-                  {links.map(([title, href]) => (
-                    <li key={title}>
-                      <Link prefetch={false} href={href}>
-                        {title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+                  <div className="beat">
+                    {i === 2
+                      ? 'Longevity medicine'
+                      : i === 0
+                        ? 'For women · Hormone therapy'
+                        : 'For men · Hormone therapy'}
+                  </div>
+                  <h2>
+                    {title[0]}
+                    <br />
+                    <em>{title[1]}</em>
+                  </h2>
+                  <p hidden={!stacked && show}>{goal}</p>
+                  <div className="care-actions">
+                    <Link className="pill" prefetch={false} href={'/' + name.toLowerCase()}>
+                      <span className="sr">Enter this chapter </span>
+                      {i === 2 ? 'Longevity care' : name + '’s health'} <ArrowRight aria-hidden />
+                    </Link>
+                    {!stacked && (
+                      <button
+                        type="button"
+                        aria-expanded={show}
+                        aria-controls={'topics-' + i}
+                        onClick={() => setTopics(!topics)}
+                      >
+                        {show ? 'Close topics' : 'Topics'} <Plus size={16} aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                  <div id={'topics-' + i} className="story-details" hidden={!show}>
+                    <p>
+                      {intro} {detail}
+                    </p>
+                    <ul>
+                      {links.map(([label, href]) => (
+                        <li key={href}>
+                          <Link prefetch={false} href={href}>
+                            {label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              )
+            })}
           </div>
         </div>
         <div className="scene-controls">
-          <input
-            className="scrubber"
-            type="range"
-            aria-label="Treatment sequence"
-            aria-valuetext={
-              shot ? paths[index - 1].name + ', ' + beats[(shot - 1) % beats.length] : 'Meet Dr. Asandra'
-            }
-            min={0}
-            max={frameCount}
-            defaultValue={0}
-            step="any"
-            onInput={(event) => go(event.currentTarget.valueAsNumber, 'instant')}
-            onKeyDown={(event) => {
-              const { key } = event
-              if (!key.startsWith('Arrow')) return
-              event.preventDefault()
-              const step = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1
-              go(Math.max(0, Math.min(frameCount, shot + step)), 'instant')
-            }}
-          />
-          <div className="scene-steppers">
-            {index > 0 && (
-              <button className="circle" aria-label="Previous scene" onClick={() => go(shot - 1)}>
-                <ArrowUp size={18} />
-              </button>
-            )}
-            <button
-              className="scroll-cue"
-              aria-label="Next scene"
-              onClick={() =>
-                shot === frameCount ? document.querySelector('#featured')?.scrollIntoView() : go(shot + 1)
-              }
-            >
-              <ArrowDown size={18} />
-              <span>{shot === frameCount ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
-            </button>
-          </div>
-          <nav className="path-copy" aria-label="Care paths" aria-describedby="path-heading">
-            {paths.map(({ name }, i) => (
-              <button key={name} onClick={() => go(i * beats.length + 1)} aria-pressed={index === i + 1}>
-                {i === 2 ? name : 'For ' + name.toLowerCase()}
+          <nav className="path-copy" aria-label="Film chapters">
+            {stops.map((name, i) => (
+              <button
+                type="button"
+                key={name}
+                aria-label={name}
+                aria-pressed={i === scene}
+                onClick={() => seek(destinations[i])}
+              >
+                <span aria-hidden>0{i + 1}</span>
+                <span>{name}</span>
               </button>
             ))}
           </nav>
+          <input
+            className="scrubber"
+            type="range"
+            min="0"
+            max="1"
+            step="any"
+            defaultValue="0"
+            aria-label="Treatment sequence"
+            aria-valuetext={stops[scene]}
+            onInput={(e) => seek(e.currentTarget.valueAsNumber, 'instant')}
+            onKeyDown={(e) => {
+              const moves: Record<string, number> = {
+                ArrowRight: 0.01,
+                ArrowUp: 0.01,
+                ArrowLeft: -0.01,
+                ArrowDown: -0.01,
+                PageUp: 0.1,
+                PageDown: -0.1,
+                Home: -1,
+                End: 1,
+              }
+              if (e.key in moves) {
+                e.preventDefault()
+                seek(e.currentTarget.valueAsNumber + moves[e.key], 'instant')
+              }
+            }}
+          />
+          <div className="scene-steppers">
+            <button
+              className="circle"
+              type="button"
+              aria-label="Previous scene"
+              disabled={!scene}
+              onClick={() => seek(destinations[scene - 1])}
+            >
+              <ArrowLeft size={19} />
+            </button>
+            <button
+              className="scroll-cue"
+              type="button"
+              aria-label="Next scene"
+              onClick={() =>
+                scene === last
+                  ? document.getElementById('doctor')?.scrollIntoView()
+                  : seek(destinations[scene + 1])
+              }
+            >
+              <span>{scene === last ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
+              <ArrowDown size={18} aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
     </section>
