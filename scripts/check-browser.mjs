@@ -138,11 +138,13 @@ async function inspect() {
   await page.close()
 }
 
-async function checkStepParticles(page) {
-  const visual = page.locator('#how .step-number')
+async function checkStepReel(page) {
+  const visual = page.locator('#how .step-reel')
+  const photos = visual.locator('.step-photos img')
   const list = page.locator('#how .steps-list')
   const rows = list.locator(':scope > div')
   assert.equal(await rows.count(), 6)
+  assert.equal(await photos.count(), 6)
   const { pin, travel } = await page.locator('#how').evaluate((section) => {
     const stage = section.querySelector('.steps-stage')
     const box = section.getBoundingClientRect()
@@ -164,15 +166,17 @@ async function checkStepParticles(page) {
     )
   }
   await at(0)
-  await visual.locator('canvas[data-ready]').waitFor()
+  await visual.waitFor()
+  await photos.evaluateAll((images) => Promise.all(images.map((image) => image.decode())))
+  const box = await visual.boundingBox()
+  const frameBox = await visual.locator('.step-photos').boundingBox()
+  const { width, height } = page.viewportSize()
+  assert.ok(box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width)
+  assert.ok(frameBox.width > width * 0.25 && Math.abs(frameBox.width / frameBox.height - 2.35) < 0.02)
   const capture = async () => page.screenshot({ clip: await visual.boundingBox() })
   const start = await capture()
   await page.waitForTimeout(250)
-  assert.ok(!start.equals(await capture()), 'idle number should move')
-  // Freeze only the idle motion to compare the actual rendered pixels on reversal.
-  const toggle = page.locator('.motion-toggle')
-  await toggle.evaluate((button) => button.click())
-  await page.waitForSelector('.stage[data-paused]', { state: 'attached' })
+  assert.ok(start.equals(await capture()), 'Step photos should hold while scrolling stops')
   const frames = new Map()
   for (let i = -10; i <= 10; i++) {
     const step = 5 - Math.abs(i) / 2
@@ -197,18 +201,23 @@ async function checkStepParticles(page) {
     const frame = await capture()
     if (i > 0) assert.ok(frame.equals(frames.get(step)), 'Reverse path changed at ' + step)
     frames.set(step, frame)
+    const opacity = await photos.evaluateAll((images) =>
+      images.map((img) => Number(getComputedStyle(img).opacity)),
+    )
     if (Number.isInteger(step)) {
       assert.ok(await rows.nth(step).evaluate((el) => el.hasAttribute('data-current')))
-      assert.equal((await visual.textContent()).trim(), String(step + 1))
-      assert.ok(await visual.locator('.step-fallback').isHidden())
-      const box = await visual.boundingBox()
-      const { height } = page.viewportSize()
-      assert.ok(box.height > height * 0.2 && box.y >= 0 && box.y + box.height <= height)
+      assert.equal(await rows.nth(step).getAttribute('aria-current'), 'step')
+      assert.equal(await visual.locator('.step-count').textContent(), '0' + (step + 1) + ' / 06')
+      assert.deepEqual(
+        opacity,
+        opacity.map((_, i) => Number(i === step)),
+      )
+    } else {
+      assert.equal(opacity[Math.floor(step)], 1)
+      assert.ok(Math.abs(opacity[Math.ceil(step)] - 0.5) < 0.04, 'Missing dissolve at ' + step)
     }
   }
   assert.equal(new Set([...frames.values()].map((f) => f.toString('base64'))).size, 11)
-  await toggle.evaluate((button) => button.click())
-  await page.waitForSelector('.stage:not([data-paused])', { state: 'attached' })
 }
 
 async function checkButtonMotion(page) {
@@ -302,7 +311,7 @@ async function checkMedia(width) {
     )
     assert.equal(await row.evaluate((node) => node.scrollWidth > node.clientWidth), width === 390)
   }
-  await checkStepParticles(page)
+  await checkStepReel(page)
   const strip = page.locator('#featured')
   await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.waitForSelector('#featured[data-visible]')
@@ -336,6 +345,12 @@ async function checkMedia(width) {
     return [style.animationDuration, style.animationTimingFunction, style.animationPlayState]
   })
   assert.deepEqual(animation, ['38s', 'linear', 'running'])
+  const toggle = page.locator('.motion-toggle')
+  await toggle.evaluate((button) => button.click())
+  await page.waitForSelector('.stage[data-paused]', { state: 'attached' })
+  assert.equal(await track.evaluate((el) => getComputedStyle(el).animationName), 'none')
+  await toggle.evaluate((button) => button.click())
+  await page.waitForSelector('.stage:not([data-paused])', { state: 'attached' })
   await strip.locator('.press-logos').hover()
   assert.equal(await track.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -392,7 +407,9 @@ try {
   await page.mouse.wheel(0, 640)
   await checkPath('For women')
   assert.equal((await page.locator('header.topbar').boundingBox()).y, 0)
-  await page.waitForFunction(() => document.querySelector('.model canvas')?.width > 0)
+  assert.equal(await page.locator('main canvas').count(), 0)
+  assert.equal(await page.locator('.treatment-shot .shot img').count(), 9)
+  await page.locator('.treatment-shot .shot[data-current] img').evaluate((img) => img.decode())
   await page.mouse.wheel(0, -640)
   await page.waitForSelector('.intro:not([inert])')
   await page.waitForTimeout(450)
@@ -488,10 +505,10 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.waitForSelector('.panels article:not([inert])')
-  await page.waitForSelector('.step-number', { state: 'hidden' })
+  await page.waitForSelector('.step-reel', { state: 'hidden' })
   assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
   console.log(
-    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, particle numbers, locations and reduced motion passed.',
+    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, step photos, locations and reduced motion passed.',
   )
   assert.deepEqual([...failures], [])
 } finally {

@@ -77,21 +77,14 @@ export function PortraitPreload() {
 
 export function Portrait() {
   return (
-    <div className="intro-art" role="img" aria-label="Dr. Christopher Asandra in a white coat">
-      <div className="portrait-frame">
-        <div className="portrait-plate">
-          <Photo
-            className="portrait"
-            src={portrait}
-            mobileSrc={mobilePortrait}
-            sizes={portraitSize}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-          />
-          <span className="portrait-light" aria-hidden="true" />
-        </div>
-      </div>
-    </div>
+    <Photo
+      className="portrait"
+      src={portrait}
+      mobileSrc={mobilePortrait}
+      sizes={portraitSize}
+      alt="Dr. Christopher Asandra in a white coat"
+      loading="eager"
+      fetchPriority="high"
+    />
   )
 }

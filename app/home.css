@@ -251,17 +251,6 @@
     linear-gradient(115deg, #071d35ed, #03152ad6),
     var(--gradient) center/cover;
 }
-.review-stage .particle-field {
-  z-index: -1;
-  opacity: 0.78;
-  mask-image: radial-gradient(ellipse 52% 40% at 50% 48%, #0003 42%, #000 100%);
-}
-@media (prefers-reduced-motion: reduce), (max-height: 550px) {
-  /* All three reviews and the attribution are stacked in this layout. */
-  .review-stage .particle-field {
-    mask-image: radial-gradient(ellipse 54% 74% at 50% 52%, #0003 60%, #000b 100%);
-  }
-}
 .review-stage .label {
   color: #abe0c6;
 }
@@ -346,7 +335,7 @@
   }
 }
 
-/* Keep the complete timeline and the particle number on one screen. */
+/* Keep the complete timeline and its photo sequence on one screen. */
 .page-index #how {
   overflow: clip;
   padding-block: 0;
@@ -373,17 +362,17 @@
 .steps-intro {
   min-width: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  align-content: center;
+  gap: clamp(12px, 3.2svh, 44px);
 }
 .steps-intro h2 {
   max-width: 9em;
   margin-top: clamp(12px, 2.4svh, 26px);
 }
 .steps-intro .text-link {
-  justify-self: center;
+  justify-self: start;
 }
 .steps-list {
-  --halo: 14px;
   position: relative;
   display: grid;
   grid-template-rows: repeat(6, 1fr);
@@ -419,26 +408,18 @@
   top: 50%;
   left: 1px;
   width: 12px;
-  height: 12px;
-  background: white;
-  border: 1px solid #76979b;
-  border-radius: 50%;
+  height: 2px;
+  background: #76979b;
   transform: translate(-50%, -50%);
 }
-/* Move the focus ring five row heights, in lockstep with the line tip. */
+/* The active tick travels five row heights with the line tip. */
 .page-index[data-motion] .steps-list > div:first-child::after {
   content: '';
   position: absolute;
   z-index: 2;
   inset: 0 auto 0 1px;
-  width: 30px;
-  background: radial-gradient(
-    circle,
-    #2a6258 5.5px,
-    #d4ebe3 6px,
-    #d4ebe3 calc(var(--halo) - 1px),
-    transparent var(--halo)
-  );
+  width: 26px;
+  background: linear-gradient(#2a6258, #2a6258) center / 100% 4px no-repeat;
   transform: translate(-50%, calc(500% * var(--progress, 0)));
   pointer-events: none;
 }
@@ -462,30 +443,40 @@
   font-size: calc(clamp(15px, 1.2vw, 22px) * var(--type-scale));
   line-height: 1.35;
 }
-.page-index:not([data-motion]) .step-number {
+.page-index:not([data-motion]) .step-reel {
   display: none;
 }
 .page-index:not([data-motion]) .steps-intro {
-  align-content: center;
+  grid-template-columns: 1fr;
   grid-template-rows: auto auto;
   gap: 16px;
 }
-.step-number {
-  position: relative;
-  min-height: 0;
+.step-reel {
   display: grid;
-  place-items: center;
-  margin-inline: -16%;
-  pointer-events: none;
+  gap: clamp(6px, 1.3svh, 14px);
+  min-width: 0;
 }
-.step-number .step-fallback {
-  color: var(--navy);
-  font-size: min(24svh, 17vw);
-  font-weight: 350;
-  line-height: 1;
+.step-photos {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--cinema);
+  overflow: hidden;
+  background: var(--paper);
 }
-.step-number canvas[data-ready] + .step-fallback {
-  display: none;
+.step-photos img {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  transform-origin: 50% 40%;
+}
+.step-photos picture + picture img {
+  opacity: 0;
+}
+.step-count {
+  color: var(--green);
+  font-size: calc(13px * var(--type-scale));
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 950px) {
   .steps-stage {
@@ -509,29 +500,18 @@
     max-width: 7em;
     margin-top: 10px;
   }
-  .steps-intro .step-number {
+  .steps-intro .step-reel {
     grid-area: 1 / 2 / 3 / 3;
-    height: min(60vw, 28svh);
-    margin-inline: -13% -16%;
-  }
-  .step-number .step-fallback {
-    font-size: min(31vw, 16svh);
   }
   .steps-intro .text-link {
     grid-column: 1;
     max-width: 100%;
   }
   .steps-list {
-    --halo: 12px;
     margin-left: 12px;
   }
   .steps-list > div {
     padding: 2px 0 2px 25px;
-  }
-  @media (max-height: 620px) {
-    .steps-intro .step-number {
-      height: 24svh;
-    }
   }
 }
 @media (max-height: 620px) {

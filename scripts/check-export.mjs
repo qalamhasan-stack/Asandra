@@ -121,15 +121,14 @@ async function interact(context) {
   const wheel = Math.round(page.viewportSize().height * 0.85)
   await page.mouse.wheel(0, wheel)
   await page.waitForSelector('.path-copy button[aria-pressed=true]')
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('.model canvas')
-    if (!canvas || canvas.width <= 300) return false
-    const gl = canvas.getContext('webgl')
-    return gl ? !!gl.getParameter(gl.CURRENT_PROGRAM) : !!canvas.getContext('2d')
+  assert.equal(await page.locator('main canvas').count(), 0)
+  const current = page.locator('.treatment-shot .shot[data-current]')
+  await current.waitFor()
+  const image = await current.locator('img').evaluate(async (img) => {
+    await img.decode()
+    return new URL(img.currentSrc).pathname
   })
-  const renderer = await page
-    .locator('.model canvas')
-    .evaluate((canvas) => (canvas.getContext('webgl') ? 'WebGL particles' : 'Canvas fallback'))
+  assert.ok(image.startsWith(prefix), 'Treatment image should load under ' + prefix)
   await page.mouse.wheel(0, -wheel)
   await page.waitForSelector('.intro:not([inert])')
   await page.getByRole('button', { name: 'Open menu' }).click()
@@ -142,7 +141,7 @@ async function interact(context) {
   await page.getByRole('region', { name: 'Search results' }).locator('a[href$="#faq-2"]').first().click()
   await page.waitForURL(/\/Asandra\/longevity-diagnostics\/?#faq-2$/)
   await page.waitForSelector('#faq-2[open]')
-  console.log(renderer + ' scroll and reversal, navigation and Journal FAQ passed.')
+  console.log('Treatment sequence scroll and reversal, navigation and Journal FAQ passed.')
 }
 let browser
 try {

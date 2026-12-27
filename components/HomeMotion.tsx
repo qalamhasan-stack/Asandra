@@ -1,10 +1,7 @@
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Children, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
-import Particles, { type Camera, followProgress } from './Particles'
-
-const StepCamera = createContext<Camera | null>(null)
+import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t))
 function ease(t: number) {
@@ -15,7 +12,6 @@ function ease(t: number) {
 // Batch geometry reads before writing styles. On scroll back every frame is
 // sampled from document position, including the intervening steps and masks.
 export default function HomeMotion({ children }: { children: ReactNode }) {
-  const [camera] = useState<Camera>(() => ({ progress: 0, depart: 1, numbers: true }))
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.querySelector<HTMLElement>('.page-index')!
@@ -27,29 +23,33 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
     const rows = [...list.children]
     const offices = [...places.querySelectorAll<HTMLElement>('.place')]
     const art = places.querySelector<HTMLElement>('.places-art')!
-    const marker = steps.querySelector<HTMLElement>('.step-fallback')!
-    let target = 0
-    let previousFrame = 0
-    let lastStep = -1
-    let filled = 0
-    camera.advance = (now, motion) => {
-      const position = motion ? followProgress(camera.progress, target, now - previousFrame) : target
-      previousFrame = now
-      if (position !== camera.progress) {
-        list.style.setProperty('--progress', String(position / (rows.length - 1)))
-        camera.progress = position
-      }
+    const counter = steps.querySelector<HTMLElement>('.step-count')!
+    const photos = steps.querySelectorAll<HTMLImageElement>('.step-photos img')
+    let lastPosition = -1
+    function showStep(progress: number, reduce: boolean) {
+      const position = reduce ? -1 : progress * (rows.length - 1)
+      if (position === lastPosition) return
       const step = Math.round(position)
-      if (step !== lastStep) {
-        lastStep = step
-        marker.textContent = String(step + 1)
-        rows.forEach((row, i) => row.toggleAttribute('data-current', i === step))
+      list.style.setProperty('--progress', String(progress))
+      // Dissolve over the middle of each interval, keeping an opaque frame underneath.
+      photos.forEach((photo, i) => {
+        const offset = position - i
+        photo.style.opacity = offset > 0.7 ? '0' : String(ease((offset + 0.7) / 0.4))
+        photo.style.transform = `scale(${1 + 0.03 * ease((offset + 0.7) / 1.4)})`
+      })
+      if (step !== Math.round(lastPosition)) {
+        if (!reduce)
+          counter.textContent = `${String(step + 1).padStart(2, '0')} / ${String(rows.length).padStart(2, '0')}`
+        rows.forEach((row, i) => {
+          row.toggleAttribute('data-current', i === step)
+          if (i === step) row.setAttribute('aria-current', 'step')
+          else row.removeAttribute('aria-current')
+        })
       }
-      if (Math.ceil(position) !== filled) {
-        filled = Math.ceil(position)
-        rows.forEach((row, i) => row.toggleAttribute('data-past', i < filled))
+      if (Math.ceil(position) !== Math.ceil(lastPosition)) {
+        rows.forEach((row, i) => row.toggleAttribute('data-past', i < position))
       }
-      return position !== target
+      lastPosition = position
     }
     const nodes = [
       ...document.querySelectorAll<HTMLElement>(
@@ -83,15 +83,9 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
         node.style.setProperty('--travel', reduce ? '.5' : travel.toFixed(4))
       }
       const anchor = vh * 0.53
-      // The sticky panel travels inside its section. Its offset is reversible
-      // and the particle camera updates the line and active row in one frame.
+      // Sample the photos, counter and timeline from the same sticky offset.
       const travel = track.height - panel.height
-      const progress = travel > 0 ? clamp((panel.top - track.top) / travel) : 0
-      const position = progress * (rows.length - 1)
-      if (position !== target) {
-        target = position
-        camera.refresh?.()
-      }
+      showStep(!reduce && travel > 0 ? clamp((panel.top - track.top) / travel) : 0, reduce)
       let current = 0
       for (let i = 1; i < offices.length; i++) {
         const entry = ease(
@@ -136,7 +130,6 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
     window.addEventListener('resize', request)
     media.addEventListener('change', request)
     return () => {
-      delete camera.advance
       observer.disconnect()
       pressObserver.disconnect()
       press.removeEventListener('focusin', revealLogo)
@@ -150,18 +143,8 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
         node.style.removeProperty('--travel')
       }
     }
-  }, [camera])
-  return <StepCamera.Provider value={camera}>{children}</StepCamera.Provider>
-}
-
-export function StepNumber() {
-  const camera = useContext(StepCamera)!
-  return (
-    <div className="step-number" aria-hidden="true">
-      <Particles camera={camera} />
-      <div className="step-fallback">1</div>
-    </div>
-  )
+  }, [])
+  return children
 }
 
 export function ReviewReel({
@@ -225,7 +208,6 @@ export function ReviewReel({
   return (
     <section id="words" className="reviews" ref={track}>
       <div className="review-stage" ref={reel}>
-        <Particles />
         {label}
         <div className="review-quotes">{children}</div>
         <div className="review-controls">

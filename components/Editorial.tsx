@@ -6,7 +6,7 @@ import JournalSearch from './JournalSearch'
 import { Photo, mediaURL } from './Media'
 import VideoPlayer from './VideoPlayer'
 import Contents from './Contents'
-import { StepNumber, ReviewReel } from './HomeMotion'
+import { ReviewReel } from './HomeMotion'
 import content from '@/content/pages.json'
 import './editorial.css'
 
@@ -29,6 +29,8 @@ const photoSizes = {
   lead: '100vw',
 }
 type PhotoLayout = keyof typeof photoSizes
+
+const stepShots = ['drsq', 'f214', 'f260', 'f252', 'f150', 'f222']
 
 function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
   return list.map((node, key) => {
@@ -241,7 +243,19 @@ export default function Editorial({ slug }: { slug: string }) {
               <div className="steps-stage">
                 <div className="steps-intro">
                   {blocks(body.slice(0, 1))}
-                  <StepNumber />
+                  <div className="step-reel" aria-hidden="true">
+                    <div className="step-photos">
+                      {stepShots.map((shot) => (
+                        <Photo
+                          key={shot}
+                          src={`/banners/${shot}.webp`}
+                          sizes="(max-width: 760px) 34vw, min(36vw, 650px)"
+                          alt=""
+                        />
+                      ))}
+                    </div>
+                    <div className="step-count">01 / 06</div>
+                  </div>
                   <Link href="/how-it-works" className="text-link" prefetch={false}>
                     How it works
                   </Link>
