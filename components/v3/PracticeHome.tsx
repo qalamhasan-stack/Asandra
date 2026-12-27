@@ -4,6 +4,7 @@ import { Photo, mediaURL } from '@/components/Media'
 import { press, pages } from '@/components/Editorial'
 import Film from './Film'
 import PracticeMotion from './PracticeMotion'
+import PressStrip from './PressStrip'
 import Testimonials from './Testimonials'
 
 const paths = [
@@ -65,14 +66,15 @@ export default function PracticeHome() {
           />
         </section>
       </PracticeMotion>
-      <nav aria-label="Television appearances" className="practice-press">
-        <span className="practice-label">As seen in</span>
-        {press.map(([file, slug, width, height], i) => (
-          <Link prefetch={false} href={'/video-' + slug} key={slug}>
-            <img src={mediaURL('/assets/logos/' + file)} width={width} height={height} alt={interviews[i]} />
-          </Link>
-        ))}
-      </nav>
+      <PressStrip
+        logos={press.map(([file, slug, width, height], i) => ({
+          src: mediaURL('/assets/logos/' + file),
+          href: '/video-' + slug,
+          name: interviews[i],
+          width,
+          height,
+        }))}
+      />
       <section id="treatments" className="practice-care" aria-labelledby="care-heading">
         <div className="practice-heading">
           <h2 id="care-heading">Areas of care</h2>

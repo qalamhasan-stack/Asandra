@@ -95,7 +95,6 @@
           .topics,
           .numbers,
           .clinic-images,
-          .practice-press,
           .section-how > div:nth-child(2),
           #site-footer nav
         )
@@ -120,13 +119,13 @@
         animation-range: cover var(--v3-start, 0%) cover var(--v3-end, 28%);
       }
       @media (min-width: 761px) {
-        :is(.topics, .numbers, .team-grid, .section-how > div:nth-child(2), .practice-press, #site-footer nav)
+        :is(.topics, .numbers, .team-grid, .section-how > div:nth-child(2), #site-footer nav)
           > :nth-child(3n + 2),
         :is(.features, .clinic-images, .symptom-links) > :nth-child(even) {
           --v3-start: 3%;
           --v3-end: 31%;
         }
-        :is(.topics, .numbers, .team-grid, .section-how > div:nth-child(2), .practice-press, #site-footer nav)
+        :is(.topics, .numbers, .team-grid, .section-how > div:nth-child(2), #site-footer nav)
           > :nth-child(3n + 3) {
           --v3-start: 6%;
           --v3-end: 34%;
