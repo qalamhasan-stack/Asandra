@@ -1,12 +1,7 @@
-:HL["/Asandra/v3/_next/static/chunks/0diti_r2b0_4a.css","style"]
+:HL["/Asandra/v3/_next/static/chunks/3zryqby8f7et-.css","style"]
 :HL["/Asandra/v3/_next/static/media/inter-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/Asandra/v3/_next/static/chunks/36nakmzwouynl.css","style"]
 :HL["/Asandra/v3/_next/static/chunks/271cyh_5u8o4h.css","style"]
 :HL["/Asandra/v3/media/brand/logo-white.942428f95932e79c.svg","image"]
-:HL["/Asandra/v3/media/press/health-uncensored-with-dr-drew.4030f9552e0c48a2.png","image"]
-:HL["/Asandra/v3/media/press/newsnation.af54d0136c439b12.svg","image"]
-:HL["/Asandra/v3/media/press/the-doctors.a9d8e534457eb931.png","image"]
-:HL["/Asandra/v3/media/press/daily-mail-tv.5d971632087ce3a6.svg","image"]
-:HL["/Asandra/v3/media/press/la-times-studios.b0dbf916e05578e7.svg","image"]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"ev3qmwOy5Oq14dwVfMuJv","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"AJPFFmGw17z31YjN7GgTW","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
