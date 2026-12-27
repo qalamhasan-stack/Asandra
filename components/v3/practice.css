@@ -143,21 +143,32 @@ html[data-edition='3'] .footer-notes a:hover {
   height: 2px;
   margin-right: 5px;
 }
-.physician-home {
-  padding-top: var(--nav-h);
-}
+/* Full bleed first frame. Keep the header and action rail inside the picture. */
 .practice-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: clamp(540px, 100svh - var(--nav-h), 66vw);
-  background: var(--paper);
+  grid-template-rows: 1fr auto;
+  background: var(--midnight);
+  color: white;
+  padding: var(--nav-h) var(--inner) max(3.5svh, env(safe-area-inset-bottom));
 }
 .practice-opening {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: center;
-  padding: clamp(58px, 6.5vw, 150px) 3vw clamp(58px, 6.5vw, 150px) var(--inner);
+  align-self: center;
+  padding-block: 32px;
+}
+.practice-opening .practice-label {
+  color: var(--mint);
+}
+.practice-opening .practice-cta {
+  color: var(--navy);
+  background: var(--paper);
+}
+.practice-opening .practice-cta:is(:hover, :focus-visible) {
+  background: var(--sage);
 }
 .practice-opening h1 {
   font-size: clamp(64px, 6.83vw, 154px);
@@ -172,7 +183,7 @@ html[data-edition='3'] .footer-notes a:hover {
   font-weight: 375;
   line-height: 1.4;
   letter-spacing: -0.032em;
-  color: var(--muted);
+  color: var(--paper);
 }
 .practice-links-row {
   display: flex;
@@ -180,29 +191,68 @@ html[data-edition='3'] .footer-notes a:hover {
   align-items: center;
   margin-top: clamp(30px, 3.25vw, 72px);
 }
-.practice-portrait {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #e0dbd1;
-  display: flex;
-  align-items: end;
-  padding: clamp(26px, 3vw, 62px);
-}
-.practice-portrait img,
+.practice-portrait,
+.practice-portrait :is(img, video),
 .practice-portrait::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -2;
+}
+.practice-portrait {
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.practice-portrait :is(img, video) {
   object-fit: cover;
-  object-position: center 21%;
+  object-position: 80% 8%;
+}
+.hero-video {
+  opacity: 0;
+}
+.hero-video[data-ready] {
+  opacity: 1;
 }
 .practice-portrait::after {
   content: '';
-  z-index: -1;
-  background: linear-gradient(transparent 70%, rgb(14 26 27 / 0.53));
+  background:
+    linear-gradient(180deg, rgb(3 15 29/0.68), transparent 22%, transparent 61%, rgb(3 14 26/0.67)),
+    linear-gradient(
+      90deg,
+      rgb(3 16 33/0.92),
+      rgb(6 24 45/0.8) 29%,
+      rgb(4 18 35/0.47) 49%,
+      rgb(5 20 38/0.08) 68%,
+      rgb(5 17 34/0.03)
+    );
+}
+.film-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 2.35vw, 50px);
+}
+.film-clock {
+  flex: 1;
+  height: 1px;
+  background: rgb(255 255 255/0.37);
+}
+.film-clock span {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.26s linear;
+}
+.physician-home .film-toggle {
+  width: 44px;
+  margin-right: -13px;
+}
+.physician-home .film-controls button:hover,
+.physician-home .practice-film button:hover {
+  color: var(--mint);
 }
 .physician-home .practice-play {
   color: white;
@@ -612,12 +662,6 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     align-items: start;
     gap: 10px;
   }
-  .practice-hero {
-    min-height: clamp(490px, 100svh - var(--nav-h), 85vw);
-  }
-  .practice-portrait img {
-    object-position: 45% 20%;
-  }
   .practice-visit {
     grid-template-columns: 1fr;
   }
@@ -636,19 +680,8 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
     --gap: 64px;
     --fine: 10px;
   }
-  .practice-hero {
-    grid-template-columns: 1fr;
-  }
-  .practice-portrait {
-    grid-row: 1;
-    min-height: clamp(275px, 49svh, 108vw);
-    padding: 14px var(--edge);
-  }
-  .practice-portrait img {
-    object-position: center 17%;
-  }
   .practice-opening {
-    padding: 38px var(--edge) 42px;
+    padding: 22px 0 26px;
   }
   .practice-opening h1 {
     font-size: clamp(54px, 13.9vw, 76px);
@@ -788,5 +821,109 @@ html[data-edition='3'] main[data-consultation] + .practice-visit {
   }
   .practice-heading {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .practice-portrait :is(img, video) {
+    object-position: center 13%;
+  }
+  .practice-portrait::after {
+    background: linear-gradient(
+      180deg,
+      rgb(3 15 29/0.68),
+      rgb(3 15 29/0.04) 17%,
+      rgb(4 16 31/0.02) 31%,
+      rgb(4 17 33/0.75) 55%,
+      rgb(3 16 33/0.94)
+    );
+  }
+  .practice-opening {
+    align-self: end;
+    padding-bottom: clamp(18px, 4.5svh, 60px);
+  }
+  .practice-opening h1 {
+    font-size: min(13.9vw, 7.1svh, 90px);
+    margin-top: 2.1svh;
+  }
+  .practice-opening p {
+    margin-top: 2.2svh;
+    font-size: clamp(17px, 2.35svh, 24px);
+  }
+  .practice-hero .practice-links-row {
+    margin-top: 3svh;
+    flex-direction: row;
+    align-items: center;
+  }
+  .practice-hero {
+    padding-bottom: max(1.8svh, env(safe-area-inset-bottom));
+  }
+}
+@media (min-aspect-ratio: 9/10) and (max-height: 760px) {
+  .practice-opening {
+    padding-block: 2.7svh;
+  }
+  .practice-opening h1 {
+    font-size: min(7.1vw, 11.8svh);
+    margin-top: 2.7svh;
+  }
+  .practice-opening p {
+    margin-top: 2.8svh;
+    font-size: clamp(16px, 3svh, 22px);
+  }
+  .practice-hero .practice-links-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 3.6svh;
+  }
+  .practice-hero {
+    padding-bottom: 1.6svh;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  html:has(.physician-home) {
+    --nav-h: 54px;
+    --brand-w: 128px;
+  }
+  .practice-opening h1 {
+    font-size: clamp(30px, 10svh, 50px);
+    margin-top: 10px;
+  }
+  .practice-opening .practice-label {
+    font-size: 9px;
+  }
+  .practice-opening p {
+    font-size: 15px;
+    line-height: 1.22;
+    margin-top: 12px;
+  }
+  .practice-hero .practice-links-row {
+    margin-top: 12px;
+    gap: 14px;
+  }
+  .practice-links-row a {
+    font-size: 12px;
+  }
+  .practice-opening .practice-cta {
+    min-height: 42px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .practice-opening {
+    padding-block: 4px;
+  }
+  .practice-hero {
+    padding-bottom: 2px;
+  }
+}
+@media (max-width: 400px) {
+  .practice-hero .practice-opening h1 {
+    font-size: min(13.4vw, 6.8svh);
+  }
+  .physician-home .practice-play {
+    gap: 10px;
+  }
+  .practice-play span {
+    padding-left: 10px;
   }
 }

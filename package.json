@@ -17,7 +17,9 @@
     "build:static": "NEXT_PUBLIC_STATIC_EXPORT=1 npm run build",
     "test:pages": "node scripts/check-editions.mjs out",
     "build:v3": "NEXT_PUBLIC_STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Asandra/v3 npm run build && node scripts/assemble-editions.mjs",
-    "test:practice": "node scripts/check-practice.mjs"
+    "test:practice": "node scripts/check-practice.mjs",
+    "media:hero": "node scripts/prepare-hero.mjs && npm run media",
+    "test:hero": "node scripts/check-hero-video.mjs"
   },
   "dependencies": {
     "lucide-react": "1.94.0",

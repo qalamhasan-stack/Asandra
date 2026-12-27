@@ -6,7 +6,7 @@ Three standalone presentation sites share one GitHub Pages project. Each has 52 
 | --- | --- | --- |
 | [Version 1](https://qalamhasan-stack.github.io/Asandra/v1/) | Original site | `3f22ba0`, matched to `Version one.zip` |
 | [Version 2](https://qalamhasan-stack.github.io/Asandra/v2/) | Full-screen cinematic scroll | `ed76982`, the last published film |
-| [Version 3](https://qalamhasan-stack.github.io/Asandra/v3/) | Physician portrait, direct navigation and on-demand film | Current source |
+| [Version 3](https://qalamhasan-stack.github.io/Asandra/v3/) | Full-screen background film, direct navigation and on-demand interviews | Current source |
 
 Version 3 is the default for local development. Its homepage, menus, practice locations and styling live in `components/v3`. Existing unversioned links redirect to the corresponding Version 2 page and retain the query and fragment.
 
@@ -39,6 +39,14 @@ The Version 3 header and homepage have dedicated controls in `components/v3/prac
 
 The shared styles live in `app/buttons.css`. Reserve `::before` for the fill and use `--button-fill` to adjust contrast on a colored surface. `components/ButtonMotion.tsx` handles ripples through one set of document listeners, including controls added after navigation. Reduced motion keeps the color feedback without the sweep, scale or ripple.
 
+## Version 3 background video
+
+The homepage uses a 25-second, silent edit at 24 fps. It combines the original 720p practice footage with the higher-resolution coastal shots. The landscape (1920 × 1080) and portrait (1080 × 1920) exports have separate camera framing. These are delivery sizes. The clinic material is upscaled. The original 3:12 practice film with sound stays on demand.
+
+- The edit and crop keyframes are in `scripts/prepare-hero.mjs`. To change the edit, use the originals in `media/video` and `media/motion`, then run `npm run media:hero` with FFmpeg, libx264 and ffprobe installed. Commit both cuts and their first-frame posters in `media/hero`. Normal builds reuse those files without transcoding.
+- `npm run media` publishes content-addressed copies in `public/media/hero`. The browser loads one orientation. It pauses when the page is hidden, offscreen, or behind a dialog. Reduced motion and data saver start with a still and a play button.
+- In production on HTTPS or localhost, `public/hero-cache.js` streams the selected movie while storing a complete copy for repeat play and range requests. It only handles the two hashed hero URL patterns inside this site's scope and retires older copies of the same orientation. If the cache is unavailable, playback uses normal HTTP. Storage is subject to browser quotas and eviction.
+
 ## Media and caching
 
 - `media/banners` holds 68 AI-generated editorial images. These include separate desktop and mobile compositions for Dr. Asandra and the three lifestyle scenes. The portraits and clinic views use project references. Low viewpoints, high angles and reflections frame the subjects throughout the site. Review likenesses and locations before publishing. The lifestyle scenes illustrate personal goals and do not document patient outcomes. `media/photos` and `media/art` supply the five portrait and lifestyle images used on the Version 3 homepage.
@@ -49,7 +57,7 @@ The shared styles live in `app/buttons.css`. Reserve `::before` for the fill and
 - Banners and video covers use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Videos retain their original proportions during playback. Portrait stories open in a tall player.
 - The shared `--type-scale` in `app/globals.css` applies the 15% reduction to fixed and fluid font sizes. Leave inherited sizes unscaled to avoid applying it twice.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Films and interviews have fast-start metadata and use on-demand playback. No consultation data is cached.
-- The opening portrait has priority. The Version 2 homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. The controls sit over the full viewport. Visitors can use the chapter index, arrows or scrubber. Interviews and articles open in collections with their own links. Reduced motion and very small windows use stills with all steps, reviews and locations in reading order.
+- The Version 2 opening portrait has priority. The cinematic homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. The controls sit over the full viewport. Visitors can use the chapter index, arrows or scrubber. Interviews and articles open in collections with their own links. Reduced motion and very small windows use stills with all steps, reviews and locations in reading order.
 - The Version 2 homepage has 897 distinct positions. Frame 400 is both the last beach shot and the image on the studio wall. A single canvas draws responsive 752 × 320 or 1504 × 640 WebP sheets from `public/journey`. Lightweight previews sample every eighth frame. The player keeps nearby sheets and releases distant ones. At each reading stop the camera resolves to a separate WebP in `public/focus` at up to 3760 × 1600 for the studio and gallery, or the source 2200 × 936 for the coast. CSS crops the frame around the subject without stretching it. Routine builds use the checked-in assets and `content/journey.json`, `content/studio.json` and `content/details.json`.
 
 ## Rebuilding the camera sequence
@@ -79,6 +87,7 @@ The previous site included pending reviews, planned article labels, items awaiti
 ## Verification
 
 - `npm run typecheck` checks TypeScript.
+- `npm run test:hero -- http://127.0.0.1:3000/ --cache` checks desktop and phone framing, playback controls, pauses, reduced motion, and offline video byte ranges on the production build. Omit `--cache` for development.
 - `npm run test:pages` after a Pages build validates all 156 routes, local links, image candidates, and anchors, then checks the three homepages, consultation pages, Journal and biography in desktop and phone Chrome.
 - `npm run test:practice -- http://127.0.0.1:3000/` checks Version 3 logo replay, menu navigation, film playback, treatments, reviews, phone links and reduced motion. The published Version 3 URL also works.
 

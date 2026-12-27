@@ -56,16 +56,13 @@ export default function PracticeHome() {
             </Link>
           </div>
         </div>
-        <div className="practice-portrait">
-          <Photo
-            src="/art/bio.webp"
-            sizes="(max-width:760px) 100vw, 50vw"
-            alt="Dr. Christopher Asandra seated in a sunlit office"
-            loading="eager"
-            fetchPriority="high"
-          />
-          <Film src={mediaURL('/assets/video/film.mp4')} />
-        </div>
+        <Film
+          src={mediaURL('/assets/video/film.mp4')}
+          landscape={mediaURL('/hero/landscape.mp4')}
+          portrait={mediaURL('/hero/portrait.mp4')}
+          still={mediaURL('/hero/landscape.webp')}
+          tallStill={mediaURL('/hero/portrait.webp')}
+        />
       </section>
       <nav aria-label="Television appearances" className="practice-press">
         <span className="practice-label">As seen in</span>

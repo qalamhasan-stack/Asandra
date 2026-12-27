@@ -449,7 +449,7 @@
     background: var(--sage);
     animation: signature-rule 1.12s var(--glide) both;
   }
-  .signature ~ .physician-home .practice-portrait img {
+  .signature ~ .physician-home .practice-portrait {
     animation: settle-portrait 1.22s var(--glide) 0.92s backwards;
   }
   .signature ~ .physician-home .practice-opening h1 span {
@@ -459,7 +459,7 @@
     animation-delay: 1.28s;
   }
   .signature ~ .physician-home .practice-opening :is(.practice-label, p, .practice-links-row),
-  .signature ~ .physician-home .practice-play {
+  .signature ~ .physician-home .film-controls {
     animation: menu-rise 0.6s var(--glide) 1.4s backwards;
   }
   .signature ~ .physician-home .practice-links-row {
@@ -572,21 +572,13 @@
 /* Native view timelines track the visitor's scroll in either direction. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .practice-portrait,
-    .practice-opening {
+    .practice-hero {
       view-timeline: --hero-block;
     }
-    .practice-portrait picture {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: -2;
+    .practice-portrait {
       animation: hero-travel ease-in-out both;
       animation-timeline: --hero-block;
       animation-range: exit 0% exit 100%;
-    }
-    .practice-portrait img {
-      z-index: auto;
     }
     .practice-opening > * {
       animation: hero-copy ease-in both;
@@ -686,4 +678,24 @@
       }
     }
   }
+}
+
+.practice-nav > .practice-bar {
+  transition:
+    background 0.42s,
+    color 0.42s,
+    box-shadow 0.42s,
+    backdrop-filter 0.42s;
+}
+.practice-nav > .practice-bar .practice-brand img {
+  transition: filter 0.38s;
+}
+body:has(.practice-hero:not([data-scrolled])) .practice-nav > .practice-bar {
+  background: transparent;
+  color: white;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body:has(.practice-hero:not([data-scrolled])) .practice-nav > .practice-bar .practice-brand img {
+  filter: brightness(0) invert(1);
 }
