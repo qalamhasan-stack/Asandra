@@ -17,7 +17,9 @@ try {
     await page.evaluate(() =>
       Promise.all([
         document.fonts.ready,
-        ...Array.from(document.querySelectorAll('.cinemascope img'), (img) => img.decode()),
+        ...Array.from(document.querySelectorAll('.cinemascope img, .film-preview img'), (img) =>
+          img.decode(),
+        ),
       ]),
     )
     const range = await page
@@ -37,6 +39,14 @@ try {
         },
         (9 * top) / range,
       )
+      // Let the navigation controls settle before comparing the opening portrait.
+      // Their transition can affect rounding along the composited image edge.
+      if (p === 0) {
+        await page.locator('.scene-controls').evaluate(async (node) => {
+          await Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished))
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        })
+      }
       const image = await page.locator('.cinemascope').boundingBox()
       assert.ok(Math.abs(image.width / image.height - 2.35) < 0.001)
       const frame = await page.screenshot({ clip: image })
