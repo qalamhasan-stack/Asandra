@@ -18,3 +18,6 @@ next-env.d.ts
 
 # Full-resolution frames, regenerated from media/motion and the practice film
 /Homepage PNG sequence/
+
+# Blender scene helpers
+__pycache__/

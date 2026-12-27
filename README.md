@@ -32,9 +32,8 @@ The styles live in `app/buttons.css`. Reserve `::before` for the fill and use `-
 - Banners and video covers use 2.35:1 framing. Set the vertical focus in `content/photo-focus.json` by source filename without the extension. Zero anchors the top, 100 anchors the bottom and the default is 50. Videos retain their original proportions during playback. Portrait stories open in a tall player.
 - The shared `--type-scale` in `app/globals.css` applies the 15% reduction to fixed and fluid font sizes. Leave inherited sizes unscaled to avoid applying it twice.
 - The Next.js server and the static `_headers` configuration use one-year immutable caching for fingerprinted media. GitHub Pages controls its own HTTP cache lifetime. Films and interviews have fast-start metadata and use on-demand playback. No consultation data is cached.
-- The opening portrait has priority. The film strip follows scroll position, including on reverse. The five chapter controls jump to the doctor, the visit, women, men and longevity. Drag the line or use its arrow keys for finer movement. Short screens and reduced motion show the sections in reading order.
-- The 401 frames in `public/journey` share five reading holds at frames 0, 64, 144, 256 and 400. The browser draws a single canvas from WebP sheets of four frames at 752 × 320 or 1504 × 640. Lightweight preview sheets contain every eighth frame for quick jumps. The player keeps nearby sheets and releases distant ones. The still layout uses the portrait and four chapter PNGs. Standard builds use the checked-in assets and `content/journey.json`.
-- The six photographs in How it works follow the reading position of the timeline. Keyboard users can pause the moving press logos using the first motion control on the homepage.
+- The opening portrait has priority. The full homepage shares one native scroll timeline. Twelve chapters include 21 reading stops, from the doctor and the coast to the studio, care process, reviews, Journal, offices and consultation. Visitors can use the chapter index, arrows, horizontal navigation or the scrubber. Interviews and articles open in collections with their own links. Reduced motion and short screens use stills with all steps, reviews and locations in reading order.
+- The homepage has 897 distinct positions. Frame 400 is both the last beach shot and the image on the studio wall. A single canvas draws responsive 752 × 320 or 1504 × 640 WebP sheets from `public/journey`. Lightweight previews sample every eighth frame. The player keeps nearby sheets and releases distant ones. Routine builds use the checked-in assets and `content/journey.json` and `content/studio.json`.
 
 ## Rebuilding the camera sequence
 
@@ -45,13 +44,15 @@ node scripts/prepare-sequence.mjs
 blender --background --factory-startup --python scripts/render-gallery.py -- 0:132 1504 18
 node scripts/prepare-sequence.mjs --edit
 node scripts/pack-journey.mjs scratch/journey-edit.json
+blender --background --factory-startup --python scripts/render-studio.py -- 0:496 1504 10
+node scripts/prepare-studio.mjs
 ```
 
-The lens uses the opening 43 frames of the clifftop footage. The edit weights both elapsed time and changes in luminance, includes each shared endpoint once and writes the selected masters to the ignored `Homepage PNG sequence/journey/` folder. The web encoder fingerprints the resulting sheets and posters. Review obsolete files in `public/journey` before publishing a new edit.
+The lens uses the opening 43 frames of the clifftop footage. The edit weights both elapsed time and changes in luminance, includes each shared endpoint once and writes the selected masters to the ignored `Homepage PNG sequence/journey/` folder. The second render traces a spline through an illustrative practice with props from the local Python modules. Its first image comes from the last frame of the previous edit. The web encoder fingerprints the resulting sheets and posters. Review obsolete files in `public/journey` before publishing a new edit.
 
 ## Content
 
-The six menu chapters and footer groups are in `components/navigation.ts`. The full-screen menu switches from desktop previews to mobile accordions at 980px. The opening sequence uses `components/Experience.tsx` and `components/sequence.ts`. `components/HomeMotion.tsx` handles the editorial sections below it. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
+The six menu chapters and footer groups are in `components/navigation.ts`. The full-screen menu switches from desktop previews to mobile accordions at 980px. The full homepage uses `components/Experience.tsx` and `components/sequence.ts`. `components/HomeMotion.tsx` presents the practice chapters and collections on the same stage. The editorial pages render from `content/pages.json`. Keep `content/search.json` in sync when editing titles and FAQs. The migration script is a one-time importer and overwrites the editorial catalog if run manually.
 
 The previous site included pending reviews, planned article labels, items awaiting medical review and a patient count marked for confirmation. These remain in the copy. Andy and Joe have editorial images of their locations' desks because reference headshots were unavailable. Ali's story has a still cover without a play control because the original site supplied no recording. Footer policy labels remain text pending destinations.
 
@@ -60,5 +61,5 @@ The previous site included pending reviews, planned article labels, items awaiti
 - `npm run typecheck` checks TypeScript.
 - `npm run audit:content` after a standard build compares rendered content, citations, incoming links and anchors against [the original site](https://asandramd-website.pages.dev/) or saved HTML in `scratch/original`. Use `node scripts/audit-content.mjs out` for a static build.
 - `npm run test:browser -- http://127.0.0.1:3000` checks the running production server in installed Google Chrome at four viewport sizes. It covers forward and reverse scrolling, video playback, menus, search, form validation and reduced motion.
-- `node scripts/check-treatment.mjs http://127.0.0.1:3000/` compares the pixels at 25 scroll positions on desktop and phone in both directions, checks the aspect ratio and exercises dragging, keyboard controls and the static reduced-motion layout.
+- `node scripts/check-treatment.mjs http://127.0.0.1:3000/` compares the pixels at 63 scroll positions on desktop and phone in both directions, checks the aspect ratio and exercises dragging, keyboard controls and the static reduced-motion layout.
 - `npm run test:pages` after a Pages build serves the local export under its subpath and checks each page, image candidates, links, rendering, and the absence of automatic film or interview downloads.

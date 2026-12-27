@@ -1,12 +1,12 @@
 import { createElement, Fragment, type ReactNode } from 'react'
 import Link from 'next/link'
-import { MapPin, Play } from 'lucide-react'
-import { offices } from '@/app/request/consultation'
+import { Play } from 'lucide-react'
 import JournalSearch from './JournalSearch'
 import { Photo, mediaURL } from './Media'
 import VideoPlayer from './VideoPlayer'
 import Contents from './Contents'
-import { ReviewReel } from './HomeMotion'
+import HomeMotion from './HomeMotion'
+import Invitation from './Invitation'
 import content from '@/content/pages.json'
 import './editorial.css'
 
@@ -31,10 +31,7 @@ const photoSizes = {
 }
 type PhotoLayout = keyof typeof photoSizes
 
-const stepShots = ['drsq', 'f214', 'f260', 'f252', 'f150', 'f222']
-const homeOrder = ['doctor', 'featured', 'how', 'words', 'journal', 'locations']
-
-function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode {
+function blocks(list: Block[], layout: PhotoLayout = 'card'): ReactNode[] {
   return list.map((node, key) => {
     if (typeof node === 'string') {
       const parts = node.split(/(\(\d{3}\) \d{3}-\d{4})/)
@@ -134,68 +131,55 @@ const press = [
   ['daily-mail-tv.svg', 'dailymail', 1000, 158],
   ['la-times-studios.svg', 'livingwell', 893, 112],
 ] as const
-function Featured({ body }: { body: Block[] }) {
+// Keep the full homepage copy server-rendered. Its chapters share one
+// moving image, including when we reverse from the desk onto the coast.
+function Practice() {
+  const section = (kind: string) => pages.index.sections.find((s) => s.kind === kind)!.body
+  const doctor = section('doctor')
+  const [label, heading, about, stats, team, link] = childrenOf(childrenOf(doctor[0])[1])
+  const media = childrenOf(doctor[1])
+  const steps = section('how')
+  const words = section('words')
+  const journal = section('journal')
+  const [intro, questions] = childrenOf(journal[0])
+  const places = section('locations')
+  const [locationLabel, locationTitle] = childrenOf(places[0])
   return (
-    <section className="featured" id="featured" aria-labelledby="press-label">
-      <div className="press-row">
-        <div id="press-label">{blocks(body.slice(0, 1))}</div>
-        <div className="press-logos">
-          <div className="press-track">
-            {/* A wide viewport shows slightly more than one complete set. */}
-            {[0, 1, 2].map((copy) => (
-              <div className="press-set" key={copy} aria-hidden={copy > 0 || undefined}>
-                {press.map(([img, slug, width, height], i) => (
-                  <Link key={slug} href={'/video-' + slug} prefetch={false} tabIndex={copy ? -1 : undefined}>
-                    <img
-                      loading="lazy"
-                      width={width}
-                      height={height}
-                      src={mediaURL('/assets/logos/' + img)}
-                      alt={copy ? '' : childrenOf(body[i + 1]).join('')}
-                    />
-                  </Link>
-                ))}
-              </div>
+    <HomeMotion
+      doctor={blocks([label, heading, about, stats, team, link])}
+      mediaLabel={blocks([media[0]])}
+      appearances={blocks([media[1]])}
+      press={
+        <div id="featured">
+          {blocks(section('featured').slice(0, 1))}
+          <div className="press-set">
+            {press.map(([image, slug, width, height], i) => (
+              <Link key={slug} href={'/video-' + slug} prefetch={false}>
+                <img
+                  width={width}
+                  height={height}
+                  src={mediaURL('/assets/logos/' + image)}
+                  alt={childrenOf(section('featured')[i + 1]).join('')}
+                />
+              </Link>
             ))}
           </div>
         </div>
-      </div>
-    </section>
-  )
-}
-
-function LocationsIntro({ intro }: { intro: Block }) {
-  const [label, title] = childrenOf(intro)
-  const locations = childrenOf(title).join('').split(', ')
-  return (
-    <div className="places-intro">
-      <div className="places-row">
-        {blocks([label])}
-        <h2>
-          {locations.map((part, i) => {
-            const office = offices.find(({ name }) => name === part)
-            return (
-              <Fragment key={part}>
-                {i > 0 && ', '}
-                {office ? (
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.street + ', ' + office.city)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${office.name} office on Google Maps (opens in a new tab)`}
-                  >
-                    <MapPin aria-hidden="true" />
-                    {part}
-                  </a>
-                ) : (
-                  part
-                )}
-              </Fragment>
-            )
-          })}
-        </h2>
-      </div>
-    </div>
+      }
+      stepIntro={blocks(childrenOf(steps[0]))}
+      steps={childrenOf(steps[1]).map((row) => blocks(childrenOf(row)))}
+      reviewLabel={blocks(childrenOf(words[0]))}
+      reviews={blocks(childrenOf(words[1]))}
+      reviewNote={blocks(words.slice(-1))}
+      journal={blocks(childrenOf(intro))}
+      questions={blocks(childrenOf(questions))}
+      stories={blocks(journal.slice(1))}
+      locationLabel={blocks([locationLabel])}
+      locationTitle={childrenOf(locationTitle).join('')}
+      places={childrenOf(places[1]).map((place) => blocks(childrenOf(place).slice(1)))}
+      hours={blocks(places.slice(2))}
+      invitation={<Invitation />}
+    />
   )
 }
 
@@ -230,84 +214,10 @@ function PageIntro({ chapter, body }: { chapter: boolean; body: Block[] }) {
 
 export default function Editorial({ slug }: { slug: string }) {
   const { sections, toc } = pages[slug]
-  // Keep reading and keyboard order in sync without reordering the source content.
-  const ordered =
-    slug === 'index'
-      ? [...sections].sort((a, b) => homeOrder.indexOf(a.kind) - homeOrder.indexOf(b.kind))
-      : sections
+  if (slug === 'index') return <Practice />
   return (
     <div className={'editorial page-' + slug}>
-      {ordered.map(({ kind, body }) => {
-        if (slug === 'index' && kind === 'doctor') {
-          const [portrait, profile] = childrenOf(body[0])
-          const [label, heading, ...about] = childrenOf(profile)
-          return (
-            <section className="section section-doctor" id={kind} key={kind}>
-              <header className="physician">
-                {blocks([label, heading, ...childrenOf(portrait), ...about], 'profile')}
-              </header>
-              {blocks(body.slice(1))}
-            </section>
-          )
-        }
-        if (slug === 'index' && kind === 'words')
-          return (
-            <ReviewReel key={kind} label={blocks(body.slice(0, 1))} note={blocks(body.slice(-1))}>
-              {blocks(childrenOf(body[1]))}
-            </ReviewReel>
-          )
-        if (slug === 'index' && kind === 'how')
-          return (
-            <section className="section section-how" id={kind} key={kind}>
-              <div className="steps-stage">
-                <div className="steps-intro">
-                  {blocks(body.slice(0, 1))}
-                  <div className="step-reel" aria-hidden="true">
-                    <div className="step-photos">
-                      {stepShots.map((shot) => (
-                        <Photo
-                          key={shot}
-                          src={`/banners/${shot}.webp`}
-                          sizes="(max-width: 760px) 34vw, min(36vw, 650px)"
-                          alt=""
-                        />
-                      ))}
-                    </div>
-                    <div className="step-count">01 / 06</div>
-                  </div>
-                  <Link href="/how-it-works" className="text-link" prefetch={false}>
-                    How it works
-                  </Link>
-                </div>
-                <div className="steps-list">{blocks(childrenOf(body[1]))}</div>
-              </div>
-            </section>
-          )
-        if (slug === 'index' && kind === 'locations') {
-          const places = childrenOf(body[1]).map(childrenOf)
-          return (
-            <section className="section section-locations" id={kind} key={kind}>
-              <LocationsIntro intro={body[0]} />
-              <div className="places-stage">
-                <div className="places-art" aria-hidden="true">
-                  {blocks(
-                    places.map((place) => place[0]),
-                    'banner',
-                  )}
-                </div>
-                <div className="places-list">
-                  {places.map((place, i) => (
-                    <div className="place" key={i}>
-                      {blocks(place.slice(1))}
-                    </div>
-                  ))}
-                  {blocks(body.slice(2))}
-                </div>
-              </div>
-            </section>
-          )
-        }
-        if (kind === 'featured') return <Featured key={kind} body={body} />
+      {sections.map(({ kind, body }) => {
         if (kind === 'search')
           return (
             <Fragment key={kind}>

@@ -14,9 +14,9 @@ import { once } from 'node:events'
 const root = resolve(process.argv[2] ?? 'out')
 const prefix = '/Asandra/'
 const pages = JSON.parse(await readFile(new URL('../content/pages.json', import.meta.url), 'utf8'))
-const { stem, count, stops } = JSON.parse(
-  await readFile(new URL('../content/journey.json', import.meta.url), 'utf8'),
-)
+const studio = JSON.parse(await readFile(new URL('../content/studio.json', import.meta.url), 'utf8'))
+const coast = JSON.parse(await readFile(new URL('../content/journey.json', import.meta.url), 'utf8'))
+const { stops } = coast
 const routes = Object.keys(pages)
   .concat('request')
   .map((slug) => prefix + (slug === 'index' ? '' : slug))
@@ -54,12 +54,13 @@ for (const path of routes) assert(fileFor(path), 'Missing exported page ' + path
 // Tiles are requested by the client as the camera moves, so the HTML crawl
 // alone would miss a broken group of frames or a missing mobile rendition.
 const journey = prefix + 'journey/'
-for (const size of [752, 1504]) {
-  for (let i = 0; i < Math.ceil(count / 4); i++) {
-    const tile = journey + stem + '-' + size + '-' + i + '.webp'
-    assert.ok(fileFor(tile), 'Missing camera tile ' + tile)
+for (const { stem, count } of [coast, studio])
+  for (const size of [752, 1504]) {
+    for (let i = 0; i < Math.ceil(count / 4); i++) {
+      const tile = journey + stem + '-' + size + '-' + i + '.webp'
+      assert.ok(fileFor(tile), 'Missing camera tile ' + tile)
+    }
   }
-}
 
 // No rewrite to the home page. Missing assets and incorrectly rooted URLs must 404.
 const server = createServer((req, res) => {
@@ -135,7 +136,7 @@ async function interact(context) {
     if (/\/journey\/.*\.webp$/.test(path)) tiles.push(path)
   })
   await page.goto(prefix)
-  await page.waitForSelector('.page-index[data-motion]')
+  await page.waitForSelector('.page-index[data-motion]', { state: 'attached' })
   const wheel = Math.round(page.viewportSize().height * 0.85)
   await page.mouse.wheel(0, wheel)
   await page.waitForSelector('.stage[data-scene="1"] #visit:not([inert])')
@@ -167,7 +168,8 @@ async function interact(context) {
       }),
     ),
   )
-  assert.equal(new Set(paths).size, stops.length - 1)
+  // One still per main chapter, including individual office views.
+  assert.equal(new Set(paths).size, 13)
   for (const path of paths) {
     assert.ok(path.startsWith(journey) && path.endsWith('.png') && fileFor(path), 'Missing still ' + path)
   }

@@ -1,14 +1,60 @@
-import journey from '@/content/journey.json'
+import coast from '@/content/journey.json'
+import studio from '@/content/studio.json'
 
-export const stops = ['Dr. Asandra', 'The visit', 'Women', 'Men', 'Longevity']
-export const destinations = [0, 0.21, 0.47, 0.705, 1]
-// The gaps are reading holds. Every input uses this same absolute timeline.
-const moves = [
-  [0.012, 0.175],
-  [0.245, 0.435],
-  [0.505, 0.67],
-  [0.74, 0.966],
+export const stops = [
+  'Dr. Asandra',
+  'The visit',
+  'Women',
+  'Men',
+  'Longevity',
+  'Meet the doctor',
+  'In the media',
+  'Request',
+  'A real conversation',
+  'Comprehensive bloodwork',
+  'Your results, explained',
+  'Your plan',
+  'Ongoing care',
+  'Review 1',
+  'Review 2',
+  'Review 3',
+  'The Journal',
+  'Beverly Hills',
+  'Newport Beach',
+  'Virtual',
+  'Consultation',
 ]
+export const chapters = [
+  [0, stops[0]],
+  [1, stops[1]],
+  [2, stops[2]],
+  [3, stops[3]],
+  [4, stops[4]],
+  [5, 'Physician'],
+  [6, 'Media'],
+  [7, 'Your care'],
+  [13, 'Reviews'],
+  [16, 'Journal'],
+  [17, 'Locations'],
+  [20, 'Consult'],
+] as const
+export const chapterOf = (scene: number) => chapters.findLastIndex(([i]) => i <= scene)
+const lengths = [
+  0, 1, 2.2, 3.35, 4.8, 5.8, 6.7, 7.55, 8, 8.45, 8.9, 9.35, 9.8, 10.6, 11.15, 11.7, 12.5, 13.45, 14, 14.55,
+  15.6,
+]
+export const travel = lengths[lengths.length - 1]
+export const destinations = lengths.map((d) => d / travel)
+const join = coast.count - 1
+const frames = [...coast.stops, ...studio.stops.slice(1).map((n) => n + join)]
+const count = join + studio.count
+// Leave reading time on each side of a move. The physical camera passes
+// the same point at a given document offset in either direction.
+const moves = destinations.slice(1).map((end, i) => {
+  const start = destinations[i],
+    distance = end - start
+  return [start + (i === 0 ? 0.04 : 0.17) * distance, end - 0.17 * distance]
+})
 export const clamp = (n: number) => Math.min(1, Math.max(0, n))
 const ease = (t: number) => t * t * (3 - 2 * t)
 export function sample(progress: number) {
@@ -20,27 +66,52 @@ export function sample(progress: number) {
       continue
     }
     const t = (progress - a) / (b - a)
-    const start = journey.stops[i]
-    const distance = journey.stops[i + 1] - start
+    const start = frames[i]
+    const distance = frames[i + 1] - start
     const frame = Math.round(start + distance * (0.64 * t + 0.36 * ease(t)))
     const arriving = progress >= (a + b) / 2
-    const opacity = ease(clamp((Math.abs(2 * t - 1) - 0.16) / 0.67))
-    return { scene: arriving ? i + 1 : i, frame, opacity, lift: (arriving ? 1 : -1) * (1 - opacity) }
+    const detail = chapterOf(i) === chapterOf(i + 1)
+    const opacity = ease(clamp((Math.abs(2 * t - 1) - 0.1) / (detail ? 0.5 : 0.68)))
+    return {
+      scene: arriving ? i + 1 : i,
+      frame,
+      opacity,
+      detail,
+      rail: chapterOf(i) + (detail ? 0 : ease(t)),
+      lift: (arriving ? 1 : -1) * (1 - opacity),
+    }
   }
-  return { scene, frame: journey.stops[scene], opacity: 1, lift: 0 }
+  return { scene, frame: frames[scene], opacity: 1, lift: 0, detail: false, rail: chapterOf(scene) }
 }
 
-const base = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/journey/' + journey.stem
-export const poster = (index: number) => base + '-stop-' + index + '.png'
-const tile = (width: number, group: number) => base + '-' + width + '-' + group + '.webp'
-// Each preview sheet has 4 × 4 cells, one sample per eight full frames.
-const overview = (sample: number) => base + '-overview-' + Math.floor(sample / 16) + '.webp'
-const previews = Array.from({ length: Math.ceil(journey.count / 128) }, (_, i) => overview(i * 16))
+const root = (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/journey/'
+const base = (frame: number) => root + (frame >= join ? studio.stem : coast.stem)
+export function poster(index: number) {
+  const part = index >= coast.stops.length ? studio : coast
+  const pos = part === studio ? index - coast.stops.length + 1 : index
+  return root + part.stem + '-stop-' + pos + '.png'
+}
+// Source zero in the studio is the coast's final master. The join falls
+// on both a four-frame sheet boundary and an eight-frame preview sample.
+const tile = (width: number, group: number) =>
+  base(group * 4) + '-' + width + '-' + (group * 4 >= join ? group - join / 4 : group) + '.webp'
+const overview = (n: number) =>
+  base(n * 8) + '-overview-' + Math.floor((n * 8 >= join ? n - join / 8 : n) / 16) + '.webp'
+const previews = [coast, studio].flatMap((part) =>
+  Array.from(
+    { length: Math.ceil(part.count / 128) },
+    (_, i) => root + part.stem + '-overview-' + i + '.webp',
+  ),
+)
+function previewCell(n: number) {
+  return (n * 8 >= join ? n - join / 8 : n) % 16
+}
 export function thumbnail(index: number) {
-  const cell = Math.round(journey.stops[index] / 8)
+  const n = Math.round(frames[index] / 8)
+  const cell = previewCell(n)
   return {
-    backgroundImage: 'url(' + overview(cell) + ')',
-    backgroundPosition: ((cell % 4) * 100) / 3 + '% ' + ((Math.floor(cell / 4) % 4) * 100) / 3 + '%',
+    backgroundImage: 'url(' + overview(n) + ')',
+    backgroundPosition: ((cell % 4) * 100) / 3 + '% ' + (Math.floor(cell / 4) * 100) / 3 + '%',
   }
 }
 
@@ -91,7 +162,7 @@ export function camera(stage: HTMLElement) {
     const widths = small.matches ? [752] : [1504, 752]
     for (let d = 0; d <= 4; d++) {
       for (const frame of d ? [target - direction * d, target + direction * d] : [target]) {
-        if (frame < 0 || frame >= journey.count) continue
+        if (frame < 0 || frame >= count) continue
         for (const width of widths) {
           const image = cache.get(tile(width, Math.floor(frame / 4)))
           if (image) return show(image, frame, 2, frame % 4)
@@ -100,7 +171,7 @@ export function camera(stage: HTMLElement) {
     }
     const nearest = Math.round(target / 8)
     const preview = cache.get(overview(nearest))
-    if (preview && (target !== 0 || painted > 0)) show(preview, nearest * 8, 4, nearest % 16)
+    if (preview && (target !== 0 || painted > 0)) show(preview, nearest * 8, 4, previewCell(nearest))
   }
 
   function load() {
@@ -149,9 +220,17 @@ export function camera(stage: HTMLElement) {
       const offsets = small.matches ? [1, -1, 2, 3] : [1, -1, 2, 3, -2, 4]
       for (const offset of offsets) {
         const next = group + offset * direction
-        if (next >= 0 && next * 4 < journey.count) wanted.push(tile(width, next))
+        if (next >= 0 && next * 4 < count) wanted.push(tile(width, next))
       }
-      wanted.push(...previews)
+      // Keep only the nearby previews decoded on phones.
+      wanted.push(
+        ...(small.matches
+          ? [
+              overview(Math.max(0, Math.round(frame / 8) - 12)),
+              overview(Math.min((count - 1) / 8, Math.round(frame / 8) + 12)),
+            ]
+          : previews),
+      )
       // On a slow connection travel at phone resolution, then resolve the
       // actual stopped frame at desktop resolution without advancing time.
       if (width === 752 && !small.matches) {

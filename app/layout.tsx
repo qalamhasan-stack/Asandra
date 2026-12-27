@@ -1,3 +1,4 @@
+import Invitation from '@/components/Invitation'
 import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
 import localFont from 'next/font/local'
@@ -50,20 +51,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             className="closing-photo"
             fetchPriority="low"
           />
-          <span className="label">The next step</span>
-          <h2>
-            Start with a <em>conversation.</em>
-          </h2>
-          <p>Andy or Joe, our patient coordinators, will be in touch personally as soon as they can.</p>
-          <Link prefetch={false} className="pill" href="/request">
-            Request a consultation
-          </Link>
-          <div>
-            Or call <a href="tel:+14245428881">(424) 542-8881</a> ·{' '}
-            <a href="tel:+19492098317">(949) 209-8317</a>
-          </div>
+          <Invitation />
         </section>
-        <footer>
+        <footer id="site-footer">
           <div className="footer-head">
             <Link prefetch={false} href="/">
               <img width="220" height="30" src={logo} alt="AsandraMD" />

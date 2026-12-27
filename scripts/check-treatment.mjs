@@ -4,25 +4,59 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 
 const url = process.argv[2] ?? 'http://127.0.0.1:3000/'
-const { count, stops } = JSON.parse(
-  await readFile(new URL('../content/journey.json', import.meta.url), 'utf8'),
-)
-const labels = ['Dr. Asandra', 'The visit', 'Women', 'Men', 'Longevity']
-const rests = [0, 0.21, 0.47, 0.705, 1]
-const moves = [
-  [0.012, 0.175],
-  [0.245, 0.435],
-  [0.505, 0.67],
-  [0.74, 0.966],
+const manifest = async (name) =>
+  JSON.parse(await readFile(new URL('../content/' + name + '.json', import.meta.url), 'utf8'))
+const coast = await manifest('journey')
+const studio = await manifest('studio')
+assert.equal(coast.count, 401)
+assert.equal(coast.stops.at(-1), 400)
+assert.equal(studio.count, 497)
+assert.equal(studio.stops[0], 0)
+// The last frame at the coast is the first frame in the studio.
+const stops = [...coast.stops, ...studio.stops.slice(1).map((n) => n + 400)]
+const labels = [
+  'Dr. Asandra',
+  'The visit',
+  'Women',
+  'Men',
+  'Longevity',
+  'Meet the doctor',
+  'In the media',
+  'Request',
+  'A real conversation',
+  'Comprehensive bloodwork',
+  'Your results, explained',
+  'Your plan',
+  'Ongoing care',
+  'Review 1',
+  'Review 2',
+  'Review 3',
+  'The Journal',
+  'Beverly Hills',
+  'Newport Beach',
+  'Virtual',
+  'Consultation',
 ]
+const rests = [
+  0, 1, 2.2, 3.35, 4.8, 5.8, 6.7, 7.55, 8, 8.45, 8.9, 9.35, 9.8, 10.6, 11.15, 11.7, 12.5, 13.45, 14, 14.55,
+  15.6,
+].map((position) => position / 15.6)
+const moves = rests.slice(1).map((end, i) => {
+  const distance = end - rests[i]
+  return [rests[i] + (i === 0 ? 0.04 : 0.17) * distance, end - 0.17 * distance]
+})
+assert.equal(labels.length, rests.length)
 assert.equal(stops.length, rests.length)
 assert.equal(stops[0], 0)
-assert.equal(stops.at(-1), count - 1)
+assert.equal(stops.at(-1), 896)
 assert.ok(stops.every((frame, i) => Number.isInteger(frame) && (!i || frame > stops[i - 1])))
 
 const positions = [
   ...rests,
-  ...moves.flatMap(([a, b]) => [0.15, 0.32, 0.5, 0.68, 0.85].map((t) => a + (b - a) * t)),
+  ...moves.flatMap(([a, b]) => [0.32, 0.68].map((t) => a + (b - a) * t)),
+  // On either side of the shared endpoint, check frames 399 and 401 explicitly.
+  moves[3][1] - 0.01 * (moves[3][1] - moves[3][0]),
+  moves[4][0] + 0.028 * (moves[4][1] - moves[4][0]),
 ].sort((a, b) => a - b)
 
 // Compare the decoded camera pixels directly. The HTML captions are separate
@@ -49,9 +83,9 @@ try {
       if (/\.(mp4|webm)$/i.test(new URL(request.url()).pathname)) videos.push(request.url())
     })
     await page.goto(url)
-    const slider = page.getByRole('slider', { name: 'Treatment sequence' })
+    const slider = page.locator('.scrubber')
     const canvas = page.locator('.cinemascope canvas')
-    await page.waitForSelector('.page-index[data-motion]')
+    await page.waitForSelector('.cinemascope canvas[data-frame]')
     await page.evaluate(() =>
       Promise.all([document.fonts.ready, document.querySelector('.portrait').decode()]),
     )
@@ -96,7 +130,7 @@ try {
       const hash = await pixels(canvas)
       if (frames.has(p)) assert.equal(hash, frames.get(p), width + 'px changed on reverse at frame ' + frame)
       else frames.set(p, hash)
-      if (scene >= 2) {
+      if (scene >= 2 && scene <= 4) {
         const article = page.locator('.panels article:not([inert])')
         assert.equal(await article.getAttribute('id'), 'care-' + (scene - 1))
         const box = await article.boundingBox()
@@ -114,11 +148,13 @@ try {
     const line = await slider.boundingBox()
     const move = (ratio) =>
       page.mouse.move(line.x + line.width * ratio, line.y + line.height / 2, { steps: 8 })
-    await move(0.21)
+    await move(rests[1])
     await page.mouse.down()
-    await move(0.95)
+    await move(rests[4])
     await page.waitForSelector('#care-3:not([inert])')
-    await move(0.4)
+    await move(rests[16])
+    await page.waitForSelector('.stage[data-scene="16"]')
+    await move(rests[2])
     await page.mouse.up()
     await page.waitForSelector('#care-1:not([inert])')
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Women')

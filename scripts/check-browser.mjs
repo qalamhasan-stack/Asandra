@@ -20,6 +20,7 @@ const titles = [
   '.features > * > span:nth-of-type(2)',
   '.topics span:nth-child(2)',
   '.section-how span:nth-child(2)',
+  '.steps-list span:nth-child(2),.page-index .questions a > span:first-child',
   '.section-approach span:first-child',
   '.section-next a > span > span',
   '.section-journal a:not(:has(.image-crop)) span:first-child',
@@ -53,11 +54,11 @@ async function inspect() {
             bar.right === document.documentElement.clientWidth &&
             Math.abs(bar.height - height) < 0.03
           const banner = document.querySelector('main .page-heading')
-          const strip = banner ?? document.querySelector('#featured')
+          const strip = banner ?? document.querySelector('.cinemascope')
           const rect = strip.getBoundingClientRect()
           const title = banner?.querySelector('h1')
           const stripFits =
-            rect.height === 119 &&
+            (banner ? rect.height === 119 : Math.abs(rect.width / rect.height - 2.35) < 0.002) &&
             (!banner ||
               (Math.abs(rect.top + scrollY - bar.bottom) < 0.05 &&
                 title.getBoundingClientRect().bottom <= rect.bottom &&
@@ -76,12 +77,9 @@ async function inspect() {
               )
                 size = expected * 0.5
               if (el.closest('.page-index .feature-row')) size = Math.max(16, expected * 0.4)
-              if (el.matches('.places-intro h2')) size = expected * 0.5
-              if (
-                el.matches(
-                  '.steps-list span:nth-child(2), .page-index #journal > div:first-child a > span:first-child',
-                )
-              )
+              if (el.matches('.practice h2,.practice h3') && innerWidth > innerHeight && innerWidth > 670)
+                size = Math.min(expected, innerWidth * 0.044)
+              if (el.matches('.steps-list span:nth-child(2), .page-index .questions a > span:first-child'))
                 size = Math.max(16, expected * 0.5)
               return Math.abs(parseFloat(getComputedStyle(el).fontSize) - size) > 0.02
             })
@@ -161,86 +159,95 @@ async function inspect() {
   await page.close()
 }
 
-async function checkStepReel(page) {
-  const visual = page.locator('#how .step-reel')
-  const photos = visual.locator('.step-photos img')
-  const list = page.locator('#how .steps-list')
-  const rows = list.locator(':scope > div')
-  assert.equal(await rows.count(), 6)
-  assert.equal(await photos.count(), 6)
-  const { pin, travel } = await page.locator('#how').evaluate((section) => {
-    const stage = section.querySelector('.steps-stage')
-    const box = section.getBoundingClientRect()
-    return {
-      pin: scrollY + box.top - parseFloat(getComputedStyle(stage).top),
-      travel: box.height - stage.getBoundingClientRect().height,
-    }
+async function openChapter(page, name, index) {
+  await page.getByRole('button', { name: 'All chapters' }).click()
+  const menu = page.getByRole('dialog', { name: 'All chapters' })
+  assert.equal(await menu.locator('.film-grid button').count(), 12)
+  await menu.locator('.film-grid button').filter({ hasText: name }).click()
+  await page.waitForSelector('.stage[data-scene="' + index + '"]')
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.cinemascope canvas')
+    return c.dataset.frame === c.dataset.target && c.width === (innerWidth <= 760 ? 752 : 1504)
   })
-  assert.ok(travel > 0)
-  async function at(step) {
-    // Keep both endpoint screenshots inside the sticky range when layout lands on fractional pixels.
-    const top = Math.max(Math.ceil(pin), Math.min(Math.floor(pin + travel), pin + (travel * step) / 5))
-    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top)
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+}
+
+async function checkStudio(page) {
+  await openChapter(page, 'Physician', 5)
+  await page
+    .getByRole('link', { name: /About Dr. Asandra/ })
+    .first()
+    .waitFor()
+  for (const [name, index, button] of [
+    ['Media', 6, 'Watch interviews'],
+    ['Journal', 16, 'Explore topics'],
+  ]) {
+    await openChapter(page, name, index)
+    const trigger = page.getByRole('button', { name: button })
+    await trigger.click()
+    const collection = page.getByRole('dialog', { name: button })
+    assert.equal(await collection.locator('.feature-row > a').count(), 3)
+    if (index === 6) assert.equal(await collection.locator('#featured a').count(), 5)
+    else assert.equal(await collection.locator('.questions a').count(), 4)
+    await collection.locator('img').evaluateAll((images) => Promise.all(images.map((i) => i.decode())))
+    assert.ok(await collection.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+    assert.ok(
+      await collection
+        .locator('.image-crop img')
+        .evaluateAll(
+          (images) =>
+            images.length === 3 &&
+            images.every(
+              (img) =>
+                getComputedStyle(img).objectFit === 'cover' && Math.abs(img.width / img.height - 2.35) < 0.03,
+            ),
         ),
     )
+    await page.keyboard.press('Escape')
+    await collection.waitFor({ state: 'hidden' })
+    assert.ok(await trigger.evaluate((b) => document.activeElement === b))
   }
-  await at(0)
-  await visual.waitFor()
-  await photos.evaluateAll((images) => Promise.all(images.map((image) => image.decode())))
-  const box = await visual.boundingBox()
-  const frameBox = await visual.locator('.step-photos').boundingBox()
-  const { width, height } = page.viewportSize()
-  assert.ok(box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width)
-  assert.ok(frameBox.width > width * 0.25 && Math.abs(frameBox.width / frameBox.height - 2.35) < 0.02)
-  const capture = async () => page.screenshot({ clip: await visual.boundingBox() })
-  const start = await capture()
-  await page.waitForTimeout(250)
-  assert.ok(start.equals(await capture()), 'Step photos should hold while scrolling stops')
-  const frames = new Map()
-  for (let i = -10; i <= 10; i++) {
-    const step = 5 - Math.abs(i) / 2
-    await at(step)
-    const { visible, fill, marker } = await list.evaluate((el) => {
-      const top = document.querySelector('header.topbar').getBoundingClientRect().bottom
-      const visible = [...el.children].every((row) => {
-        const box = row.getBoundingClientRect()
-        return box.height > 0 && box.top >= top - 1 && box.bottom <= innerHeight + 1
-      })
-      const first = el.firstElementChild
-      const distance = el.lastElementChild.offsetTop - first.offsetTop
-      return {
-        visible,
-        fill: new DOMMatrix(getComputedStyle(el, '::after').transform).m22,
-        marker: new DOMMatrix(getComputedStyle(first, '::after').transform).m42 / distance,
-      }
-    })
-    assert.ok(visible, 'All six steps must remain visible at ' + step)
-    assert.ok(Math.abs(fill - step / 5) <= 1 / travel + 0.0001, 'Timeline out of sync at ' + step)
-    assert.ok(Math.abs(marker - fill) < 0.003, 'Marker detached from the line at ' + step)
-    const frame = await capture()
-    if (i > 0) assert.ok(frame.equals(frames.get(step)), 'Reverse path changed at ' + step)
-    frames.set(step, frame)
-    const opacity = await photos.evaluateAll((images) =>
-      images.map((img) => Number(getComputedStyle(img).opacity)),
+  await openChapter(page, 'Your care', 7)
+  assert.equal(await page.locator('.steps-list > div').count(), 6)
+  for (let i = 0; i < 6; i++) {
+    if (i) await page.getByLabel('Next step', { exact: true }).click()
+    await page.locator('.steps-list > div[aria-current=step]').nth(0).waitFor()
+    await page.waitForSelector('.stage[data-scene="' + (7 + i) + '"]')
+    await page.waitForFunction(
+      (i) => document.querySelector('.cinemascope canvas').dataset.frame === String(528 + i * 24),
+      i,
     )
-    if (Number.isInteger(step)) {
-      assert.ok(await rows.nth(step).evaluate((el) => el.hasAttribute('data-current')))
-      assert.equal(await rows.nth(step).getAttribute('aria-current'), 'step')
-      assert.equal(await visual.locator('.step-count').textContent(), '0' + (step + 1) + ' / 06')
-      assert.deepEqual(
-        opacity,
-        opacity.map((_, i) => Number(i === step)),
-      )
-    } else {
-      assert.equal(opacity[Math.floor(step)], 1)
-      assert.ok(Math.abs(opacity[Math.ceil(step)] - 0.5) < 0.04, 'Missing dissolve at ' + step)
-    }
+    assert.equal(await page.locator('.steps-list > div:visible').count(), 1)
   }
-  assert.equal(new Set([...frames.values()].map((f) => f.toString('base64'))).size, 11)
+  await openChapter(page, 'Reviews', 13)
+  for (const [name, index] of [
+    ['Next review', 14],
+    ['Previous review', 13],
+  ]) {
+    await page.getByLabel(name).click()
+    await page.waitForSelector('.stage[data-scene="' + index + '"]')
+    assert.equal(await page.locator('#words figure:visible').count(), 1)
+  }
+  await openChapter(page, 'Locations', 17)
+  const maps = page.locator('.place .office-map')
+  assert.equal(await maps.count(), 2)
+  for (const [i, link] of (await maps.all()).entries()) {
+    const address = await page.locator('.place p').nth(i).innerText()
+    const url = new URL(await link.getAttribute('href'))
+    assert.equal(url.origin + url.pathname, 'https://www.google.com/maps/search/')
+    assert.equal(url.searchParams.get('query'), address.split('\n').slice(0, 2).join(', '))
+    assert.equal(await link.getAttribute('target'), '_blank')
+    await page.getByLabel('Next location').click()
+    await page.waitForSelector('.stage[data-scene="' + (18 + i) + '"]')
+  }
+  await openChapter(page, 'Consult', 20)
+  await page.locator('#consultation a[href="/request"]').waitFor()
+  assert.equal(await page.locator('#consultation a[href^="tel:"]').count(), 2)
+  const toggle = page.locator('.motion-toggle')
+  await toggle.evaluate((b) => b.click())
+  await page.locator('.stage[data-paused] .cinemascope > img').waitFor()
+  assert.equal(await page.locator('.cinemascope canvas').isVisible(), false)
+  await toggle.evaluate((b) => b.click())
+  await page.waitForSelector('.cinemascope canvas[data-frame="896"]')
 }
 
 async function checkButtonMotion(page) {
@@ -309,77 +316,7 @@ async function checkMedia(width) {
   assert.equal(portraits.length, 1, 'Load only the matching hero portrait')
   assert.match(portraits[0], /\/portrait\.[a-f0-9]+\.\d+\.avif$/)
   if (width === 1440) await checkButtonMotion(page)
-  const questions = page.locator('#journal > div:first-child > div:nth-child(2)')
-  assert.equal(await questions.getByRole('link', { name: /\?$/ }).count(), 4)
-  assert.equal(await questions.getByRole('link', { name: /The Evidence/ }).count(), 0)
-  for (const section of ['doctor', 'journal']) {
-    const row = page.locator(`.page-index #${section} .feature-row`)
-    await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    const cards = await row.locator(':scope > a').evaluateAll((links) =>
-      links.map((link) => {
-        const image = link.querySelector('.image-crop').getBoundingClientRect()
-        const title = link.querySelector(':scope > span:nth-of-type(2)').getBoundingClientRect()
-        return {
-          top: image.top,
-          width: image.width,
-          below: title.top >= image.bottom && Math.abs(title.left - image.left) < 1,
-        }
-      }),
-    )
-    assert.equal(cards.length, 3)
-    assert.ok(
-      cards.every(
-        (card) => card.below && card.top === cards[0].top && Math.abs(card.width - cards[0].width) < 1,
-      ),
-    )
-    assert.equal(await row.evaluate((node) => node.scrollWidth > node.clientWidth), width === 390)
-  }
-  await checkStepReel(page)
-  const strip = page.locator('#featured')
-  await strip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForSelector('#featured[data-visible]')
-  assert.equal((await strip.boundingBox()).height, 119)
-  const locations = page.locator('.places-intro')
-  assert.equal((await locations.boundingBox()).height, (await strip.boundingBox()).height)
-  assert.ok(
-    await locations
-      .locator('h2')
-      .evaluate(
-        (el) =>
-          el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
-          el.scrollWidth <= el.clientWidth + 1,
-      ),
-    'Locations must fit on a single line',
-  )
-  const maps = locations.getByRole('link')
-  assert.equal(await maps.count(), 2)
-  for (const [i, link] of (await maps.all()).entries()) {
-    const address = await page.locator('.places-list .place p').nth(i).innerText()
-    const url = new URL(await link.getAttribute('href'))
-    assert.equal(url.origin + url.pathname, 'https://www.google.com/maps/search/')
-    assert.equal(url.searchParams.get('query'), address.split('\n').slice(0, 2).join(', '))
-    assert.equal(await link.getAttribute('target'), '_blank')
-    assert.ok(await link.locator('svg').isVisible())
-  }
-  assert.equal(await strip.getByRole('link').count(), 5)
-  const track = strip.locator('.press-track')
-  const animation = await track.evaluate((el) => {
-    const style = getComputedStyle(el)
-    return [style.animationDuration, style.animationTimingFunction, style.animationPlayState]
-  })
-  assert.deepEqual(animation, ['38s', 'linear', 'running'])
-  const toggle = page.locator('.motion-toggle')
-  await toggle.evaluate((button) => button.click())
-  await page.waitForSelector('.stage[data-paused]', { state: 'attached' })
-  assert.equal(await track.evaluate((el) => getComputedStyle(el).animationName), 'none')
-  await toggle.evaluate((button) => button.click())
-  await page.waitForSelector('.stage:not([data-paused])', { state: 'attached' })
-  await strip.locator('.press-logos').hover()
-  assert.equal(await track.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  assert.equal(await track.evaluate((el) => getComputedStyle(el).animationName), 'none')
-  assert.equal(await strip.locator('.press-set:visible').count(), 1)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await checkStudio(page)
   await page.goto('/journal')
   for (const id of ['pam', 'antonio']) {
     const player = page
@@ -510,39 +447,7 @@ try {
   assert.equal(await page.locator('input[name="topic"]:checked').inputValue(), 'Low testosterone')
   await page.locator('form button[type="submit"]').click()
   await page.waitForSelector('input[aria-invalid="true"]', { state: 'attached' })
-  // The lower story is a second scroll-driven sequence, with direct navigation.
-  await page.goto('/')
-  await page
-    .locator('#words')
-    .evaluate((el) => window.scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: 'instant' }))
-  await page.waitForFunction(() =>
-    document.querySelector('.review-controls span').textContent.startsWith('01'),
-  )
-  await page.getByLabel('Next review').click()
-  await page.waitForFunction(() =>
-    document.querySelector('.review-controls span').textContent.startsWith('02'),
-  )
-  await page.waitForTimeout(700)
-  await page.getByLabel('Previous review').click()
-  await page.waitForFunction(() =>
-    document.querySelector('.review-controls span').textContent.startsWith('01'),
-  )
-  await page.waitForTimeout(700)
-  await page
-    .locator('.places-list .place')
-    .last()
-    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForSelector('.place:nth-child(3)[data-current]')
-  await page
-    .locator('.places-list .place')
-    .first()
-    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForSelector('.place:first-child[data-current]')
-  assert.ok(
-    await page
-      .locator('.menu-toggle')
-      .evaluate((el) => el.getBoundingClientRect().right <= document.documentElement.clientWidth),
-  )
+  // Every destination remains accessible in normal reading order.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const movingFrames = []
   page.on('request', (request) => {
@@ -550,11 +455,18 @@ try {
   })
   await page.goto('/')
   await page.waitForSelector('.stage[data-stacked] .panels article:not([inert])')
-  await page.waitForSelector('.step-reel', { state: 'hidden' })
+  for (const [selector, count] of [
+    ['.steps-list > div', 6],
+    ['#words figure', 3],
+    ['#locations .place', 3],
+    ['#consultation', 1],
+  ]) {
+    assert.equal(await page.locator(selector + ':visible').count(), count)
+  }
   assert.equal(await page.locator('.panels article:not([inert])').count(), 3)
   assert.deepEqual(movingFrames, [], 'Reduced motion should only request stills')
   console.log(
-    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, step photos, locations and reduced motion passed.',
+    'Film, scene navigation, treatments, menus, FAQ, Journal, reviews, care steps, locations and reduced motion passed.',
   )
   assert.deepEqual([...failures], [])
 } finally {

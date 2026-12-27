@@ -30,8 +30,8 @@
   --edge: var(--hero-edge);
   --rail: clamp(104px, 15svh, 164px);
   --film-width: min(100%, (100svh - var(--nav-h) - var(--rail)) * var(--cinema));
-  height: 580svh;
-  height: round(down, 580svh, 1px);
+  height: var(--travel-height);
+  height: round(down, var(--travel-height), 1px);
   background: var(--paper);
   color: var(--navy);
   position: relative;
@@ -81,7 +81,7 @@
   visibility: hidden;
 }
 .stage:not([data-scene='0']) .cinemascope::after {
-  background: linear-gradient(90deg, rgb(5 18 32 / 0.9), rgb(5 18 32 / 0.74) 34%, transparent 65%);
+  background: linear-gradient(90deg, rgb(5 18 32 / 0.94), rgb(5 18 32 / 0.78) 34%, transparent 65%);
 }
 .stage[data-travel] .scene {
   pointer-events: none;
@@ -242,15 +242,26 @@
   width: var(--film-width);
   padding: 0 var(--edge) env(safe-area-inset-bottom);
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 clamp(32px, 5.5vw, 96px);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 clamp(12px, 2vw, 40px);
   align-items: center;
   align-self: start;
   margin-top: calc((var(--rail) - 86px) / 2);
 }
 .path-copy {
-  justify-content: space-between;
-  gap: 8px;
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.path-copy button {
+  flex: 0 0 20%;
+  white-space: nowrap;
+}
+.scene-controls .chapter-index {
+  padding: 0;
+  color: var(--navy);
+  justify-content: flex-start;
 }
 .scene-controls button {
   width: auto;
@@ -263,7 +274,7 @@
 .scene-controls button::before {
   display: none;
 }
-.scene-controls button:first-child {
+.scene-steppers button:first-child {
   padding-left: 0;
 }
 .path-copy button span:first-child {
@@ -280,7 +291,7 @@
   }
   .chapter-still {
     display: block;
-    width: clamp(54px, 5.1vw, 88px);
+    width: clamp(44px, 4.2vw, 80px);
     aspect-ratio: var(--cinema);
     background-size: 400% 400%;
     filter: grayscale(0.65);
@@ -308,11 +319,11 @@
   text-underline-offset: 6px;
 }
 .scene-controls button:focus-visible {
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 .scene-steppers {
   gap: 14px;
-  grid-area: 1/2;
+  grid-area: 1/3;
 }
 .scene-steppers .circle {
   width: 44px;
@@ -365,8 +376,12 @@
   .intro p {
     font-size: calc(1.68vw * var(--type-scale));
   }
+  .scene-controls .chapter-index span,
+  .path-copy button span:first-child {
+    display: none;
+  }
   .scene-controls {
-    column-gap: 24px;
+    column-gap: 14px;
   }
   .scene-controls button {
     padding: 0;
@@ -386,9 +401,7 @@
   .scene-controls {
     column-gap: 20px;
   }
-  .path-copy {
-    gap: 6px;
-  }
+
   .scene-controls button {
     padding: 0;
     letter-spacing: 0.04em;
@@ -473,7 +486,7 @@
     max-width: calc(50% - 5px);
   }
   .scene-controls {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     padding: 0 var(--edge) max(2svh, env(safe-area-inset-bottom));
     margin: 0;
   }
@@ -481,11 +494,11 @@
     padding-inline: 0;
   }
   .scene-steppers {
-    grid-area: 1/1;
-    justify-content: space-between;
+    grid-area: 1/2;
+    justify-content: flex-end;
   }
   .path-copy {
-    grid-area: 3/1;
+    grid-area: 3/1/4/-1;
   }
   .scrubber {
     height: 34px;
@@ -519,9 +532,6 @@
   }
   .film-preview {
     width: 35%;
-  }
-  .path-copy {
-    gap: 5px;
   }
 }
 @media (max-width: 390px) {

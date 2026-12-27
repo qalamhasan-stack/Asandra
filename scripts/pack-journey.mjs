@@ -1,6 +1,6 @@
 // Offline authoring: node scripts/pack-journey.mjs <edit.json>
-// The edit lists frames relative to the working directory, five zero-based
-// chapter stops and an optional stem. It does not need to ship to browsers.
+// The edit lists relative frame paths, zero-based chapter stops and optional
+// names for the web assets and manifest. It does not ship to browsers.
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
@@ -12,20 +12,22 @@ if (!edit || edit === '--help') {
   process.exit(edit ? 0 : 1)
 }
 
-const { frames, stops, stem: name = 'coast' } = JSON.parse(readFileSync(edit, 'utf8'))
+const { frames, stops, stem: name = 'coast', manifest = 'journey' } = JSON.parse(readFileSync(edit, 'utf8'))
+if (!['journey', 'studio'].includes(manifest)) throw new Error('Unknown journey manifest.')
 if (typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(name)) {
   throw new Error('Expected a filename stem containing only letters, numbers, underscores and hyphens.')
 }
-if (!Array.isArray(frames) || frames.length < 5) throw new Error('The edit needs at least five frames.')
+const chapters = manifest === 'journey' ? 5 : 17
+if (!Array.isArray(frames) || frames.length < chapters) throw new Error('Not enough frames for the chapters.')
 const count = frames.length
 if (
   !Array.isArray(stops) ||
-  stops.length !== 5 ||
+  stops.length !== chapters ||
   stops[0] !== 0 ||
-  stops[4] !== count - 1 ||
+  stops.at(-1) !== count - 1 ||
   stops.some((frame, i) => !Number.isInteger(frame) || (i > 0 && frame <= stops[i - 1]))
 ) {
-  throw new Error('Expected five increasing chapter stops from 0 to ' + (count - 1) + '.')
+  throw new Error(`Expected ${chapters} increasing chapter stops from 0 to ${count - 1}.`)
 }
 
 const tiers = [
@@ -88,5 +90,5 @@ for (const [i, index] of stops.entries()) {
 
 // Publish the index only after every file it references has been encoded.
 mkdirSync('content', { recursive: true })
-writeFileSync('content/journey.json', JSON.stringify({ stem, count, stops }, null, 2) + '\n')
+writeFileSync('content/' + manifest + '.json', JSON.stringify({ stem, count, stops }, null, 2) + '\n')
 console.log('Packed', count, 'frames as', stem)

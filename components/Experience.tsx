@@ -1,9 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowLeft, ArrowRight, Play, Plus, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, LayoutGrid, ArrowRight, Play, Plus, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { camera, clamp, destinations, poster, sample, stops, thumbnail } from './sequence'
+import {
+  camera,
+  clamp,
+  destinations,
+  poster,
+  sample,
+  stops,
+  thumbnail,
+  chapters as filmChapters,
+  chapterOf,
+  travel,
+} from './sequence'
+import { Story } from './HomeMotion'
 import { chapters } from './navigation'
 
 const paths = [
@@ -95,10 +107,11 @@ const stackedQuery =
 type ExperienceProps = {
   children: React.ReactNode
   filmURL: string
+  practice: React.ReactNode
   filmCover: React.ReactNode
 }
 
-export default function Experience({ children, filmURL, filmCover }: ExperienceProps) {
+export default function Experience({ children, practice, filmURL, filmCover }: ExperienceProps) {
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const [scene, setScene] = useState(0)
@@ -106,13 +119,18 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
   const [stacked, setStacked] = useState(false)
   const [topics, setTopics] = useState(false)
   const last = stops.length - 1
-
+  const nav = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLDialogElement>(null)
+  const chapter = chapterOf(scene)
   useEffect(() => {
     const track = reel.current!
     const stage = frame.current!
     const slider = stage.querySelector<HTMLInputElement>('.scrubber')!
     const media = matchMedia(stackedQuery)
     const player = camera(stage)
+    const rail = nav.current!
+    let itemWidth = 0,
+      center = 0
     let raf = 0
     let prev = -1
     let current = -1
@@ -122,7 +140,14 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       const p = media.matches || length <= 0 ? 0 : clamp(-track.getBoundingClientRect().top / length)
       if (p === prev) return
       prev = p
-      const { scene, frame, lift, opacity } = sample(p)
+      const { scene, frame, lift, opacity, detail, rail: position } = sample(p)
+      if (!media.matches) {
+        if (!itemWidth) {
+          itemWidth = rail.children[0].getBoundingClientRect().width
+          center = (rail.clientWidth - itemWidth) / 2
+        }
+        rail.scrollLeft = (paused ? chapterOf(scene) : position) * itemWidth - center
+      }
       if (current !== scene) {
         current = scene
         setScene(scene)
@@ -130,15 +155,17 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       }
       slider.valueAsNumber = p
       slider.style.setProperty('--progress', p * 100 + '%')
-      stage.style.setProperty('--lift', paused ? '0px' : lift * 12 + 'px')
-      stage.style.setProperty('--caption', paused ? '1' : String(opacity))
-      stage.toggleAttribute('data-travel', !paused && opacity < 0.25)
+      stage.style.setProperty('--lift', paused || detail ? '0px' : lift * 12 + 'px')
+      stage.style.setProperty('--caption', paused || detail ? '1' : String(opacity))
+      stage.style.setProperty('--detail', !paused && detail ? String(opacity) : '1')
+      stage.toggleAttribute('data-travel', !paused && !detail && opacity < 0.25)
       player.draw(frame, paused || media.matches)
     }
     function schedule() {
       if (!raf) raf = requestAnimationFrame(draw)
     }
     function resize() {
+      itemWidth = 0
       prev = -1
       setStacked(media.matches)
       schedule()
@@ -146,9 +173,31 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
     const observer = new ResizeObserver(resize)
     observer.observe(track)
     observer.observe(stage)
+    observer.observe(rail)
     media.addEventListener('change', resize)
     window.addEventListener('scroll', schedule, { passive: true })
+    function anchor() {
+      if (media.matches) return
+      const target: Record<string, number> = {
+        visit: 1,
+        'care-1': 2,
+        'care-2': 3,
+        'care-3': 4,
+        doctor: 5,
+        featured: 6,
+        media: 6,
+        how: 7,
+        words: 13,
+        journal: 16,
+        locations: 17,
+        consultation: 20,
+      }
+      const at = target[location.hash.slice(1)]
+      if (typeof at === 'number') seek(destinations[at], 'instant')
+    }
+    window.addEventListener('hashchange', anchor)
     setStacked(media.matches)
+    if (!paused && window.scrollY === 0) anchor()
     draw()
     return () => {
       cancelAnimationFrame(raf)
@@ -156,6 +205,7 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       observer.disconnect()
       media.removeEventListener('change', resize)
       window.removeEventListener('scroll', schedule)
+      window.removeEventListener('hashchange', anchor)
     }
   }, [paused])
 
@@ -169,8 +219,13 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
   }
 
   return (
-    <section className="experience" ref={reel} aria-label="AsandraMD and care paths">
-      <a className="skip" href="#doctor">
+    <section
+      className="experience"
+      ref={reel}
+      aria-label="AsandraMD and care paths"
+      style={{ '--travel-height': (1 + travel) * 100 + 'svh' } as React.CSSProperties}
+    >
+      <a className="skip" href="#site-footer">
         Skip the film sequence
       </a>
       <button className="skip motion-toggle" onClick={() => setPaused(!paused)}>
@@ -290,23 +345,76 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
               )
             })}
           </div>
+          <Story.Provider value={{ scene, stacked, go: (i) => seek(destinations[i]) }}>
+            {practice}
+          </Story.Provider>
         </div>
         <div className="scene-controls">
-          <nav className="path-copy" aria-label="Film chapters">
-            {stops.map((name, i) => (
+          <button
+            type="button"
+            className="chapter-index"
+            aria-label="All chapters"
+            onClick={() => menu.current?.showModal()}
+            aria-haspopup="dialog"
+          >
+            <LayoutGrid size={18} aria-hidden />
+            <span>Chapters</span>
+          </button>
+          <nav className="path-copy" ref={nav} aria-label="Film chapters">
+            {filmChapters.map(([i, name], current) => (
               <button
                 type="button"
                 key={name}
                 aria-label={name}
-                aria-pressed={i === scene}
+                aria-pressed={current === chapter}
                 onClick={() => seek(destinations[i])}
               >
-                <span aria-hidden>0{i + 1}</span>
+                <span aria-hidden>{String(current + 1).padStart(2, '0')}</span>
                 <span className="chapter-still" aria-hidden style={thumbnail(i)} />
                 <span>{name}</span>
               </button>
             ))}
           </nav>
+          <dialog
+            ref={menu}
+            className="film-index"
+            aria-label="All chapters"
+            onClick={(e) => {
+              if (e.target === menu.current) menu.current.close()
+            }}
+          >
+            <div className="collection-body">
+              <header>
+                <span className="label">Chapters</span>
+                <button
+                  type="button"
+                  className="circle"
+                  aria-label="Close chapters"
+                  onClick={() => menu.current?.close()}
+                >
+                  <X size={22} />
+                </button>
+              </header>
+              <div className="film-grid">
+                {filmChapters.map(([i, name], index) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-current={index === chapter ? 'step' : undefined}
+                    onClick={() => {
+                      menu.current?.close()
+                      seek(destinations[i], 'instant')
+                    }}
+                  >
+                    <span className="contact-print" style={thumbnail(i)} />
+                    <span>
+                      {String(index + 1).padStart(2, '0')} &nbsp; {name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </dialog>
           <input
             className="scrubber"
             type="range"
@@ -350,11 +458,11 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
               aria-label="Next scene"
               onClick={() =>
                 scene === last
-                  ? document.getElementById('doctor')?.scrollIntoView()
+                  ? document.getElementById('site-footer')?.scrollIntoView()
                   : seek(destinations[scene + 1])
               }
             >
-              <span>{scene === last ? 'Meet Dr. Asandra' : 'Scroll to explore'}</span>
+              <span>{scene === last ? 'Footer' : scene === 0 ? 'Scroll to explore' : 'Next scene'}</span>
               <ArrowDown size={18} aria-hidden />
             </button>
           </div>
