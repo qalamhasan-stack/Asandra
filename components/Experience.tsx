@@ -5,16 +5,19 @@ import { ArrowDown, ArrowUp, ArrowRight, Play, Volume2, VolumeX, X } from 'lucid
 import { useEffect, useRef, useState } from 'react'
 import Particles, { type Camera, followProgress, useBackgroundMotion } from './Particles'
 import { chapters } from './navigation'
+import { samplePhotograph } from './treatmentScene'
 
 const paths = [
   {
     name: 'Women',
     intro: 'From perimenopause to the years after menopause, always after a consultation and bloodwork.',
+    goal: 'What would a restful night change about your morning? Tell Dr. Asandra how you feel when you wake up.',
     links: chapters[1][2],
   },
   {
     name: 'Men',
     intro: 'A real conversation and bloodwork first, before any prescription.',
+    goal: 'Maybe you miss your morning run. Talk with Dr. Asandra about changes in energy, strength and recovery.',
     links: chapters[2][2].map(([title, href]) => [
       title === 'TRT' ? 'Testosterone replacement therapy' : title,
       href,
@@ -23,7 +26,8 @@ const paths = [
   {
     name: 'Longevity',
     intro: 'For women and men who feel well and want to stay that way.',
-    links: [['Longevity medicine', '/longevity'], ...chapters[3][2].slice(0, 2)],
+    goal: 'Think of a walk you want to keep taking together. What would you like to be doing ten years from now?',
+    links: chapters[3][2],
   },
 ]
 const clamp = (p: number) => Math.max(0, Math.min(1, p))
@@ -93,9 +97,14 @@ const captions = [
 ]
 const stackedQuery =
   '(prefers-reduced-motion: reduce), (max-height: 599px), (max-width: 350px) and (max-height: 700px)'
-type ExperienceProps = { children: React.ReactNode; filmURL: string; filmCover: React.ReactNode }
+type ExperienceProps = {
+  children: React.ReactNode
+  filmURL: string
+  filmCover: React.ReactNode
+  stills: React.ReactNode[]
+}
 
-export default function Experience({ children, filmURL, filmCover }: ExperienceProps) {
+export default function Experience({ children, filmURL, filmCover, stills }: ExperienceProps) {
   const reel = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const [camera] = useState<Camera>(() => ({ progress: 0, depart: 0 }))
@@ -116,6 +125,10 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
     const actions = intro.querySelector<HTMLElement>('.intro-actions')!
     const care = stage.querySelector<HTMLElement>('.paths')!
     const panels = stage.querySelectorAll<HTMLElement>('.panels article')
+    const shots = [...stage.querySelectorAll<HTMLImageElement>('.treatment-shot img')]
+    const prints: (Float32Array | undefined)[] = []
+    const sampled: string[] = []
+    const model = stage.querySelector<HTMLElement>('.model')!
     const labels = stage.querySelectorAll<HTMLElement>('.specimen span')
     const progress = stage.querySelector<HTMLElement>('.scene-progress')!
     const narrow = matchMedia('(width <= 760px)')
@@ -150,46 +163,77 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       target = !duration || media.matches ? 0 : clamp(-track.getBoundingClientRect().top / duration) * 3
       camera.refresh?.()
     }
-    camera.advance = (now) => {
+    camera.advance = (now, motion) => {
       if (media.matches || !duration) target = 0
       else if (timeline) {
         const percent = timeline.currentTime?.value
         if (percent != null) target = 3 * clamp((((extent + viewport) * percent) / 100 - viewport) / duration)
       }
-      const p = media.matches ? 0 : followProgress(last, target, now - previousFrame)
+      const p = media.matches ? 0 : motion ? followProgress(last, target, now - previousFrame) : target
       previousFrame = now
       const sampleAgain = !media.matches && (!!timeline || p !== target)
       if (!dirty && last === p) return sampleAgain
       dirty = false
       last = p
       const depart = ease((p - 0.025) / 0.42)
-      camera.progress = p
+      // The first half of each chapter assembles the model. Its points then
+      // settle onto the photographed figure before the exposure comes up.
+      // The optical transition, text and camera all sample this same playhead.
+      const beat = Math.min(2, Math.floor(p))
+      const phase = p - beat
+      camera.progress = beat + ease(phase / 0.59)
+      const current = Math.max(1, Math.floor(p + 0.69))
+      const offset = p - current
+      const reveal = ease((offset + 0.47) / 0.4) * (1 - ease((offset - 0.06) / 0.23))
+      const picture = ease((reveal - 0.6) / 0.39)
+      camera.exposure = { progress: reveal, points: prints[current - 1] }
+      model.style.opacity = String((0.35 + 0.65 * depart) * (1 - picture))
+      shots.forEach((shot, i) => {
+        shot.style.opacity = String(current === i + 1 ? picture : 0)
+      })
       if (camera.depart !== depart) {
         camera.depart = depart
         art.style.opacity = String(1 - depart)
       }
-      setIndex(p < 0.29 ? 0 : Math.max(1, Math.round(p)))
+      setIndex(p < 0.28 ? 0 : current)
       const exit = ease((p - 0.015) / 0.42)
       const shift = (node: HTMLElement, amount: number) => {
         node.style.translate = amount ? '0 ' + amount.toFixed(3) + 'svh' : ''
       }
       shift(intro, tall.matches ? 0 : -(narrow.matches ? 2 : 3) * exit)
+      intro.style.opacity = String(1 - ease((p - 0.04) / 0.23))
       title.style.transform = `translateY(${-4 * exit}svh)`
       shift(emphasis, 1.5 * exit)
       // Tall phones use CSS translate to center the headline, copy and controls.
       copy.style.transform = `translateY(${-exit}svh)`
       actions.style.transform = tall.matches ? `translateY(${-2 * exit}svh)` : ''
-      shift(care, media.matches ? 0 : (narrow.matches ? 2 : 8) * (1 - ease((p - 0.23) / 0.45)))
+      shift(care, media.matches ? 0 : (narrow.matches ? 2 : 6) * (1 - ease((p - 0.24) / 0.26)))
+      care.style.opacity = media.matches ? '1' : String(ease((p - 0.25) / 0.17))
       progress.style.transform = `scaleX(${p / 3})`
       for (let i = 0; i < panels.length; i++) {
         const d = p - i - 1
-        const move = media.matches ? 0 : Math.sign(d) * ease((Math.abs(d) - 0.23) / 0.5)
+        const move = media.matches ? 0 : ease((d - 0.1) / 0.23) - (1 - ease((d + 0.73) / 0.23))
         shift(panels[i], -3 * move)
-        labels[i].style.opacity = String(1 - ease((Math.abs(d) - 0.13) / 0.2))
+        panels[i].style.setProperty('--story', String(ease((d + 0.31) / 0.16)))
+        panels[i].style.opacity = media.matches
+          ? '1'
+          : String(ease((d + 0.69) / 0.13) * (1 - ease((d - 0.18) / 0.12)))
+        labels[i].style.opacity = String(ease((d + 0.66) / 0.1) * (1 - ease((d + 0.46) / 0.14)))
         labels[i].style.transform = 'translateY(' + -18 * move + 'px)'
       }
       return sampleAgain
     }
+    const sample = (shot: HTMLImageElement, i: number) => {
+      if (media.matches || !shot.naturalWidth || sampled[i] === shot.currentSrc) return
+      sampled[i] = shot.currentSrc
+      prints[i] = samplePhotograph(shot, narrow.matches)
+      dirty = true
+      camera.refresh?.()
+    }
+    const prepare = () => shots.forEach(sample)
+    shots.forEach((image) => image.addEventListener('load', prepare))
+    media.addEventListener('change', prepare)
+    prepare()
     function resize() {
       measure()
       if (!timeline) fallback()
@@ -205,6 +249,8 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', fallback)
       media.removeEventListener('change', resize)
+      media.removeEventListener('change', prepare)
+      shots.forEach((image) => image.removeEventListener('load', prepare))
       observer.disconnect()
     }
   }, [camera])
@@ -229,6 +275,9 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
       </button>
       <div className="stage" ref={frame} data-scene={index} data-paused={paused || undefined}>
         {children}
+        <div className="treatment-shot" aria-hidden="true">
+          {stills}
+        </div>
         <div className="model">
           <Particles camera={camera} />
         </div>
@@ -259,8 +308,9 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
             <p>Choose where you are. Each path starts with a conversation and bloodwork.</p>
           </div>
           <div className="panels">
-            {paths.map(({ name, intro, links }, i) => (
+            {paths.map(({ name, intro, goal, links }, i) => (
               <article key={name} id={'care-' + (i + 1)} inert={!stacked && index !== i + 1}>
+                {stacked && <div className="path-still">{stills[i]}</div>}
                 <h2>
                   {i < 2 ? (
                     <>
@@ -276,7 +326,10 @@ export default function Experience({ children, filmURL, filmCover }: ExperienceP
                     </>
                   )}
                 </h2>
-                <p>{intro}</p>
+                <p className="path-story">
+                  <span>{intro}</span>
+                  <span>{goal}</span>
+                </p>
                 <ul>
                   {links.map(([title, href]) => (
                     <li key={title}>

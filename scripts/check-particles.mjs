@@ -84,6 +84,44 @@ async function checkReviews(page, width, moving) {
   assert.equal(result.moving, moving, result.report)
 }
 
+// Freeze ambient movement and revisit identical positions from both directions.
+async function checkTreatments(page, distance, mobile) {
+  const photos = page.locator('.treatment-shot img')
+  assert.equal(await photos.count(), 3)
+  const assets = await photos.evaluateAll(async (images) => {
+    await Promise.all(images.map((image) => image.decode()))
+    return images.map((image) => image.currentSrc)
+  })
+  assert.equal(new Set(assets).size, 3)
+  for (const asset of assets) assert.equal(asset.includes('-center.'), mobile)
+  const positions = [0.5, 0.75, 1, 1.5, 1.75, 2, 2.5, 2.75, 3]
+  const forward = new Map()
+  for (const beat of [...positions, ...positions.slice(0, -1).reverse()]) {
+    const state = await page.evaluate(async (top) => {
+      scrollTo({ top, behavior: 'instant' })
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)
+      const opacity = (element) => Number(getComputedStyle(element).opacity)
+      return {
+        scene: Number(document.querySelector('.stage').dataset.scene),
+        model: opacity(document.querySelector('.model')),
+        photos: [...document.querySelectorAll('.treatment-shot img')].map(opacity),
+        title: document.querySelector('.panels article:not([inert])')?.id,
+        progress: document.querySelector('.scene-progress').style.transform,
+      }
+    }, beat * distance)
+    const chapter = Math.ceil(beat)
+    assert.equal(state.scene, chapter)
+    assert.equal(state.title, 'care-' + chapter)
+    assert.equal(state.model, Number(!Number.isInteger(beat)))
+    assert.deepEqual(
+      state.photos,
+      [1, 2, 3].map((i) => Number(i === beat)),
+    )
+    if (forward.has(beat)) assert.deepEqual(state, forward.get(beat))
+    else forward.set(beat, state)
+  }
+}
+
 async function check([width, height], mode) {
   const mobile = width === 390
   const name = width + ' ' + mode
@@ -132,6 +170,7 @@ async function check([width, height], mode) {
       }))
       assert.equal(result.pinned, false, 'reduced motion still pinned')
       assert.equal(result.loops, 0, 'reduced motion has animation loops')
+      assert.equal(await page.locator('.panels .path-still img').count(), 3)
       const shown = await page.locator(selector).isVisible()
       if (shown) {
         // A visible canvas may still be empty before its first static frame.
@@ -178,6 +217,7 @@ async function check([width, height], mode) {
       () => !document.querySelector('.motion-toggle').getAnimations({ subtree: true }).length,
     )
     assert.equal((await measure(page, width, 'paused')).moving, false, 'particles still moving on pause')
+    await checkTreatments(page, distance, mobile)
     await checkReviews(page, width, false)
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await page.waitForSelector('.stage[data-scene="0"]')

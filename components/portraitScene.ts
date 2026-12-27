@@ -40,28 +40,28 @@ export type Matte = {
 // Follow the actual lit edge from ear to crown. The offset is in source pixels,
 // so the glint tracks the same hair even on ultrawide and portrait displays.
 const wideEdge = [
-  [1172, 277],
-  [1167, 252],
-  [1163, 225],
-  [1159, 201],
-  [1163, 178],
-  [1173, 157],
-  [1191, 135],
-  [1212, 119],
-  [1235, 104],
-  [1252, 84],
+  [1214, 252],
+  [1209, 219],
+  [1208, 185],
+  [1215, 157],
+  [1230, 131],
+  [1249, 110],
+  [1274, 96],
+  [1292, 89],
+  [1309, 67],
+  [1338, 47],
 ]
 const narrowEdge = [
-  [721, 285],
-  [716, 261],
-  [711, 235],
-  [706, 208],
-  [711, 180],
-  [720, 155],
-  [739, 131],
-  [758, 114],
-  [786, 103],
-  [800, 81],
+  [771, 282],
+  [765, 248],
+  [760, 211],
+  [763, 181],
+  [774, 151],
+  [794, 125],
+  [821, 111],
+  [844, 103],
+  [862, 75],
+  [889, 53],
 ]
 
 export function portraitScene(art: HTMLElement) {
@@ -96,7 +96,7 @@ export function portraitScene(art: HTMLElement) {
       const f = pos - i
       const scale = mask.width / mask.image.width
       const px = scale * (edge[i][0] + f * (edge[i + 1][0] - edge[i][0]))
-      const py = scale * (edge[i][1] + f * (edge[i + 1][1] - edge[i][1]) - (mobile ? 0 : 1))
+      const py = scale * (edge[i][1] + f * (edge[i + 1][1] - edge[i][1]))
       light.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`
       light.style.opacity = String(0.8 + 0.15 * x - 0.045 * y)
     },

@@ -86,16 +86,16 @@ async function inspect() {
           const incorrectButtons = [...buttons]
             .filter((el) => {
               if (!el.offsetWidth) return false
-              const icon = el.matches(
-                '.circle, .play-mark, .menu-toggle, .nav-group button, [data-icon-button]',
-              )
-              const width = icon ? 40 : innerWidth >= 1280 ? 225 : null
+              const icon = el.matches('.circle, .play-mark, [data-icon-button]')
+              const menuToggle = el.matches('.menu-toggle')
+              const width = icon ? 40 : !menuToggle && innerWidth >= 1280 ? 225 : null
               const style = getComputedStyle(el)
               return (
                 style.borderRadius !== '0px' ||
                 (style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderWidth !== '0px') ||
                 el.offsetHeight !== 40 ||
                 el.offsetWidth > 225 ||
+                (menuToggle && el.offsetWidth <= 40) ||
                 (width !== null && el.offsetWidth !== width) ||
                 el.scrollWidth > el.clientWidth + 1
               )
@@ -404,9 +404,18 @@ try {
   await checkPath('For men')
   await page.locator('.panels article:not([inert]) a').first().click()
   await page.waitForURL('**/men-andropause')
-  await page.locator('.nav-group').filter({ hasText: 'Women' }).first().hover()
-  await page.locator('.nav-flyout a[href="/women-bhrt"]').click()
+  const openMenu = page.getByLabel('Open menu')
+  const menu = page.locator('#site-menu')
+  const desktop = menu.locator('.desktop-menu')
+  await openMenu.click()
+  await desktop.locator('a[href="/care-team"]').waitFor()
+  assert.equal(await desktop.locator(':scope > li > a').count(), 6)
+  await desktop.locator(':scope > li > a[href="/longevity"]').hover()
+  await desktop.locator('a[href="/peptides-sermorelin"]').waitFor()
+  await desktop.locator(':scope > li > a[href="/women"]').hover()
+  await desktop.locator('a[href="/women-bhrt"]').click()
   await page.waitForURL('**/women-bhrt')
+  await menu.waitFor({ state: 'hidden' })
   await page.locator('.prose summary').first().click()
   assert.equal(await page.locator('.prose details[open]').count(), 1)
   await page.goto('/journal')
@@ -422,10 +431,22 @@ try {
   await result.click()
   await page.waitForSelector('#faq-2[open]')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByLabel('Open menu').click()
-  await page.locator('.mobile-menu summary').filter({ hasText: 'Visit' }).click()
-  await page.locator('.mobile-menu a[href="/locations"]').click()
+  const mobile = menu.locator('.mobile-menu')
+  await openMenu.click()
+  await mobile.locator('summary').filter({ hasText: 'Women' }).click()
+  await mobile.locator('a[href="/women-bhrt"]').waitFor()
+  await mobile.locator('summary').filter({ hasText: 'Men', hasNotText: 'Women' }).click()
+  await mobile.locator('a[href="/men-trt"]').waitFor()
+  assert.equal(await mobile.locator('details[open]').count(), 1)
+  await page.keyboard.press('Escape')
+  await menu.waitFor({ state: 'hidden' })
+  assert.equal(await openMenu.getAttribute('aria-expanded'), 'false')
+  assert.ok(await openMenu.evaluate((el) => el === document.activeElement))
+  await openMenu.click()
+  await mobile.locator('summary').filter({ hasText: 'Dr. Asandra' }).click()
+  await mobile.locator('a[href="/locations"]').click()
   await page.waitForURL('**/locations')
+  await menu.waitFor({ state: 'hidden' })
   await page.goto('/request?topic=Low%20testosterone')
   await page.waitForSelector('input[name="topic"]:checked', { state: 'attached' })
   assert.equal(await page.locator('input[name="topic"]:checked').inputValue(), 'Low testosterone')

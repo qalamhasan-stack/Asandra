@@ -132,8 +132,9 @@ async function interact(context) {
     .evaluate((canvas) => (canvas.getContext('webgl') ? 'WebGL particles' : 'Canvas fallback'))
   await page.mouse.wheel(0, -wheel)
   await page.waitForSelector('.intro:not([inert])')
+  await page.getByRole('button', { name: 'Open menu' }).click()
   await page
-    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('navigation', { name: 'Main menu' })
     .getByRole('link', { name: 'Journal', exact: true })
     .click()
   await page.waitForURL(/\/Asandra\/journal\/?$/)

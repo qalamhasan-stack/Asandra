@@ -1,4 +1,5 @@
 import type { Matte } from './portraitScene'
+import { cloudSize, type Exposure } from './treatmentScene'
 import { numberCloud, softwareNumbers } from './stepParticles'
 
 // First 3D conformers, heavy atoms only, rounded to 0.001 angstroms. Both
@@ -194,6 +195,10 @@ attribute vec4 seed, a, b, c;
 attribute vec4 d, e, f;
 #else
 attribute vec3 an, bn, cn;
+#ifndef WAVE_ONLY
+attribute vec4 printPoint;
+uniform float exposure;
+#endif
 #endif
 uniform vec2 viewport, cursor;
 uniform float time, phase, dpi, mobile, bloom;
@@ -371,6 +376,25 @@ void main(){
   focus=mix(focus,.2*abs(body.z)+.7*haze,arrive);
   ink=mix(ink,vec4(color,alpha),arrive);
   ink=mix(ink,vec4(mix(tint,vec3(1.),z),.78),loose*.85);
+
+  // Fly through the model into the contours of the next shot. Depth staggers
+  // the arrival of each point, then the photographic highlights take over.
+  if (exposure > 0.) {
+    float land = smoothstep(.025, .49, exposure + jitter * .32);
+    float flight = 4. * land * (1. - land);
+    vec2 frame = printPoint.xy * vec2(viewport.x, viewport.x / 2.35);
+    frame.y += viewport.y * mix(0., .245, mobile);
+    float depth = .28 * body.z + z - .5;
+    vec2 ray = position - anchor;
+    ray = rotate(flight * (.45 + .35 * depth)) * ray;
+    position = mix(position, frame, land) + flight * ray * (.36 + .22 * depth);
+    position += flight * span * .04 * vec2(sin(orbit),cos(orbit));
+    vec3 sunlight = mix(vec3(.66,.86,.98),vec3(1.,.79,.54),clamp(printPoint.w+.28,0.,1.));
+    ink.rgb = mix(ink.rgb, sunlight * (.68 + printPoint.z), land);
+    ink.a *= (1. - smoothstep(.66,.99,exposure + .05 * jitter)) * (1. - .56 * flight);
+    size = mix(size, .84 + 1.3 * printPoint.z, land) + flight * 3.8 * star;
+    focus = mix(focus, .03, land) + .42 * flight * abs(depth);
+  }
   #endif
   #endif
   size*=clamp(span/580.,.55,1.5);
@@ -461,7 +485,7 @@ export function createField(canvas: HTMLCanvasElement, mode: 'wave' | 'opening' 
   gl.useProgram(prog)
   const buffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-  const count = 30000
+  const count = cloudSize
   const points = numbers ? numberCloud(count) : cloud(count, waveOnly)
   gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW)
   let offset = 0
@@ -478,6 +502,16 @@ export function createField(canvas: HTMLCanvasElement, mode: 'wave' | 'opening' 
     offset += size
   }
   const uniform = (name: string) => gl.getUniformLocation(prog, name)
+  const exposure = uniform('exposure')
+  const print = mode === 'opening' ? gl.createBuffer() : null
+  let previous: Float32Array | undefined
+  if (print) {
+    const index = gl.getAttribLocation(prog, 'printPoint')
+    gl.bindBuffer(gl.ARRAY_BUFFER, print)
+    gl.bufferData(gl.ARRAY_BUFFER, count * 16, gl.DYNAMIC_DRAW)
+    gl.enableVertexAttribArray(index)
+    gl.vertexAttribPointer(index, 4, gl.FLOAT, false, 16, 0)
+  }
   const texture = mode === 'opening' ? gl.createTexture() : null
   if (texture) {
     gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -513,8 +547,16 @@ export function createField(canvas: HTMLCanvasElement, mode: 'wave' | 'opening' 
       gl.uniform1f(dpi, scale)
       quantity = width <= (numbers ? 430 : 760) ? 15800 : count
     },
-    draw(progress: number, seconds: number, x: number, y: number, mask?: Matte) {
+    draw(progress: number, seconds: number, x: number, y: number, mask?: Matte, shot?: Exposure) {
       gl.clear(gl.COLOR_BUFFER_BIT)
+      if (print) {
+        if (shot?.points && shot.points !== previous) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, print)
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, shot.points)
+          previous = shot.points
+        }
+        gl.uniform1f(exposure, shot?.points ? shot.progress : 0)
+      }
       if (mask) gl.uniform1f(cover, mask.opacity)
       if (mask && mask.opacity > 0) {
         // The texture's origin is at the top, WebGL fragment coordinates start at the bottom.
@@ -537,6 +579,7 @@ export function createField(canvas: HTMLCanvasElement, mode: 'wave' | 'opening' 
       gl.drawArrays(gl.POINTS, 0, quantity)
     },
     dispose() {
+      gl.deleteBuffer(print)
       gl.deleteTexture(texture)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(prog)
@@ -604,9 +647,9 @@ function softwareField(canvas: HTMLCanvasElement, waveOnly: boolean) {
       last = -1
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     },
-    draw(progress: number, seconds: number, _x: number, _y: number, mask?: Matte) {
+    draw(progress: number, seconds: number, _x: number, _y: number, mask?: Matte, shot?: Exposure) {
       const tick = progress < 0.9 ? Math.floor(seconds * 24) : 0
-      if (Math.round(progress * 90) === last && tick === lastTime) return
+      if (!shot?.progress && Math.round(progress * 90) === last && tick === lastTime) return
       last = Math.round(progress * 90)
       lastTime = tick
       t = seconds * 0.34
@@ -615,6 +658,7 @@ function softwareField(canvas: HTMLCanvasElement, waveOnly: boolean) {
       const span = Math.min(width * (mobile ? 0.875 : 0.456), height * (mobile ? 0.287 : 0.72))
       const from = Math.min(2, Math.floor(progress))
       const phase = Math.round(progress)
+      const land = shot?.points ? smoothstep(0.025, 0.8, shot.progress) : 0
       for (let i = 0; i < data.length; i += step) {
         const delay = from ? 0.2 : 0.045 + 0.145 * (1 - data[i])
         const mix = smoothstep(0, from ? 0.6 : 0.66, progress - from - delay)
@@ -632,7 +676,16 @@ function softwareField(canvas: HTMLCanvasElement, waveOnly: boolean) {
             : tint === 2
               ? '#eaf6ff'
               : '#87cbff'
-        ctx.fillRect(ax + mix * (bx - ax), ay + mix * (by - ay), size, size)
+        let px = ax + mix * (bx - ax)
+        let py = ay + mix * (by - ay)
+        if (shot?.points && land > 0) {
+          const j = (i / step) * 4
+          px += land * ((0.5 + shot.points[j]) * width - px)
+          py += land * ((mobile ? 0.255 : 0.5) * height - (shot.points[j + 1] * width) / 2.35 - py)
+          ctx.globalAlpha *= 1 - smoothstep(0.66, 0.99, shot.progress)
+          if (land > 0.55) ctx.fillStyle = shot.points[j + 3] > 0 ? '#f8ddb8' : '#bfdded'
+        }
+        ctx.fillRect(px, py, size, size)
       }
       if (mask && mask.opacity > 0) {
         ctx.globalAlpha = mask.opacity

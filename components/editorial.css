@@ -39,7 +39,7 @@
 .image-crop {
   position: relative;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 0;
   background: #d7e1e7;
 }
 .image-crop img {
@@ -201,7 +201,7 @@ a:is(:hover, :focus-visible) .duration {
   aspect-ratio: var(--cinema);
   height: auto;
   margin-bottom: 20px;
-  border-radius: 10px;
+  border-radius: 0;
 }
 @media (min-width: 761px) {
   /* Give long article and film titles a half-width column. An unpaired
@@ -663,7 +663,7 @@ a:is(:hover, :focus-visible) .duration {
 .prose .inshort,
 .prose .read-next {
   padding: clamp(22px, 2.8vw, 46px);
-  border-radius: 10px;
+  border-radius: 0;
   background: #e5eeea;
   margin-block: 36px;
 }
@@ -845,7 +845,7 @@ a:is(:hover, :focus-visible) .duration {
   aspect-ratio: 9/16;
   object-fit: contain;
   background: black;
-  border-radius: 10px;
+  border-radius: 0;
 }
 .section-recording video {
   height: auto;
@@ -853,7 +853,7 @@ a:is(:hover, :focus-visible) .duration {
   object-fit: contain;
   display: block;
   background: #031428;
-  border-radius: 10px;
+  border-radius: 0;
   margin: auto;
 }
 .section-library:not(:has(> .label)) .features {

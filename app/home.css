@@ -4,7 +4,6 @@
   margin-top: -1px;
   background: white;
   isolation: isolate;
-  --round: clamp(22px, 3vw, 52px);
 }
 /* The press and locations strips share the same height and label alignment. */
 .featured,
@@ -141,9 +140,6 @@
   font-weight: 580;
   color: #295664;
 }
-.page-index .image-crop {
-  border-radius: clamp(15px, 1.32vw, 24px);
-}
 #doctor.section-doctor > div:first-child .image-crop {
   border-radius: 0;
   clip-path: inset(0 calc(9% * (1 - var(--rise, 1))));
@@ -182,9 +178,8 @@
   translate: none;
 }
 .page-index .section-journal {
-  background: linear-gradient(135deg, #edf6fc 0%, #ecf6f3 55%, #e7eff4 100%);
-  padding-bottom: calc(var(--gap) + var(--round));
-  border-radius: var(--round) var(--round) 0 0;
+  background: var(--paper);
+  padding-bottom: var(--gap);
 }
 .page-index .section-journal > div:first-child > div:first-child {
   translate: 0 calc(64px * (1 - var(--rise, 1)));
@@ -237,7 +232,6 @@
 /* Let the quotes move through the same spot as a reader scrolls. */
 .reviews {
   position: relative;
-  margin-top: calc(var(--round) * -1);
   color: white;
   background: var(--ink);
 }
@@ -358,8 +352,6 @@
   padding-block: 0;
   background: white;
   position: relative;
-  border-radius: var(--round) var(--round) 0 0;
-  margin-top: calc(-1 * var(--round));
 }
 .steps-stage {
   display: grid;
@@ -580,7 +572,7 @@
 /* Locations use one sticky image with overlapping, reversible reveals. */
 .page-index #locations {
   padding-top: 0;
-  background: linear-gradient(155deg, #edf5f8, #ebf1ed);
+  background: var(--paper);
 }
 .places-intro {
   margin-inline: calc(-1 * var(--gutter));

@@ -3,10 +3,12 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { createField } from './ParticleField'
 import { portraitScene } from './portraitScene'
+import type { Exposure } from './treatmentScene'
 
 export type Camera = {
   progress: number
   depart: number
+  exposure?: Exposure
   numbers?: boolean
   refresh?: () => void
   advance?: (now: number, motion: boolean) => boolean
@@ -53,6 +55,7 @@ export default function Particles({ camera }: { camera?: Camera }) {
     let frame = 0,
       last = 0,
       lastProgress = -1,
+      lastExposure = -1,
       time = 0
     let x = 0,
       y = 0,
@@ -89,13 +92,23 @@ export default function Particles({ camera }: { camera?: Camera }) {
       if (camera?.advance?.(now, motion)) request()
       const progress = reduced.matches ? 0 : (camera?.progress ?? 0)
       const depart = reduced.matches ? 0 : (camera?.depart ?? 0)
-      if (!motion && progress === lastProgress) return
+      const exposure = camera?.exposure?.progress ?? 0
+      // The still fully covers the canvas here. Keep sampling native scroll
+      // without submitting an invisible cloud to the GPU on every frame.
+      if (exposure >= 0.99) {
+        lastExposure = exposure
+        return
+      }
+      if (!motion && progress === lastProgress && exposure === lastExposure) return
       const movingLight = depart < 1 && Math.abs(x - tx) + Math.abs(y - ty) > 0.0003
       const seconds = (now - last) * 0.001
       if (motion) {
         if (field || movingLight) request()
         // Idle particles at 30fps. Pointer and camera changes get a full frame rate.
-        if (seconds < (progress === lastProgress && !movingLight ? 0.032 : 0.014)) return
+        if (
+          seconds < (progress === lastProgress && exposure === lastExposure && !movingLight ? 0.032 : 0.014)
+        )
+          return
         const dt = Math.min(0.05, seconds)
         time += dt
         const ease = 1 - Math.exp(-6 * dt)
@@ -104,11 +117,12 @@ export default function Particles({ camera }: { camera?: Camera }) {
         if (depart < 1) portrait?.illuminate(x, y)
       }
       lastProgress = progress
+      lastExposure = exposure
       last = now
       if (!field) return
       const mask = portrait?.matte(depart)
       if (reduced.matches) field.draw(0, 0, 0, 0, mask)
-      else field.draw(progress, time, x, y, mask)
+      else field.draw(progress, time, x, y, mask, camera?.exposure)
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
     }
     function resize() {

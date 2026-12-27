@@ -34,7 +34,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <Header logo={logo} darkLogo={mediaURL('/brand/logo-navy.svg')} />
+        <Header
+          logo={logo}
+          darkLogo={mediaURL('/brand/logo-navy.svg')}
+          previews={['portrait-center', 'women', 'men', 'longevity', 'conversation', 'bio'].map((name) => (
+            <Photo key={name} src={`/banners/${name}.webp`} sizes="(max-width: 980px) 1px, 75vw" alt="" />
+          ))}
+        />
         {children}
         <section className="closing">
           <Photo

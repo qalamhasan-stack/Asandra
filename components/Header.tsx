@@ -2,160 +2,199 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Menu, Phone, X } from 'lucide-react'
-import { chapters } from './navigation'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowRight, Plus } from 'lucide-react'
+import { menuChapters } from './navigation'
+import styles from './Header.module.css'
 
-export default function Header({ logo, darkLogo }: { logo: string; darkLogo: string }) {
+type HeaderProps = {
+  logo: string
+  darkLogo: string
+  previews?: ReactNode[]
+}
+
+export default function Header({ logo, darkLogo, previews }: HeaderProps) {
   const path = usePathname().replace(/\/$/, '') || '/'
-  const [open, setOpen] = useState<number | null>(null)
-  const mobile = useRef<HTMLDialogElement>(null)
-  const nav = useRef<HTMLElement>(null)
-  const hovered = useRef<number | null>(null)
+  const menu = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const [pastHero, setPastHero] = useState(false)
+  const solid = path !== '/' || pastHero
 
   useEffect(() => {
-    setOpen(null)
-    mobile.current?.close()
+    menu.current?.close()
+    const hero = document.querySelector('.experience')
+    if (!hero || path !== '/') return
+    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), {
+      rootMargin: '-48px 0px 0px',
+    })
+    observer.observe(hero)
+    return () => observer.disconnect()
   }, [path])
 
-  useEffect(() => {
-    if (open === null) return
-    const close = () => setOpen(null)
-    window.addEventListener('scroll', close, { passive: true, once: true })
-    return () => window.removeEventListener('scroll', close)
-  }, [open])
+  function showMenu() {
+    const dialog = menu.current!
+    setActive(0)
+    setOpen(true)
+    dialog.showModal()
+    dialog.querySelectorAll('details').forEach((group) => (group.open = false))
+    dialog.querySelector('nav')!.scrollTop = 0
+  }
+
+  function closeMenu() {
+    menu.current?.close()
+  }
+
+  // Keep the controls in the dialog's native focus trap while the menu is open.
+  function bar(expanded: boolean) {
+    return (
+      <>
+        <button
+          className={expanded ? styles.toggle : 'menu-toggle ' + styles.toggle}
+          aria-label={expanded ? 'Close menu' : 'Open menu'}
+          aria-haspopup="dialog"
+          aria-controls="site-menu"
+          aria-expanded={expanded || open}
+          onClick={expanded ? closeMenu : showMenu}
+        >
+          <span className={styles.lines} aria-hidden="true" />
+          {expanded ? 'Close' : 'Menu'}
+        </button>
+        <Link prefetch={false} href="/" aria-label="Asandra MD home" onNavigate={closeMenu}>
+          <img
+            className={styles.wordmark}
+            width="172"
+            height="23"
+            src={!expanded && solid ? darkLogo : logo}
+            alt="AsandraMD"
+          />
+        </Link>
+        <Link
+          prefetch={false}
+          href="/request"
+          className={'button nav-consult ' + styles.consult}
+          onNavigate={closeMenu}
+        >
+          <span>Request a consultation</span>
+          <span>Book</span>
+        </Link>
+      </>
+    )
+  }
+
+  function chapterName(index: number) {
+    const { number, title } = menuChapters[index]
+    return (
+      <>
+        <span className={styles.number} aria-hidden="true">
+          {number}
+        </span>
+        {title}
+      </>
+    )
+  }
+
+  function pages(index: number) {
+    return (
+      <ul className={styles.pages}>
+        {menuChapters[index].links.map(([label, href]) => (
+          <li key={href}>
+            <Link
+              prefetch={false}
+              href={href}
+              aria-current={path === href ? 'page' : undefined}
+              onNavigate={closeMenu}
+            >
+              {label}
+              <ArrowRight aria-hidden="true" size={16} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 
   return (
     <>
-      <header className="topbar">
-        <Link prefetch={false} className="wordmark" href="/" aria-label="Asandra MD home">
-          <img width="172" height="23" src={darkLogo} alt="AsandraMD" />
-        </Link>
-        <nav
-          aria-label="Main navigation"
-          ref={nav}
-          onMouseLeave={() => setOpen(null)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && open !== null) {
-              nav.current?.querySelectorAll('button')[open]?.focus()
-              setOpen(null)
-            }
-          }}
-        >
-          {chapters.slice(0, -1).map(([name, href, links], i) => (
-            <div
-              className="nav-group"
-              key={name}
-              onMouseEnter={(e) => {
-                if (matchMedia('(hover:hover)').matches && !e.buttons) {
-                  hovered.current = i
-                  setOpen(i)
-                }
-              }}
-            >
-              <Link
-                prefetch={false}
-                href={href}
-                aria-current={href === path ? 'page' : undefined}
-                onFocus={() => setOpen((s) => (s === i ? i : null))}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown') {
-                    e.preventDefault()
-                    setOpen(i)
-                    ;(e.currentTarget.nextElementSibling as HTMLButtonElement)?.focus()
-                  }
-                }}
-                onClick={() => setOpen(null)}
-              >
-                {name}
-              </Link>
-              <button
-                type="button"
-                aria-label={name + ' menu'}
-                aria-expanded={open === i}
-                onClick={(e) => {
-                  setOpen(open === i && (hovered.current !== i || e.detail === 0) ? null : i)
-                  hovered.current = null
-                }}
-              >
-                <ChevronDown size={12} strokeWidth={1.6} />
-              </button>
-              <div className="nav-flyout" hidden={open !== i}>
-                {links.map(([label, to]) => (
-                  <Link prefetch={false} key={to} href={to} onClick={() => setOpen(null)}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-          {chapters[5][2].slice(0, 2).map(([label, href]) => (
-            <Link
-              prefetch={false}
-              key={label}
-              href={href}
-              aria-current={href === path ? 'page' : undefined}
-              onMouseEnter={() => setOpen(null)}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <Link prefetch={false} className="button nav-consult" href="/request">
-          <span>Request a consultation</span>
-          <span className="nav-short" aria-hidden="true">
-            Consultation
-          </span>
-        </Link>
-        <button className="menu-toggle" aria-label="Open menu" onClick={() => mobile.current?.showModal()}>
-          <Menu size={26} strokeWidth={1.5} />
-        </button>
+      <header className={'topbar ' + styles.bar} data-solid={solid || undefined}>
+        {bar(false)}
       </header>
       <dialog
-        className="mobile-menu"
+        id="site-menu"
+        ref={menu}
+        className={styles.menu}
         aria-label="Menu"
-        ref={mobile}
-        onClick={(event) => {
-          if ((event.target as Element).closest('a')) mobile.current?.close()
-        }}
+        onClose={() => setOpen(false)}
       >
-        <div>
-          <Link prefetch={false} className="wordmark" href="/">
-            <img src={logo} width="172" height="23" alt="AsandraMD" />
-          </Link>
-          <button className="circle" onClick={() => mobile.current?.close()} aria-label="Close menu">
-            <X />
-          </button>
-        </div>
-        <nav aria-label="Site">
-          {chapters.map(([name, to, links]) => (
-            <details key={name} name="chapter">
-              <summary>
-                {name}
-                <ChevronDown />
-              </summary>
-              {name !== 'Dr. Asandra' && name !== 'Visit' && (
-                <Link prefetch={false} href={to}>
-                  Overview
+        <div className={styles.bar}>{bar(true)}</div>
+        <nav aria-label="Main menu" className={styles.content}>
+          <ol className={'desktop-menu ' + styles.chapters}>
+            {menuChapters.map(({ title, lead, number, links }, i) => (
+              <li key={title}>
+                <Link
+                  className={styles.chapter}
+                  href={links[0][1]}
+                  prefetch={false}
+                  data-active={active === i || undefined}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  onNavigate={closeMenu}
+                >
+                  {chapterName(i)}
                 </Link>
-              )}
-              {links.map(([key, url]) => (
-                <Link prefetch={false} key={url} href={url}>
-                  {key}
-                </Link>
-              ))}
-            </details>
-          ))}
+                {active === i && (
+                  <div className={styles.panel}>
+                    <span className={styles.caption}>
+                      {number} &nbsp; {title}
+                    </span>
+                    <p>{lead}</p>
+                    {pages(i)}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+          <div className={'mobile-menu ' + styles.accordion}>
+            {menuChapters.map(({ title }, i) => (
+              <details key={title} name="chapter">
+                <summary className={styles.chapter}>
+                  {chapterName(i)}
+                  <Plus aria-hidden="true" size={22} />
+                </summary>
+                {pages(i)}
+              </details>
+            ))}
+          </div>
+          <div className={styles.visual} aria-hidden="true">
+            {previews?.map((picture, i) => (
+              <div key={menuChapters[i].title} data-active={active === i || undefined}>
+                {picture}
+              </div>
+            ))}
+          </div>
+          <div className={styles.foot}>
+            <Link prefetch={false} href="/locations#section-2" onNavigate={closeMenu}>
+              Beverly Hills <span>By appointment</span>
+            </Link>
+            <Link prefetch={false} href="/locations#section-3" onNavigate={closeMenu}>
+              Newport Beach <span>By appointment</span>
+            </Link>
+            <Link prefetch={false} href="/locations#section-4" onNavigate={closeMenu}>
+              Virtual <span>California and New York</span>
+            </Link>
+            <div>
+              <Link prefetch={false} href="/videos" onNavigate={closeMenu}>
+                Press
+              </Link>
+              <Link prefetch={false} href="/locations" onNavigate={closeMenu}>
+                Contact
+              </Link>
+            </div>
+            <Link prefetch={false} className="button" href="/request" onNavigate={closeMenu}>
+              Request a consultation
+            </Link>
+          </div>
         </nav>
-        <Link prefetch={false} className="button" href="/request">
-          Request a consultation
-        </Link>
-        <a className="menu-call" href="tel:+14245428881">
-          <Phone size={18} /> Call (424) 542-8881
-        </a>
       </dialog>
     </>
   )

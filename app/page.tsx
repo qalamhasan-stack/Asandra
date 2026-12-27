@@ -14,6 +14,16 @@ export default function Home() {
         <Experience
           filmURL={mediaURL('/assets/video/film.mp4')}
           filmCover={<Photo src="/covers/film.webp" alt="" sizes="100px" />}
+          stills={['care-breathe', 'care-stride', 'care-distance'].map((name) => (
+            <Photo
+              key={name}
+              src={`/banners/${name}.webp`}
+              mobileSrc={`/banners/${name}-center.webp`}
+              alt=""
+              sizes="100vw"
+              fetchPriority="low"
+            />
+          ))}
         >
           <Portrait />
         </Experience>

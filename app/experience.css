@@ -28,7 +28,7 @@
 /* The portrait stays fixed as it fades into the particle scene. */
 .experience {
   position: relative;
-  height: 370svh;
+  height: 550svh;
   color: white;
   background: var(--ink);
   --edge: var(--hero-edge);
@@ -39,10 +39,27 @@
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 74% 50%, #14405a99 0%, transparent 48%),
-    linear-gradient(100deg, #04182efc 20%, #071e37b8 67%, #051b31df),
-    var(--gradient) center/cover;
+  background: radial-gradient(ellipse at 74% 50%, #17374a, #091b2d 54%, #061321);
+}
+.model {
+  opacity: 0.35;
+}
+.treatment-shot {
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  aspect-ratio: var(--cinema);
+  top: 50%;
+  transform: translateY(-50%);
+  mask-image: linear-gradient(transparent, black 12%, black 80%, transparent);
+}
+.treatment-shot img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent 8%, #0002 33%, black 62%);
 }
 .intro-art,
 .model,
@@ -53,7 +70,7 @@
 }
 .intro-art {
   overflow: hidden;
-  background: linear-gradient(115deg, #07152c, #081f39 60%, #0b304b);
+  background: linear-gradient(115deg, #071320, #0a1828 60%, #132331);
 }
 .portrait-frame {
   position: absolute;
@@ -62,7 +79,7 @@
   width: 100%;
   aspect-ratio: var(--cinema);
   overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 8%, #000 76%, transparent);
+  mask-image: linear-gradient(transparent, #000 5%, #000 77%, transparent);
 }
 .portrait-plate {
   position: absolute;
@@ -86,9 +103,9 @@
   opacity: 0;
   mix-blend-mode: screen;
   background:
-    radial-gradient(ellipse 5% 11%, #eeffffed, #64f8ff87 35%, transparent),
-    radial-gradient(ellipse 20% 28%, #19eafaad, #00bdff40 45%, transparent),
-    radial-gradient(closest-side, #2692ff5c, transparent);
+    radial-gradient(ellipse 4% 9%, #fff9eccc, #fbd9af52 35%, transparent),
+    radial-gradient(ellipse 20% 28%, #ffdfab70, #ffcc991a 45%, transparent),
+    radial-gradient(closest-side, #ffd5ae33, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .portrait-light {
@@ -98,8 +115,8 @@
 .intro-art:after {
   content: '';
   background:
-    linear-gradient(90deg, #06162e5e, #07173025 33%, transparent 58%),
-    linear-gradient(0deg, #03162df5, #03162dbd 10%, #04182d38 26%, transparent 42%);
+    linear-gradient(90deg, #0816235e, #08172325 33%, transparent 58%),
+    linear-gradient(0deg, #081727f5, #081727bd 10%, #08172738 26%, transparent 42%);
 }
 @media (min-aspect-ratio: 19/10) and (min-width: 761px) {
   /* Preserve the face above the controls on ultrawide displays. */
@@ -128,12 +145,9 @@
   left: var(--edge);
   transform: translateY(-46%);
   opacity: 1;
-  transition: opacity 0.33s 0.19s;
 }
 .intro[inert] {
   opacity: 0;
-  transition-delay: 0s;
-  transition-duration: 0.2s;
 }
 .intro h1 {
   font-weight: 510;
@@ -302,12 +316,9 @@
   top: 51.5%;
   transform: translateY(-47%);
   opacity: 1;
-  transition: opacity 0.34s 0.2s;
 }
 .paths[inert] {
   opacity: 0;
-  transition-delay: 0s;
-  transition-duration: 0.15s;
 }
 .path-heading span {
   display: inline-flex;
@@ -338,11 +349,9 @@
 .panels article {
   grid-area: 1/1;
   opacity: 1;
-  transition: opacity 0.32s 0.16s;
 }
 .panels article[inert] {
   opacity: 0;
-  transition: opacity 0.16s;
 }
 .panels h2 {
   font-weight: 420;
@@ -362,6 +371,21 @@
   letter-spacing: -0.02em;
   max-width: 26em;
   margin: clamp(17px, 2.75svh, 30px) 0;
+}
+.path-story {
+  display: grid;
+  gap: 0.75em;
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) and ((min-width: 351px) or (min-height: 701px)) {
+  .path-story span {
+    grid-area: 1/1;
+    opacity: calc(1 - var(--story, 0) * 2);
+    transform: translateY(calc(-0.7em * var(--story, 0)));
+  }
+  .path-story span + span {
+    opacity: calc(var(--story, 0) * 2 - 1);
+    transform: translateY(calc(0.7em * (1 - var(--story, 0))));
+  }
 }
 .panels ul {
   max-width: min(94%, 540px);
@@ -485,7 +509,13 @@
     --edge: 6vw;
   }
   .intro-art {
-    background: linear-gradient(#07172d, #0a2947 48%, #05182f 85%);
+    background: linear-gradient(#071422, #142739 48%, #081727 85%);
+  }
+  .treatment-shot {
+    top: 25.5%;
+  }
+  .treatment-shot img {
+    mask-image: none;
   }
   .portrait-frame {
     top: max(66px, 29% - 50vw / var(--cinema));
@@ -713,6 +743,7 @@
     height: var(--hero-height);
   }
   .specimen,
+  .treatment-shot,
   .scene-controls {
     display: none;
   }
@@ -751,6 +782,12 @@
     transform: none;
     border-top: 1px solid #ffffff36;
     padding-block: 32px;
+  }
+  .path-still img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--cinema);
+    margin-bottom: 24px;
   }
   .panels h2 br {
     display: block;
