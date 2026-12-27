@@ -14,6 +14,7 @@ import './globals.css'
 import './buttons.css'
 import '@/components/v3/practice.css'
 import '@/components/v3/signature.css'
+import '@/components/v3/scroll.css'
 
 const inter = localFont({
   src: '../media/brand/inter.woff2',

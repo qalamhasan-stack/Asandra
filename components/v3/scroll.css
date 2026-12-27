@@ -1,0 +1,224 @@
+/* A page and each of its photographs have separate timelines. The outer
+   frames stay in the document flow, including during anchor navigation. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* A single fine line tracks the whole page, even on long articles. */
+  .practice-nav::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--sage);
+    pointer-events: none;
+    transform-origin: left;
+    transform: scaleX(var(--v3-position, 0));
+  }
+  html[data-edition='3'] .page-photo,
+  html[data-edition='3'] [data-consultation] aside picture {
+    display: block;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* On older engines the same pan is paused at the visible frame's
+     position. No playback loop is needed while the reader is still. */
+  .practice-nav[data-manual-scroll]
+    ~ :is(main, .practice-visit)
+    :is(
+      .page-photo,
+      .image-crop,
+      .practice-about picture,
+      .practice-visit picture,
+      [data-consultation] aside picture,
+      .care-portraits a > div
+    )
+    img {
+    animation: v3-pan 1s linear both paused;
+    animation-delay: calc(-1s * var(--v3-position, 0.45));
+  }
+  .practice-nav[data-manual-scroll] ~ :is(main, footer) :is(.prose > h2, .section h2, .footer-head) {
+    opacity: clamp(0.55, calc(0.55 + 2 * var(--v3-position, 1)), 1);
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 25%) {
+    html[data-edition='3'] {
+      --rise: clamp(20px, 3.8svh, 42px);
+
+      .practice-nav::after {
+        animation: v3-progress linear both;
+        animation-timeline: scroll(root block);
+      }
+
+      /* Headings lift past the fixed navigation as the opening photograph
+         settles into the margins of the reading column. */
+      .page-heading h1 {
+        animation: v3-title linear both;
+        animation-timeline: view(block var(--nav-h) 0px);
+        animation-range: exit 0% exit 100%;
+      }
+      .page-photo {
+        animation: v3-frame ease-in-out both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px clamp(160px, 36svh, 420px);
+      }
+
+      /* Pan the photograph inside its own frame. The timeline belongs to
+         the frame so the image transform never feeds back into the scroll. */
+      :is(
+        .page-photo,
+        .image-crop,
+        .practice-about picture,
+        .practice-visit picture,
+        [data-consultation] aside picture
+      ) {
+        view-timeline: --v3-photo;
+        & img {
+          animation: v3-pan linear both;
+          animation-timeline: --v3-photo;
+          animation-range: cover;
+        }
+      }
+
+      /* Full-width journal and treatment images open from the text grid. */
+      :is(.section-start, .section-byline, .section-panorama) .image-crop,
+      .practice-about picture,
+      .practice-visit picture {
+        animation: v3-frame ease-out reverse both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 36%;
+      }
+
+      /* Stagger the columns by scroll distance. There are no timed delays
+         to catch up when someone changes direction. */
+      :is(
+          .features,
+          .team-grid,
+          .topics,
+          .numbers,
+          .clinic-images,
+          .practice-press,
+          .section-how > div:nth-child(2),
+          #site-footer nav
+        )
+        > *,
+      .symptom-links > a,
+      .section-words figure,
+      .section-next > a,
+      .section-view > div,
+      .section-story > div,
+      .section-approach > div,
+      .section-journal a,
+      .section-evidence > div,
+      .page-journal [role='region'] li,
+      .practice-heading,
+      .practice-about > div,
+      .practice-visit > div,
+      .practice-reviews > div[aria-live],
+      .practice-journal > div,
+      .footer-head {
+        animation: v3-rise cubic-bezier(0.19, 0.65, 0.28, 1) both;
+        animation-timeline: view();
+        animation-range: cover var(--v3-start, 0%) cover var(--v3-end, 28%);
+      }
+      @media (min-width: 761px) {
+        :is(.topics, .numbers, .team-grid, .section-how > div:nth-child(2), .practice-press, #site-footer nav)
+          > :nth-child(3n + 2),
+        :is(.features, .clinic-images, .symptom-links) > :nth-child(even) {
+          --v3-start: 3%;
+          --v3-end: 31%;
+        }
+        :is(.topics, .numbers, .team-grid, .section-how > div:nth-child(2), .practice-press, #site-footer nav)
+          > :nth-child(3n + 3) {
+          --v3-start: 6%;
+          --v3-end: 34%;
+        }
+      }
+
+      /* Keep paragraphs, tables, fields and video controls still. A quotation
+         draws its sage line while the words come into the reading area. */
+      .section > div > h2,
+      .section-place .label,
+      .prose > :is(h2, h3, .inshort, .read-next, figure, a),
+      .prose > .plist > li,
+      .practice-addresses > div,
+      [data-consultation] aside h2 {
+        --rise: 16px;
+        animation: v3-rise ease-out both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 20%;
+      }
+      .prose > figure:has(blockquote) {
+        position: relative;
+        border-color: transparent;
+        view-timeline: --v3-quote;
+      }
+      .prose > figure:has(blockquote)::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 -2px;
+        width: 2px;
+        background: var(--sage);
+        transform-origin: top;
+        animation: v3-quote-rule ease-in-out both;
+        animation-timeline: --v3-quote;
+        animation-range: entry 0% cover 35%;
+      }
+
+      /* Keyboard users and deep links always get a stable target. */
+      :is(.editorial, .practice-visit, #site-footer) :is(:target, :focus-visible, :has(:focus-visible)) {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes v3-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes v3-title {
+  to {
+    translate: 0 -15px;
+    opacity: 0.75;
+  }
+}
+@keyframes v3-frame {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 var(--edge));
+  }
+}
+@keyframes v3-pan {
+  0% {
+    transform: translateY(-4.5%) scale(1.1);
+  }
+  45% {
+    transform: translateY(-0.5%) scale(1.018);
+  }
+  100% {
+    transform: translateY(5%) scale(1.11);
+  }
+}
+@keyframes v3-rise {
+  from {
+    translate: 0 var(--rise);
+    opacity: 0.38;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes v3-quote-rule {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

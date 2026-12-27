@@ -869,14 +869,15 @@ a:is(:hover, :focus-visible) .duration {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.section-doctor, .section-start, .section-panorama, .section-byline)
+    html[data-edition='2']
+      :is(.section-doctor, .section-start, .section-panorama, .section-byline)
       .image-crop:not(:has(.duration))
       img {
       animation: drift-photo linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
-    .section h2 {
+    html[data-edition='2'] .section h2 {
       animation: arrive-copy linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 95%;

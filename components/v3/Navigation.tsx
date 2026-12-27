@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { chapters } from '@/components/navigation'
 import { offices } from '@/app/request/consultation'
 import Signature from './Signature'
+import { scrollFallback } from './scrollFallback'
 
 type MenuLink = readonly [title: string, path: string, items?: readonly (readonly [string, string])[]]
 const links: readonly MenuLink[] = [
@@ -29,6 +30,8 @@ export default function Navigation({ logo, whiteLogo, previews }: Props) {
   const drawer = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+
+  useEffect(scrollFallback, [current])
 
   function showPreview(path: string) {
     const activate = () => setPreview(path)

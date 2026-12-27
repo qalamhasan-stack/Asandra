@@ -636,14 +636,10 @@
 /* Native view timelines track the visitor's scroll in either direction. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .care-portraits a > div,
-    .practice-about picture,
-    .practice-visit picture {
+    .care-portraits a > div {
       view-timeline: --portrait;
     }
-    .care-portraits img,
-    .practice-about img,
-    .practice-visit img {
+    .care-portraits img {
       animation: unmask-portrait cubic-bezier(0.24, 0.65, 0.25, 1) both;
       animation-timeline: --portrait;
       animation-range: entry var(--offset, 0%) entry 96%;
@@ -664,21 +660,6 @@
       to {
         transform: scale(1);
         clip-path: inset(0);
-      }
-    }
-    .practice-heading,
-    .practice-about > div,
-    .practice-visit > div,
-    .practice-journal > div,
-    .practice-reviews > div[aria-live] {
-      animation: copy-arrive ease-out both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
-    }
-    @keyframes copy-arrive {
-      from {
-        opacity: 0.28;
-        translate: 0 32px;
       }
     }
     .practice-reviews {

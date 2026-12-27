@@ -16,6 +16,8 @@ On a direct homepage visit, the white SVG wordmark appears over the supplied pre
 
 The homepage film stays in view for the first part of the scroll. Scrolling back reverses the framing and moving a mouse changes the viewpoint slightly. Neither affects playback time. Reduced motion and short windows use normal scrolling. Run `node scripts/check-practice-motion.mjs <homepage-url>` to verify pointer movement, reversal and the keyboard shortcut to treatments.
 
+Across Version 3, `components/v3/scroll.css` uses the browser’s scroll position for the header progress line, photo framing, section entrances and quotation rules. Browsers without CSS scroll timelines use `scrollFallback.ts` for the photos, headings and progress line. Reduced motion disables both paths. No animation controls the scroll position or the original video’s playback. Run `node scripts/check-site-scroll.mjs <version-3-url> --all` to check all 52 pages on desktop and phone.
+
 The Menu button opens a full-screen dialog on every page. Keyboard focus and pointer hover change the preview photograph on larger screens. Women, Men and Longevity link directly to each overview. Use the plus beside a section to reveal its services. Treatments and How it works are separate shortcuts. The consultation action stays in the header. The motion and menu styles are in `components/v3/signature.css`. The background source is `media/brand/signature.jpg`.
 
 ## Development
